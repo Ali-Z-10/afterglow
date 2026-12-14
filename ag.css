@@ -30,3 +30,8 @@
 #focusWrap.away { opacity:.001; pointer-events:none; z-index:-1; }
 .running { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom, 0px) + 16px); z-index:30; background:var(--fg); color:#1c1b1a; border:0; border-radius:calc(8px * var(--k)); padding:calc(12px * var(--k)) calc(20px * var(--k)); font:500 calc(18px * var(--k)) var(--sans); cursor:pointer; min-height:calc(44px * var(--k)); white-space:nowrap; }
 .tabs { gap:clamp(calc(20px * var(--k)), 5vw, calc(40px * var(--k))); }
+
+/* a long course name must not push the page wider than a phone */
+.bar1 { min-width:0; }
+.bar1 .switch { min-width:0; flex:0 1 auto; }
+.bar1 > :not(.switch) { flex:none; }

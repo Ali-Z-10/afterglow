@@ -187,7 +187,8 @@ nav.tb a[aria-current=page]{color:var(--acc)}
 #darkRow{margin-top:10px}
 h2,header h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400}header h1{font-size:28px}h2{font-size:38px}
 nav.tb{background:rgba(20,19,18,.94)}
-.agb{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);font-size:15px}
+.agb{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);font-size:15px;position:relative;z-index:25;background:var(--s1)}
+@media(min-width:700px){.sheet{max-height:calc(100vh - 128px)}}
 </style>
 </head>
 <body>
@@ -1541,6 +1542,8 @@ const drawTopic=()=>{$('#agRow').hidden=!agTopic;$('#agName').textContent=agTopi
 window.agSetTopic=t=>{if(S){if(t)toast('Finish this session before changing its topic.');return}agTopic=t||null;drawTopic()};
 window.agBusy=()=>!!S||building||!$('#scrim').hidden;
 window.agShow=()=>Dark.hide();
+window.agSaving=()=>!S&&building;
+window.agLeave=()=>{if(!$('#dlg').hidden)$('#dlgNo').click();$('#ghDlg').hidden=true;if(!$('#feed').hidden)$('#feedX').click();if(!$('#scrim').hidden&&!building)closeSheet()};
 $('#agClear').onclick=()=>{agTopic=null;drawTopic()};
 if(window.parent!==window){$('#agBack').hidden=false;$('#agBack').onclick=()=>toApp({type:'ag:back'})}
 $('#shQuiz').onclick=()=>{const s=cur;if(!s||!s.topic||building){if(building)toast('Hang on, the video is still being made.');return}closeSheet();toApp({type:'ag:check',topic:s.topic})};

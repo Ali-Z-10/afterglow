@@ -50,6 +50,7 @@ function giveTopic() { if (pending === null) return; const w = lock(); if (w && 
 function running() {
   const on = wrap && wrap.classList.contains("away") && busy();
   if (on && !pill) { pill = document.createElement("button"); pill.className = "running"; pill.textContent = "Focus session running. Return"; pill.onclick = () => go("focus"); document.body.appendChild(pill); }
+  if (on) { let saving = false; try { saving = lock().agSaving(); } catch (e) {} pill.textContent = saving ? "Saving your video. Return" : "Focus session running. Return"; }
   if (!on && pill) { pill.remove(); pill = null; }
 }
 AG.route = r => {
@@ -65,6 +66,7 @@ AG.route = r => {
   }
   backTo = r || "today";
   document.documentElement.style.overflow = "";
+  try { lock().agLeave(); } catch (e) {}  // close any box in the focus screen; a running session is untouched
   if (wrap) { if (busy()) { wrap.classList.add("away"); wrap.inert = true; } else { wrap.remove(); wrap = null; } }  // removing it turns the camera off
   running(); return false;
 };
@@ -243,6 +245,10 @@ function redraw() {
   ({ today: renderToday, sky: renderSky, quiz: renderQuiz })[r]?.();
 }
 addEventListener("visibilitychange", () => { if (!document.hidden) loadStudy(); });
+// reloading or closing mid-session would lose the video, so ask first
+addEventListener("beforeunload", e => { if (busy()) { e.preventDefault(); e.returnValue = ""; } });
+// opened straight on the focus screen: give the back gesture somewhere in the app to go
+if (location.hash === "#focus" && !history.state) { history.replaceState({ ag: 1 }, "", "#today"); history.pushState({ ag: 1 }, "", "#focus"); }
 route();
 loadStudy().then(publish);
 })();

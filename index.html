@@ -581,6 +581,7 @@ let quizTopic = null, quizKind = null, skyGroup = null, lastRoute = null, routeT
 function route() {
   let r = location.hash.slice(1);
   if (window.AG && AG.route(r)) return;
+  if (r === "focus") return;
   if (!course() && r !== "courses") r = "courses";
   if (!["today", "sky", "quiz", "log", "courses"].includes(r)) { if (r) { ["today", "sky", "quiz", "log"].forEach(n => $("nav-" + n).setAttribute("aria-current", "false")); $("main").innerHTML = `<section class="setupwrap"><div class="panel"><h2>That page isn’t here</h2><p class="muted">The link may be old or mistyped.</p><div class="btns"><a class="btn go" href="#today">Back to Today</a></div></div></section>`; $("tabs").hidden = !course(); return; } r = "today"; }
   ["today", "sky", "quiz", "log"].forEach(n => $("nav-" + n).setAttribute("aria-current", n === r ? "page" : "false"));
