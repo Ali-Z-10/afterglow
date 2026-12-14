@@ -35,3 +35,16 @@
 .bar1 { min-width:0; }
 .bar1 .switch { min-width:0; flex:0 1 auto; }
 .bar1 > :not(.switch) { flex:none; }
+
+/* textbooks */
+.bkslot, .bkpick { display:grid; gap:calc(8px * var(--k)); min-width:0; }
+.bkpick select { text-overflow:ellipsis; }
+.bkpick .num { display:flex; flex-wrap:wrap; gap:calc(12px * var(--k)); align-items:end; }
+.bkpick .num label { width:calc(120px * var(--k)); }
+.bkrow { display:flex; flex-wrap:wrap; gap:calc(8px * var(--k)) calc(16px * var(--k)); align-items:center; overflow-wrap:anywhere; }
+.bkrow .lnk { min-height:calc(44px * var(--k)); cursor:pointer; }
+.bkrow input[type=file] { position:absolute; width:1px; height:1px; opacity:0; }
+.bkrow label:focus-within { outline:2px solid var(--fg); outline-offset:2px; }
+.bkpick details[open] > .num { margin-top:calc(8px * var(--k)); }
+.bkslot input[type=file] { padding:calc(8px * var(--k)); }
+.bkslot input::file-selector-button { font:500 calc(16px * var(--k)) var(--sans); color:var(--fg); background:transparent; border:1px solid var(--hair2); border-radius:calc(6px * var(--k)); padding:calc(8px * var(--k)) calc(16px * var(--k)); margin-right:calc(12px * var(--k)); cursor:pointer; }

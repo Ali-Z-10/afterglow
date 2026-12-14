@@ -833,10 +833,14 @@ async function aiQuiz(c, t, n, hard, source) {
   $("aiErr").textContent = ""; $("quizBox").innerHTML = `<p class="empty">Writing ${n} questions on ${esc(t.name)}...</p>`; $("result").innerHTML = ""; $("aiMsg").textContent = "";
   ids.forEach(i => $(i).disabled = true);
   const needs = t.needs.map(x => (c.topics.find(y => y.id === x) || {}).name).filter(Boolean);
+  let book = null;
+  try { book = window.AGB ? await AGB.forQuiz(c, t) : null; }
+  catch (e) { $("quizBox").innerHTML = ""; $("aiErr").textContent = e.say || "The textbook couldn't be read."; ids.forEach(i => $(i) && ($(i).disabled = false)); return; }
+  if (book) $("quizBox").innerHTML = `<p class="empty">Writing ${n} questions from ${esc(book.from)}...</p>`;
   const prompt = `Write a ${hard ? "HARD (test-level, multi-step, common traps)" : "test-level"} multiple choice quiz.
 Course: ${c.title}. Level: ${c.level || "unknown"}. Topic: ${t.id} ${t.name}.${needs.length ? " It builds on: " + needs.join(", ") + "." : ""}
 ${n} questions, each with 4 choices, exactly one correct, solvable without a calculator in 1 to 3 minutes. Vary the question types. Write math in LaTeX inside \\( \\). Double-check every answer.
-Reply with ONLY JSON: [{"q": string, "choices": [4 strings], "answer": index 0-3, "why": "2-3 sentence worked solution"}]`;
+Reply with ONLY JSON: [{"q": string, "choices": [4 strings], "answer": index 0-3, "why": "2-3 sentence worked solution"}]${book ? book.text : ""}`;
   try {
     const qs = await sample.json(prompt, { cache: false });
     if (!Array.isArray(qs) || !qs.length) throw { code: "invalid_json" };
@@ -849,7 +853,7 @@ Reply with ONLY JSON: [{"q": string, "choices": [4 strings], "answer": index 0-3
         inp.type = "radio"; inp.name = "aq" + i; inp.value = j; inp.id = `aq${i}-${j}`; lb.htmlFor = inp.id;
         const lt = document.createElement("b"); lt.className = "ltr"; lt.textContent = "ABCD"[j] || ""; const sp = document.createElement("span"); sp.textContent = ch; lb.append(inp, lt, sp); opts.append(lb); });
       el.append(opts);
-      const why = document.createElement("div"); why.className = "why"; why.hidden = true; why.textContent = q.why || ""; el.append(why);
+      const why = document.createElement("div"); why.className = "why"; why.hidden = true; why.textContent = (q.why || "") + (book && q.from ? ` (From the textbook: ${q.from})` : ""); el.append(why);
       box.append(el);
     });
     const act = document.createElement("div"); act.className = "btns";
@@ -916,7 +920,7 @@ function renderCourses() {
       <div class="btns"><button class="btn go" data-open="${esc(id)}">Open</button><button class="btn" data-del="${esc(id)}">Remove</button></div>
       <div class="small" id="confirm-${esc(id)}" hidden>Remove this course and its results from this device? <button class="btn" data-yes="${esc(id)}">Yes, remove</button></div></div></div>`; }).join("")}</div></section>` : ""}
     <section class="panel" style="gap:calc(16px * var(--k))"><h2>Add a course</h2>
-      <p class="small muted">Upload everything you have: syllabus, course outline, textbook, practice problems, old tests, photos of handouts. Afterglow reads it and lays out the topics in the order you'll learn them.</p>
+      <p class="small muted">Upload your syllabus or course outline, plus any practice problems, old tests or photos of handouts. Your textbook goes in its own box. Afterglow reads it and lays out the topics in the order you'll learn them.</p>
       <label class="drop" id="drop" for="f-files">${starHtml(4)}<span class="bg">Upload your files</span><span class="small dim">PDF, Word, photos or text · tap to choose, or drop them here</span><input id="f-files" type="file" multiple accept=".pdf,.docx,.txt,.md,image/*"></label>
       <div class="files" id="fileList"></div>
       <label class="f" for="f-level" style="max-width:calc(320px * var(--k))">Level<select id="f-level"><option>Grade 9 or 10</option><option>Grade 11 or 12</option><option selected>University, first year</option><option>University, upper year</option><option>Other</option></select></label>
@@ -924,10 +928,10 @@ function renderCourses() {
       <div class="btns">${window.claude || (window.AG && AG.server()) ? `<button class="btn go" id="build">Build my course</button><button class="btn" id="example">Try the example</button>` : `<button class="btn go" id="example">Try the example</button><button class="btn" id="build">Build my course</button>`}<span class="small dim" id="buildStatus"></span></div>
       ${window.claude || (window.AG && AG.server()) ? "" : `<p class="small muted">Building from files needs your own Claude server, set up below. The example and "from a list" work right away.</p>`}
       <span class="err" id="buildErr"></span>
-      <p class="small dim">Everything stays in this browser on this device. If you connect your own server, your files go through it to Claude only to build courses and mark quizzes. Clearing your browser data erases your progress.</p></section></div>`;
+      <p class="small dim">Everything stays in this browser on this device. If you connect your own server, your files go through it to Claude only to build courses and mark work, and a textbook chapter goes with each quiz that uses it. Clearing your browser data erases your progress.</p></section></div>`;
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { store.current = b.dataset.open; save(); skyGroup = null; go("today"); });
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { $("confirm-" + b.dataset.del).hidden = false; });
-  document.querySelectorAll("[data-yes]").forEach(b => b.onclick = () => { delete store.courses[b.dataset.yes]; if (store.current === b.dataset.yes) store.current = null; save(); route(); });
+  document.querySelectorAll("[data-yes]").forEach(b => b.onclick = () => { const bk = store.courses[b.dataset.yes]?.book; delete store.courses[b.dataset.yes]; window.AGB?.dropUnused(bk); if (store.current === b.dataset.yes) store.current = null; save(); route(); });
   $("example").onclick = () => { const id = "example"; if (!store.courses[id]) store.courses[id] = makeExample(); store.current = id; save(); go("today"); };
   const drop = $("drop");
   $("f-files").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
@@ -979,7 +983,9 @@ async function buildCourse() {
   $("buildErr").textContent = "";
   if (uploads.some(u => u.status === "reading...")) { $("buildErr").textContent = "Still reading your files, one moment"; return; }
   const good = uploads.filter(u => !u.bad);
-  if (!good.length && !pasted) { $("buildErr").textContent = "Upload at least one file first, like your syllabus or course outline."; return; }
+  if (window.AGB?.reading) { $("buildErr").textContent = "Still reading your textbook, one moment"; return; }
+  const toc = window.AGB ? AGB.toc() : "";
+  if (!good.length && !pasted && !toc) { $("buildErr").textContent = "Upload at least one file first, like your syllabus or course outline."; return; }
   const sample = await getSample();
   if (!sample) { $("buildErr").textContent = "Building from files needs your own Claude server, set up below. You can still make a course from a list."; return; }
   let images = good.flatMap(u => u.images), dropped = 0;
@@ -987,6 +993,7 @@ async function buildCourse() {
   let budget = TOTAL, material = "";
   for (const u of good.filter(u => u.text)) { const t = u.text.slice(0, budget); budget -= t.length; material += `\n\n=== FILE: ${u.name} ===\n${t}`; if (budget <= 0) break; }
   if (pasted) material += `\n\n=== PASTED TEXT ===\n${pasted.slice(0, Math.max(5000, budget))}`;
+  material += toc;
   if (!material && !images.length) { $("buildErr").textContent = "Photos can't be read on this account. Upload a PDF or Word file instead."; return; }
   $("build").disabled = true; $("buildStatus").textContent = "Reading your course... this can take up to a minute.";
   const prompt = `You are setting up a study plan for a student. Level: ${level}.
@@ -999,7 +1006,8 @@ Rules:
 - "needs": ids of earlier topics this one directly depends on (0 to 2 usually).
 - "problems": practice problem numbers for that topic if the files list any (e.g. "#5, 7, 9"), else "".
 - "id": section number if there is one (like "3.2"), else a short code like "T7".
-- "title": the course name.
+- "title": the course name.${toc ? `
+- A textbook's chapter list is included. Follow the syllabus for what is covered, and give every topic "book": the number of the textbook chapter that teaches it (0 if none does).` : ""}
 Reply with ONLY JSON: {"title": string, "groups":[{"id","name","note"}], "chapters":{"id":"name"}, "topics":[{"id","name","group","chapter","needs":[],"problems":""}]}
 ${material || "\n(see the attached images)"}`;
   try {
@@ -1013,6 +1021,7 @@ ${material || "\n(see the attached images)"}`;
     const chapters = sky.chapters && typeof sky.chapters === "object" ? Object.fromEntries(Object.entries(sky.chapters).map(([k, v]) => [String(k), String(v)])) : {};
     const id = "c" + uid();
     store.courses[id] = { title: String(sky.title || "My course"), level, groups, chapters, topics, events: [], mode: "test" };
+    window.AGB?.attach(store.courses[id], sky.topics);
     store.current = id; save(); uploads = []; go("today");
   } catch (e) { $("buildErr").textContent = errText(e); }
   finally { if ($("build")) { $("build").disabled = false; $("buildStatus").textContent = dropped ? `Only the first ${images.length} photos could be sent.` : ""; } }
@@ -1021,6 +1030,7 @@ ${material || "\n(see the attached images)"}`;
 route();
 </script>
 <script src="config.js"></script>
+<script src="book.js"></script>
 <script src="ag.js"></script>
 
 <script type="module">
