@@ -866,7 +866,7 @@ async function encodeMp4(c,W,H,N,durUs,draw,onProg){
   const blob=new Blob([target.buffer],{type:'video/mp4'});
   return blob.size>500?blob:null;
 }
-async function renderLapse(fr,totalMs,startTs,onProg){
+async function renderLapse(fr,totalMs,startTs,onProg,endTs){
   const want=Math.max(2,Math.round((Store.settings.lapseSec||10)*30));
   const N=Math.max(2,Math.min(want,fr.length));
   const durUs=Math.round(Math.max(1e6/30,2e6/N));
@@ -886,13 +886,15 @@ async function renderLapse(fr,totalMs,startTs,onProg){
     for(const [kk,p] of bms)if(kk<k){bms.delete(kk);p.then(b=>{if(b&&b!==bm&&b.close)b.close()},()=>{})}
     lastBm=bm;
     x.drawImage(bm,0,0,W,H);
-    const ms=i===N-1?totalMs:Math.min(totalMs,Math.max(0,fr[k].ms-fr[0].ms));
-    const g=x.createLinearGradient(0,H*.62,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.65)');x.fillStyle=g;x.fillRect(0,H*.62,W,H*.38);
-    const fs=Math.round(H*.13);x.font=`600 ${fs}px "Schibsted Grotesk",system-ui,sans-serif`;x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='left';
-    x.fillText(fmtClock(ms),Math.round(W*.05),Math.round(H*.93));
-    const r=Math.round(H*.035);x.fillStyle='#f0b45a';x.beginPath();x.arc(W-W*.05-r,H*.93-fs*.33,r,0,7);x.fill();
-    x.font=`600 ${Math.round(H*.045)}px "Schibsted Grotesk",system-ui,sans-serif`;x.textAlign='right';x.fillStyle='rgba(255,255,255,.9)';
-    x.fillText('Lockin',W-W*.05-r*2.6,H*.93-fs*.33+H*.016);
+    // sized from the short side, so an upright phone video gets the same small text as a wide one
+    const u=Math.min(W,H),m=Math.round(u*.05),font=(wt,f)=>{x.font=`${wt} ${Math.round(u*f)}px "Schibsted Grotesk",system-ui,sans-serif`};
+    const clk=t=>{const d=new Date(t);return `${(d.getHours()+11)%12+1}:${String(d.getMinutes()).padStart(2,'0')}`};
+    const g=x.createLinearGradient(0,H-u*.34,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,H-u*.34,W,u*.34);
+    x.textBaseline='alphabetic';x.textAlign='left';
+    font(500,.058);x.fillStyle='#fff';x.fillText(`${fmtDur(totalMs)} studied`,m,H-m-u*.058);
+    font(400,.042);x.fillStyle='rgba(255,255,255,.8)';x.fillText(`${clk(startTs)}–${clk(endTs||startTs+totalMs)}`,m,H-m);
+    font(500,.036);x.textAlign='right';x.fillStyle='rgba(255,255,255,.85)';x.fillText('Lockin',W-m,H-m);
+    x.fillStyle='#f0b45a';x.beginPath();x.arc(W-m-x.measureText('Lockin').width-u*.026,H-m-u*.013,u*.011,0,7);x.fill();
   };
   try{
     try{const b=await encodeMp4(c,W,H,N,durUs,draw,onProg);if(b)return b}catch(e){console.warn('webcodecs',e)}
@@ -1000,7 +1002,7 @@ async function buildClip(s,fr,label='Making your timelapse'){
   setClipMsg(`<span>${esc(label)}…</span><div class="prog"><i id="pg"></i></div>`);
   try{
     if(!s.thumb){s.thumb=await makeThumb(fr[Math.floor(fr.length/2)].b)}
-    const blob=await renderLapse(fr,s.focusMs,s.start,p=>{const g=$('#pg');if(g)g.style.width=Math.round(p*100)+'%'});
+    const blob=await renderLapse(fr,s.focusMs,s.start,p=>{const g=$('#pg');if(g)g.style.width=Math.round(p*100)+'%'},s.end);
     if(!blob.size)throw new Error('empty');
     setClipMsg('<span>Saving video…</span>');
     const clip=await Store.putClip(blob);
