@@ -10,7 +10,7 @@ const dur = ms => { if (ms > 0 && ms < MIN) return "under 1m"; const m = Math.ro
 const keyFor = (c, id) => `${c.title}|${id}`;
 
 /* ---------- study time: read Lockin's sessions on this device ---------- */
-let study = new Map(), today = 0, week = 0, streak = 0, studySig = "";
+let study = new Map(), days = new Map(), today = 0, week = 0, streak = 0, studySig = "";
 const openDB = () => new Promise((ok, bad) => {
   const r = indexedDB.open("lockin", 1);
   r.onupgradeneeded = () => { r.result.createObjectStore("sessions", { keyPath: "id" }); r.result.createObjectStore("clips"); };
@@ -23,20 +23,66 @@ async function loadStudy() {
     list = await new Promise((ok, bad) => { const q = db.transaction("sessions").objectStore("sessions").getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => bad(q.error); });
     db.close();
   } catch (e) { return; }
-  const by = new Map(), days = new Map();
+  const by = new Map(); days = new Map();
   for (const s of list) {
     if (s.topic) by.set(s.topic, (by.get(s.topic) || 0) + (+s.focusMs || 0));
     for (let [a, b] of (s.segs && s.segs.length ? s.segs : [[s.end - s.focusMs, s.end]])) {
       while (a < b) { const next = sod(a); next.setDate(next.getDate() + 1); const e = Math.min(b, next.getTime()); days.set(ymd(a), (days.get(ymd(a)) || 0) + e - a); a = e; }
     }
   }
-  const has = d => (days.get(ymd(d)) || 0) >= MIN, d = sod(Date.now());
-  let n = 0; if (!has(d)) d.setDate(d.getDate() - 1); while (has(d)) { n++; d.setDate(d.getDate() - 1); }
   const mon = monday(); let w = 0; for (let i = 0; i < 7; i++) { const x = new Date(mon); x.setDate(x.getDate() + i); w += days.get(ymd(x)) || 0; }
-  study = by; today = days.get(ymd(Date.now())) || 0; week = w; streak = n;
+  study = by; today = days.get(ymd(Date.now())) || 0; week = w; streak = streakNow().n;
   const sig = JSON.stringify([[...by], Math.round(today / MIN), Math.round(week / MIN), streak]);
   if (sig !== studySig) { studySig = sig; redraw(); publish(); }
 }
+// a day counts with a minute of focus or one quiz or practice result
+const realCourses = () => Object.entries(store.courses).filter(([id]) => id !== "example").map(([, c]) => c);
+function streakNow() {
+  const quizzed = new Set(realCourses().flatMap(c => (c.events || []).map(e => ymd(e.when))));
+  const has = d => (days.get(ymd(d)) || 0) >= MIN || quizzed.has(ymd(d)), d = sod(Date.now()), doneToday = has(d);
+  let n = 0; if (!doneToday) d.setDate(d.getDate() - 1); while (has(d)) { n++; d.setDate(d.getDate() - 1); }
+  const mon = monday(), dots = [...Array(7)].map((_, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); return { on: has(x), now: ymd(x) === ymd(Date.now()), name: x.toLocaleDateString(undefined, { weekday: "narrow" }) }; });
+  return { n, doneToday, dots };
+}
+
+/* ---------- planets: earned by covering topics (each one quizzed or practised at least once) ---------- */
+const disc = (fill, extra) => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="pc${fill.slice(1)}"><circle cx="32" cy="32" r="20"/></clipPath></defs><circle cx="32" cy="32" r="20" fill="${fill}"/><g clip-path="url(#pc${fill.slice(1)})">${extra}</g></svg>`;
+const PLANETS = [
+  { name: "Mars", need: 3, art: disc("#c1603c", '<ellipse cx="25" cy="27" rx="9" ry="6" fill="#9a472c"/><ellipse cx="40" cy="40" rx="11" ry="5" fill="#a24f31"/><ellipse cx="34" cy="13" rx="9" ry="4" fill="#f0e2d2"/>') },
+  { name: "Jupiter", need: 10, art: disc("#d9b98f", '<path d="M8 20h48v5H8zM8 31h48v7H8zM8 45h48v4H8z" fill="#a97e55"/><ellipse cx="41" cy="41" rx="6" ry="3.6" fill="#b4533a"/>') },
+  { name: "Saturn", need: 25, art: disc("#e3cb94", '<path d="M8 25h48v4H8zM8 38h48v3H8z" fill="#c2a467"/>').replace("</svg>", '<ellipse cx="32" cy="34" rx="30" ry="8" fill="none" stroke="#efe0b8" stroke-width="2.5" transform="rotate(-18 32 32)"/></svg>') }
+];
+const covered = () => realCourses().reduce((n, c) => { const ids = new Set(c.topics.map(t => t.id)); return n + new Set((c.events || []).map(e => e.topic).filter(t => ids.has(t))).size; }, 0);
+AG.planetCount = () => PLANETS.filter(p => covered() >= p.need).length;
+AG.newPlanet = was => { const now = AG.planetCount(); return was !== undefined && now > was ? `<span class="earned">${PLANETS[now - 1].art}You reached ${PLANETS[now - 1].name}.</span>` : ""; };
+function planetsHtml() {
+  const n = covered(), next = PLANETS.find(p => n < p.need);
+  return `<span class="lbl">Planets</span><ul class="planets">${PLANETS.map(p => `<li class="${n >= p.need ? "won" : ""}">${p.art}<span>${p.name}</span></li>`).join("")}</ul>
+    <p class="small muted">${next ? `${next.need - n} more ${next.need - n === 1 ? "topic" : "topics"} to reach ${next.name}. A topic counts once you've quizzed it.` : "Every planet reached."}</p>`;
+}
+
+/* ---------- a short tour of Today ---------- */
+const STEPS = [
+  ["#stage", "Your sky", "Each star is a topic. The brighter it is, the better your quiz results show you know it."],
+  [".nx-go, #stage", "Start here", "This quizzes you on what's due, a few questions at a time."],
+  ["#streak", "Streak and planets", "Study or quiz once a day to keep the streak. Cover more topics to reach new planets."],
+  ["#nav-focus", "Focus", "Time yourself while you study. It puts a ring around that topic's star."]
+];
+let step = -1, card = null;
+function tour() {
+  document.querySelectorAll(".tour-on").forEach(e => e.classList.remove("tour-on"));
+  if (step < 0 || (location.hash.slice(1) || "today") !== "today" || !$("stage")) { card?.remove(); card = null; return; }
+  const [sel, title, text] = STEPS[step], target = sel.split(", ").map(x => document.querySelector(x)).find(Boolean);
+  if (!card) { card = document.createElement("div"); card.className = "tour"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "How Today works"); document.body.appendChild(card); }
+  card.innerHTML = `<b></b><p></p><div class="btns"><button class="btn go" data-t="next">${step === STEPS.length - 1 ? "Done" : "Next"}</button><button class="btn" data-t="skip">Skip</button><span class="small muted">${step + 1} of ${STEPS.length}</span></div>`;
+  card.querySelector("b").textContent = title; card.querySelector("p").textContent = text;
+  card.querySelector('[data-t="next"]').onclick = () => { if (++step >= STEPS.length) end(); else tour(); };
+  card.querySelector('[data-t="skip"]').onclick = end;
+  if (target) { target.classList.add("tour-on"); target.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+}
+function end() { step = -1; jset("ag.tourSeen", 1); tour(); scrollTo({ top: 0 }); }
+addEventListener("hashchange", tour);
+
 function monday() { const d = sod(Date.now()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
 AG.studyMs = id => { const c = course(); return c ? study.get(keyFor(c, id)) || 0 : 0; };
 // how complete the ring around a star is: two hours fills it
@@ -165,26 +211,34 @@ function ring(root) {
 }
 function addToday() {
   const main = $("main"), stage = $("stage"); if (!stage) return;
-  const d = document.createElement("details"); d.className = "howto"; d.open = !jget("ag.howtoSeen");
+  const d = document.createElement("details"); d.className = "howto";
   d.innerHTML = `<summary>How this works</summary><ul>
     <li>${starFor(0)}<span>Each star is one topic. A dim star hasn't been tested yet.</span></li>
     <li>${starFor(2)}<span>The brighter the star, the better your quiz results show you know it.</span></li>
     <li>${starFor(5)}<span>A four-point star is mastered.</span></li>
     <li>${starFor(2, "studied")}<span>A ring is time you've focused on it. Time never makes a star brighter, only results do.</span></li>
     <li>${starFor(3)}<span>Start the next topic, or focus on it first and check yourself after.</span></li>
-  </ul>`;
-  d.ontoggle = () => { if (!d.open) jset("ag.howtoSeen", 1); };
+  </ul><button type="button" class="btn" id="f-tour">Show me around</button>`;
   stage.after(d);
+  $("f-tour").onclick = () => { d.open = false; step = 0; tour(); };
   const c = course(), nx = nextOf(c, compute(c).st), col = main.querySelector(".today .tcol:last-child"); if (!col) return;
   const sec = document.createElement("div"); sec.className = "pgrp";
-  sec.innerHTML = `<span class="lbl">Your focus</span>
-    <div class="figs"><div><b>${streak}</b><span>day streak</span></div><div><b>${dur(today)}</b><span>focused today</span></div><div><b>${dur(week)}</b><span>this week</span></div></div>
+  const sk = streakNow(); streak = sk.n;
+  sec.innerHTML = `<div id="streak" class="pgrp"><span class="lbl">Streak</span>
+    <div class="figs"><div><b>${sk.n}</b><span>${sk.n === 1 ? "day" : "days"} in a row</span></div></div>
+    <ol class="week">${sk.dots.map(x => `<li class="${x.on ? "on" : ""} ${x.now ? "now" : ""}"><i></i><span>${x.name}</span><em>${x.on ? "studied" : "not yet"}</em></li>`).join("")}</ol>
+    <p class="small muted">${sk.doneToday ? "Today counts." : sk.n ? "Focus or quiz today to keep it." : "Focus or quiz today to start one."}</p>
+    ${planetsHtml()}</div>
+    <span class="lbl">Your focus</span>
+    <div class="figs"><div><b>${dur(today)}</b><span>focused today</span></div><div><b>${dur(week)}</b><span>this week</span></div></div>
     <div class="btns">${nx ? `<button class="btn go" id="f-next">Focus on ${esc(nx.id)}</button>` : ""}<button class="btn" id="f-free">Open the focus timer</button></div>
     <span class="lbl">Friends</span><div class="pgrp" id="friends"></div>`;
   col.appendChild(sec);
   if (nx) $("f-next").onclick = () => AG.focusOn(nx.id);
   $("f-free").onclick = () => AG.focusOn(null);
   drawBoard();
+  if (step < 0 && !jget("ag.tourSeen") && !c.example) step = 0;
+  if (step >= 0) setTimeout(tour, 0);
 }
 function addTopic() {
   const panel = $("aiPanel"), c = course(), t = c && c.topics.find(x => x.id === quizTopic); if (!panel || !t) return;

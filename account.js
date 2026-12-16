@@ -154,8 +154,26 @@ document.querySelector("header.app .bar1").appendChild(opener);
 document.body.appendChild(dlg);
 const q = s => dlg.querySelector(s);
 let mode = "in";
+const RULES = [["At least 8 characters", p => p.length >= 8], ["A lowercase letter", p => /[a-z]/.test(p)],
+  ["An uppercase letter", p => /[A-Z]/.test(p)], ["A number", p => /[0-9]/.test(p)]];
+const icon = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const LOCK = icon('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
+
+/* bot check (Cloudflare Turnstile), only when a site key is set in config.js */
+let proof = "", widget = null, loading = null;
+function botCheck() {
+  proof = ""; widget = null;
+  if (!cfg.turnstileSiteKey) return;
+  loading ||= new Promise((ok, bad) => { const el = document.createElement("script"); el.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    el.onload = ok; el.onerror = () => { loading = null; bad(); }; document.head.appendChild(el); });
+  loading.then(() => { const box = q(".bot"); if (!box || box.firstChild) return;
+    widget = window.turnstile.render(box, { sitekey: cfg.turnstileSiteKey, theme: "dark", size: "flexible",
+      callback: t => { proof = t; }, "expired-callback": () => { proof = ""; }, "error-callback": () => { proof = ""; } });
+  }).catch(() => { const err = q(".err"); if (err) err.textContent = "Couldn't load the security check. Check your internet or ad blocker."; });
+}
 function draw() {
   opener.textContent = auth ? "Account" : "Sign in";
+  dlg.classList.toggle("full", !auth);
   if (!dlg.open) return;
   if (auth) {
     if (dlg.dataset.view !== "me") {
@@ -169,32 +187,56 @@ function draw() {
   } else if (dlg.dataset.view !== mode) {
     dlg.dataset.view = mode;
     const up = mode === "up";
-    dlg.innerHTML = `<form><h2>${up ? "Create your account" : "Sign in"}</h2>
-      <label class="f">Email<input name="email" type="email" autocomplete="email" required></label>
-      <label class="f">Password<input name="password" type="password" autocomplete="${up ? "new-password" : "current-password"}" minlength="${up ? 8 : 1}" required></label>
-      ${up ? `<p class="small">At least 8 characters. Password reset isn't ready yet, so save it somewhere.</p>` : ""}
+    dlg.innerHTML = `<div class="page"><button class="lnk back" type="button" data-a="close">${icon('<path d="M19 12H5m7 7-7-7 7-7"/>')} Back</button>
+      <form><div class="mark">${document.querySelector("header.app .brand svg")?.outerHTML || ""}<span>Afterglow</span></div>
+      <h2>${up ? "Create your account" : "Welcome back"}</h2>
+      <p class="sub">${up ? "Keep your courses and focus time on every device." : "Sign in to pick up where you left off."}</p>
+      <label class="f">Email<input name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
+      <div class="f"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" name="password" type="password" autocomplete="${up ? "new-password" : "current-password"}" autocapitalize="off" spellcheck="false" required>
+        <button type="button" data-a="eye" aria-pressed="false" aria-controls="ac-pw">Show</button></div></div>
+      ${up ? `<ul class="rules">${RULES.map(r => `<li><span class="tick" aria-hidden="true"></span>${r[0]}<span class="sr"></span></li>`).join("")}</ul>` : ""}
+      <div class="bot"></div>
       <span class="err" role="alert"></span>
-      <div class="btns"><button class="btn go" type="submit">${up ? "Create account" : "Sign in"}</button><button class="btn" type="button" data-a="close">Not now</button></div>
-      <button class="lnk" type="button" data-a="swap">${up ? "I already have an account" : "Create an account"}</button></form>`;
-    q("form").onsubmit = submit;
+      <button class="btn go" type="submit">${up ? "Create account" : "Sign in"}</button>
+      <p class="swap">${up ? "Already have an account?" : "New here?"} <button class="lnk" type="button" data-a="swap">${up ? "Sign in" : "Create an account"}</button></p>
+      <div class="safe">${LOCK}<p>Sent over an encrypted connection. Your password is stored scrambled, never as text. We don't sell your email. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></div></form></div>`;
+    const form = q("form");
+    form.onsubmit = submit;
+    if (up) { form.password.oninput = rules; rules(); }
+    botCheck();
   }
+}
+// ticks the password list, and holds the button until every line is met
+function rules() {
+  const pw = q("[name=password]").value;
+  q(".rules").querySelectorAll("li").forEach((li, i) => { const ok = RULES[i][1](pw); li.classList.toggle("ok", ok); li.querySelector(".sr").textContent = ok ? ", done" : ", not yet"; });
+  q("[type=submit]").disabled = !RULES.every(r => r[1](pw));
 }
 async function submit(e) {
   e.preventDefault();
   const form = e.target, email = form.email.value.trim(), password = form.password.value, go = q("[type=submit]"), err = q(".err");
+  if (cfg.turnstileSiteKey && !proof) { err.textContent = "Finish the security check first."; return; }
   go.disabled = true; err.textContent = "";
   try {
-    const j = await call(mode === "up" ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password", { method: "POST", body: { email, password } });
+    const j = await call(mode === "up" ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password", { method: "POST", body: { email, password, ...(proof && { gotrue_meta_security: { captcha_token: proof } }) } });
     if (!j.access_token) throw new Error("Check your email to confirm the account, then sign in.");
     const state = jget("ag.sync");
     if (state && state.uid !== j.user.id && !confirm("This device has study data from a different account. Add it to this account too?")) return;
     keep(j); draw(); await sync();
   } catch (x) { err.textContent = x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; }
-  finally { go.disabled = false; }
+  finally {
+    go.disabled = false;
+    if (widget !== null) { proof = ""; window.turnstile.reset(widget); }   // each check works once
+    if (mode === "up" && q(".rules")) rules();
+  }
 }
 dlg.onclick = async e => {
   const a = e.target.dataset.a;
-  if (a === "close" || e.target === dlg) dlg.close();
+  if (a === "close" || (e.target === dlg && auth)) dlg.close();
+  else if (a === "eye") {
+    const i = q("[name=password]"), show = i.type === "password";
+    i.type = show ? "text" : "password"; e.target.textContent = show ? "Hide" : "Show"; e.target.setAttribute("aria-pressed", show);
+  }
   else if (a === "swap") { mode = mode === "in" ? "up" : "in"; draw(); }
   else if (a === "sync") sync();
   else if (a === "out") {

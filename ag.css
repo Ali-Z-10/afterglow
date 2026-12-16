@@ -23,6 +23,22 @@
 .inline input { flex:1; width:auto; min-width:calc(160px * var(--k)); }
 .code { font:500 calc(18px * var(--k)) var(--sans); letter-spacing:.06em; user-select:all; }
 
+.week { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); max-width:calc(360px * var(--k)); text-align:center; }
+.week li { display:grid; justify-items:center; gap:4px; font-size:calc(15px * var(--k)); color:var(--muted); }
+.week i { width:12px; height:12px; border-radius:50%; border:1.5px solid var(--line2); box-sizing:border-box; }
+.week .on i { background:var(--amber); border-color:var(--amber); }
+.week .now span { color:var(--fg); text-decoration:underline; text-underline-offset:4px; }
+.week em { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.planets { list-style:none; margin:0; padding:0; display:flex; gap:calc(24px * var(--k)); }
+.planets li { display:grid; justify-items:center; gap:4px; color:var(--dim); font-size:calc(16px * var(--k)); }
+.planets svg { width:calc(64px * var(--k)); height:calc(64px * var(--k)); filter:grayscale(1); opacity:.28; }
+.planets .won { color:var(--fg); } .planets .won svg { filter:none; opacity:1; }
+.earned { display:flex; align-items:center; gap:12px; } .earned svg { width:48px; height:48px; flex:none; }
+.tour { position:fixed; z-index:35; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom, 0px) + 16px); width:min(420px, calc(100vw - 32px)); box-sizing:border-box; background:var(--s1); border:1px solid var(--hair2); border-radius:12px; padding:20px; display:grid; gap:12px; }
+.tour b { font:400 calc(28px * var(--k))/1.2 var(--display); } .tour p { margin:0; }
+.tour .btns { align-items:center; }
+.tour-on { outline:2px solid var(--amber) !important; outline-offset:6px; border-radius:8px; }
+
 /* the focus screen is Lockin in its own frame, over the app */
 #focusWrap { position:fixed; inset:0; z-index:40; background:var(--bg); }
 #focusWrap iframe { width:100%; height:100%; border:0; display:block; }
@@ -53,11 +69,35 @@
 .acct-open { flex:none; }
 dialog.acct { width:min(440px, calc(100vw - 32px)); box-sizing:border-box; background:var(--s1); color:var(--fg); border:1px solid var(--hair2); border-radius:12px; padding:24px; }
 dialog.acct::backdrop { background:rgba(0,0,0,.6); }
-dialog.acct form, dialog.acct[data-view=me] { gap:16px; }
-dialog.acct form, dialog.acct[open][data-view=me] { display:grid; }
+dialog.acct[open][data-view=me] { display:grid; gap:16px; }
 dialog.acct h2 { margin:0; }
 dialog.acct p { margin:0; overflow-wrap:anywhere; }
-dialog.acct .lnk { min-height:44px; justify-self:start; background:none; border:0; padding:0; cursor:pointer; }
+/* signing in gets the whole screen */
+dialog.acct.full { width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; border-radius:0; padding:0; background:var(--bg); overflow:auto; }
+.acct .page { min-height:100%; box-sizing:border-box; display:grid; grid-template-rows:auto 1fr; padding:16px 24px 32px; }
+.acct form { width:min(400px, 100%); justify-self:center; align-self:center; display:grid; gap:16px; }
+.acct .back { display:flex; align-items:center; gap:8px; justify-self:start; }
+.acct .mark { display:flex; align-items:center; gap:12px; font:400 28px/1 var(--display); }
+.acct .mark svg { width:36px; height:36px; }
+.acct h2 { font-size:40px; line-height:1.1; }
+.acct .sub, .acct .swap { color:var(--muted); }
+.acct input { width:100%; box-sizing:border-box; min-height:48px; }
+.acct .f { display:grid; gap:8px; }
+.acct .pw { position:relative; }
+.acct .pw input { padding-right:80px; }
+.acct .pw button { position:absolute; right:4px; top:50%; transform:translateY(-50%); min-width:64px; min-height:40px; background:none; border:0; border-radius:6px; color:var(--muted); font:500 16px var(--sans); cursor:pointer; }
+.acct .rules { list-style:none; margin:0; padding:0; display:grid; gap:4px; font-size:16px; color:var(--muted); }
+.acct .rules li { display:flex; align-items:center; gap:12px; }
+.acct .rules .tick { width:14px; height:14px; border:1.5px solid var(--dim); border-radius:50%; box-sizing:border-box; flex:none; }
+.acct .rules li.ok { color:var(--fg); }
+.acct .rules li.ok .tick { border:0; border-radius:0; width:14px; height:14px; background:var(--amber); clip-path:polygon(0 52%, 14% 38%, 38% 62%, 86% 12%, 100% 26%, 38% 90%); }
+.acct .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.acct .bot:empty, .acct .err:empty { display:none; }
+.acct [type=submit] { width:100%; }
+.acct .lnk { min-height:44px; background:none; border:0; padding:0; color:var(--fg); text-decoration:underline; font:inherit; cursor:pointer; }
+.acct .safe { display:flex; gap:12px; border-top:1px solid var(--hair); padding-top:16px; color:var(--muted); font-size:15px; line-height:1.5; }
+.acct .safe svg { flex:none; margin-top:2px; }
+.acct .safe a { color:var(--fg); }
 /* phones: the logo alone, so Audio, the course name and the account button fit */
 @media (max-width:520px) {
   .bar1 .brand { font-size:0; gap:0; }
