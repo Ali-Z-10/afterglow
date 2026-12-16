@@ -48,3 +48,20 @@
 .bkpick details[open] > .num { margin-top:calc(8px * var(--k)); }
 .bkslot input[type=file] { padding:calc(8px * var(--k)); }
 .bkslot input::file-selector-button { font:500 calc(16px * var(--k)) var(--sans); color:var(--fg); background:transparent; border:1px solid var(--hair2); border-radius:calc(6px * var(--k)); padding:calc(8px * var(--k)) calc(16px * var(--k)); margin-right:calc(12px * var(--k)); cursor:pointer; }
+
+/* account */
+.acct-open { flex:none; }
+dialog.acct { width:min(440px, calc(100vw - 32px)); box-sizing:border-box; background:var(--s1); color:var(--fg); border:1px solid var(--hair2); border-radius:12px; padding:24px; }
+dialog.acct::backdrop { background:rgba(0,0,0,.6); }
+dialog.acct form, dialog.acct[data-view=me] { gap:16px; }
+dialog.acct form, dialog.acct[open][data-view=me] { display:grid; }
+dialog.acct h2 { margin:0; }
+dialog.acct p { margin:0; overflow-wrap:anywhere; }
+dialog.acct .lnk { min-height:44px; justify-self:start; background:none; border:0; padding:0; cursor:pointer; }
+/* phones: the logo alone, so Audio, the course name and the account button fit */
+@media (max-width:520px) {
+  .bar1 .brand { font-size:0; gap:0; }
+  .bar1 { gap:8px; }
+  .bar1 .btn, .bar1 .switch { padding-left:10px; padding-right:10px; }
+  .bar1 .switch { flex:1 1 0; justify-content:flex-end; overflow:hidden; white-space:nowrap; }
+}

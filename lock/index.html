@@ -189,6 +189,25 @@ h2,header h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400}header
 nav.tb{background:rgba(20,19,18,.94)}
 .agb{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);font-size:15px;position:relative;z-index:25;background:var(--s1)}
 @media(min-width:700px){.sheet{max-height:calc(100vh - 128px)}}
+.brk{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.brk summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}
+.brk summary::-webkit-details-marker{display:none}
+.brk summary span{color:var(--mut);font-size:14px;text-align:right}
+.brk[open]{padding-bottom:14px}
+.brk>*+*{margin-top:12px}
+.brk .row{background:none;border:0;padding:0}
+.brk .brkh{margin:20px 0 0;font-size:15px}.brkh small{display:block;color:var(--mut);font-size:13px}
+.brkadd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.brkadd input,.brkadd select{min-width:0;width:100%}
+.ckadd input{min-width:0;flex:1;width:auto}.ckadd button{flex:none}
+.sc{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.sc button,.ck .del{min-width:44px;min-height:44px;color:var(--mut);font-size:20px}
+.ck{list-style:none;margin:12px 0;padding:0}
+.ck li{display:flex;align-items:center;gap:8px}
+.ck label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;font-size:17px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--acc)}
+.ck input:checked+span{color:var(--mut)}
+.ckadd{display:flex;gap:8px}
 </style>
 </head>
 <body>
@@ -196,7 +215,7 @@ nav.tb{background:rgba(20,19,18,.94)}
   <header>
     <button class="agb" id="agBack" hidden>&lsaquo; Afterglow</button>
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f0b45a"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#000" stroke-width="3"/><circle cx="16" cy="16" r="3.4" fill="#000"/></svg>
-    <h1>Lockin</h1>
+    <h1>Focus</h1>
     <span class="pill" id="pill"><i></i><span>Connecting</span></span>
   </header>
 
@@ -224,6 +243,18 @@ nav.tb{background:rgba(20,19,18,.94)}
         <div class="step"><span>Break</span><button data-k="pomoBreak" data-d="-1" aria-label="Shorter break">−</button><input id="pb" inputmode="numeric" aria-label="Break minutes"><button data-k="pomoBreak" data-d="1" aria-label="Longer break">+</button></div>
         <div class="step"><span>Rounds</span><button data-k="pomoRounds" data-d="-1" aria-label="Fewer rounds">−</button><input id="pr" inputmode="numeric" aria-label="Rounds"><button data-k="pomoRounds" data-d="1" aria-label="More rounds">+</button></div>
       </div>
+      <details class="brk" id="brk"><summary><b>Breaks</b><span id="brkSum"></span></summary>
+        <div class="row" id="shortRow"><label for="sbT">Short breaks<small>Skip any of them when it comes</small></label><span class="sw"><input type="checkbox" id="sbT"><i></i></span></div>
+        <div class="opt" id="optShort">
+          <div class="step"><span>Every</span><button data-k="shortEvery" data-d="-5" aria-label="Breaks closer together">−</button><input id="se" inputmode="numeric" aria-label="Minutes between breaks"><button data-k="shortEvery" data-d="5" aria-label="Breaks further apart">+</button></div>
+          <div class="step"><span>For</span><button data-k="shortLen" data-d="-1" aria-label="Shorter break">−</button><input id="sl" inputmode="numeric" aria-label="Break minutes"><button data-k="shortLen" data-d="1" aria-label="Longer break">+</button></div>
+        </div>
+        <p class="brkh">Set times<small>Prayer, lunch or an event, up to 30 minutes</small></p>
+        <div id="schedList"></div>
+        <div class="brkadd"><input class="txt" id="scName" maxlength="30" placeholder="Prayer, lunch..." aria-label="What the break is for">
+          <input class="txt" id="scAt" type="time" aria-label="Time"><select class="txt" id="scMin" aria-label="How long"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option><option value="30">30 min</option></select><button class="btn s" id="scAdd">Add</button></div>
+        <p class="note" id="scErr"></p>
+      </details>
       <div class="row"><label for="camT">Camera<small id="camSmall">Films you and makes a timelapse</small></label><span class="sw"><input type="checkbox" id="camT"><i></i></span></div>
       <input class="txt" id="label" maxlength="60" placeholder="Name it (optional)" autocomplete="off" aria-label="Session name">
       <div class="recent" id="recent"></div>
@@ -232,6 +263,7 @@ nav.tb{background:rgba(20,19,18,.94)}
     <div class="acts" id="acts">
       <button class="btn p" id="startBtn">Start</button>
       <button class="btn" id="pauseBtn" hidden>Pause</button>
+      <button class="btn" id="skipBtn" hidden>Skip break</button>
       <button class="btn" id="endBtn" hidden>End</button>
     </div>
     <div class="acts" id="darkRow" hidden><button class="btn s" id="darkBtn">Dark screen</button></div>
@@ -280,14 +312,15 @@ nav.tb{background:rgba(20,19,18,.94)}
       <div class="row"><label for="mirT">Mirror camera<small>Shows and records you like a mirror</small></label><span class="sw"><input type="checkbox" id="mirT"><i></i></span></div>
       <div class="row"><label for="sndT">Sounds<small>A chime when a goal or Pomodoro round ends</small></label><span class="sw"><input type="checkbox" id="sndT"><i></i></span></div>
       <div class="row"><label for="darkT">Dark screen<small>During a session the screen goes black after 15 seconds untouched, to save battery. The timer and camera keep going. Tap to wake.</small></label><span class="sw"><input type="checkbox" id="darkT"><i></i></span></div>
+      <div class="row"><label for="clT">Checklist before a session<small>Water and the rest, with an optional 5 minutes to clear your mind</small></label><span class="sw"><input type="checkbox" id="clT"><i></i></span></div>
       <div class="row"><label for="actT">Activity check<small>After each filmed session, Claude looks at 16 frames and tells studying, phone, eating, goofing off and away apart.</small></label><span class="sw"><input type="checkbox" id="actT"><i></i></span></div>
       <div class="row"><label>Subjects<small>Pick one when you start a session or edit one in History, and Stats shows your time for each. Tap a subject here to remove it.</small></label></div>
       <div class="subj" id="subjPrefs" role="group" aria-label="Subjects" style="margin:-4px 0 12px"></div>
       <div class="row"><label>Sync<small id="syncInfo">Checking…</small></label></div>
       <div class="row" id="ghRow" hidden><label>GitHub sync<small id="ghInfo"></small></label><span class="chips2"><button class="chip" id="ghEdit" hidden>Key</button><button class="chip" id="ghBtn">Set up</button></span></div>
-      <div class="row" id="sendAllRow" hidden><label>Export<small id="sendAllInfo">Saves your unsent sessions and their videos into one file. In your other Lockin, go to History and tap Import.</small></label><button class="chip" id="sendAllBtn">Send</button></div>
+      <div class="row" id="sendAllRow" hidden><label>Export<small id="sendAllInfo">Saves your unsent sessions and their videos into one file. In your other copy of Afterglow, go to History and tap Import.</small></label><button class="chip" id="sendAllBtn">Send</button></div>
       <div class="row"><label>Video storage<small id="storeInfo">Videos sync with your sessions.</small></label></div>
-      <div class="row" id="instRow" hidden><label>Computer app<small>Open Lockin in its own window with its own icon.</small></label><button class="chip" id="instBtn">Install</button></div>
+      <div class="row" id="instRow" hidden><label>Computer app<small>Open Afterglow in its own window with its own icon.</small></label><button class="chip" id="instBtn">Install</button></div>
     </div>
   </section>
 </div>
@@ -298,6 +331,24 @@ nav.tb{background:rgba(20,19,18,.94)}
   <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</a>
   <a href="#prefs" data-v="prefs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </div></nav>
+
+<div class="scrim" id="pre" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="preTitle">
+  <div id="preList">
+    <h2 id="preTitle">Before you start</h2>
+    <ul class="ck" id="ck"></ul>
+    <div class="ckadd"><input class="txt" id="ckNew" maxlength="40" placeholder="Add your own" aria-label="Add your own item"><button class="btn s" id="ckAdd">Add</button></div>
+    <div class="acts"><button class="btn p" id="preGo">Start studying</button></div>
+    <div class="acts"><button class="btn" id="preMind">Clear my mind first, 5 min</button></div>
+    <div class="acts"><button class="btn s" id="preNo">Cancel</button><button class="btn s" id="preOff">Don't ask again</button></div>
+  </div>
+  <div id="preMindBox" hidden>
+    <h2>Clear your mind</h2>
+    <p class="note">Sit back and breathe slowly. Let the last thing go. Write down anything that keeps coming back.</p>
+    <div class="clock" id="mindClock">05:00</div>
+    <div class="acts"><button class="btn p" id="mindGo">Skip and start</button></div>
+    <div class="acts"><button class="btn s" id="mindNo">Cancel</button></div>
+  </div>
+</div></div>
 
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <h2 id="shTitle">Session done</h2>
@@ -329,13 +380,13 @@ nav.tb{background:rgba(20,19,18,.94)}
 
 <div class="dlg" id="ghDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="ghH">
   <h3 id="ghH">Sync with GitHub</h3>
-  <p class="ghs">Lockin saves each session and its video in your private repo. Your key stays on this device.</p>
+  <p class="ghs">Afterglow saves each session and its video in your private repo. Your key stays on this device.</p>
   <label class="fld">Repo<input id="ghRepo" placeholder="yourname/lockin-data" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <label class="fld">Key<input id="ghKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
   <p class="gherr" id="ghErr" hidden></p>
   <details><summary>How to make the key</summary><ol>
     <li>On github.com, open your picture, then Settings, Developer settings, Personal access tokens, Fine-grained tokens.</li>
-    <li>Tap Generate new token. Name it Lockin and pick when it expires.</li>
+    <li>Tap Generate new token. Name it Afterglow and pick when it expires.</li>
     <li>Under Repository access, pick Only select repositories, then lockin-data.</li>
     <li>Under Permissions, give Contents Read and write access.</li>
     <li>Tap Generate token, copy it, and paste it here. Make a separate key the same way on each device.</li>
@@ -400,7 +451,8 @@ const IDB={p:null,
 };
 
 /* ---------- Store: Claude sync when available, this device otherwise ---------- */
-const DEF={subjects:['Math','Science','Writing'],subject:'',pomoFocus:25,pomoBreak:5,pomoRounds:4,goalMin:60,camera:true,sound:true,dailyGoal:120,mode:'stopwatch',lapseSec:10,mirror:true,darkAuto:true,actCheck:true};
+const DEF={subjects:['Math','Science','Writing'],subject:'',pomoFocus:25,pomoBreak:5,pomoRounds:4,goalMin:60,camera:true,sound:true,dailyGoal:120,mode:'stopwatch',lapseSec:10,mirror:true,darkAuto:true,actCheck:true,
+  checklist:true,checkItems:['Water bottle','Phone on silent, out of reach','Washroom','Snack if you need one','Books and notes open'],shortBreak:true,shortEvery:45,shortLen:5,sched:[]};
 function cleanSubjects(v){
   if(!Array.isArray(v))return null;const out=[];
   for(const x of v.slice(0,60)){if(typeof x!=='string')continue;const t=x.trim().replace(/\s+/g,' ').slice(0,40);if(t&&!out.some(y=>y.toLowerCase()===t.toLowerCase()))out.push(t);if(out.length>=40)break}
@@ -500,7 +552,7 @@ const Store={
 
 /* ---------- GitHub sync (camera copy only): sessions and videos in your own private repo ---------- */
 const GH={cfg:ls.get('lockin.gh')||null,state:'off',msg:'',q:Promise.resolve(),n:0,err:null,shas:new Map(),last:0,setT:0,pulling:false,
-  SET:['pomoFocus','pomoBreak','pomoRounds','goalMin','dailyGoal','mode','lapseSec','sound','actCheck','subjects'],
+  SET:['pomoFocus','pomoBreak','pomoRounds','goalMin','dailyGoal','mode','lapseSec','sound','actCheck','subjects','checklist','checkItems','shortBreak','shortEvery','shortLen','sched'],
   on(){return !Store.inClaude()&&!!(this.cfg&&this.cfg.token&&this.cfg.repo&&this.cfg.branch)},
   set(st,msg){this.state=st;this.msg=msg||'';Store.emit()},
   key(c){return 'gh_'+String(c.path||'').replace(/^clips\//,'').replace(/\.\w+$/,'')},
@@ -532,7 +584,7 @@ const GH={cfg:ls.get('lockin.gh')||null,state:'off',msg:'',q:Promise.resolve(),n
     if(r.status===404||r.status===403)return "That key can't open "+repo+". Check the repo name, and that the key was made for this repo.";
     if(!r.ok)return 'GitHub said no ('+r.status+'). Try again in a minute.';
     let j;try{j=await r.json()}catch(e){return 'GitHub sent back something odd. Try again.'}
-    if(!j||j.private!==true)return repo+' is public. Lockin only syncs to a private repo, since it holds videos of you.';
+    if(!j||j.private!==true)return repo+' is public. Afterglow only syncs to a private repo, since it holds videos of you.';
     this.cfg={repo:j.full_name&&j.full_name.toLowerCase()===repo.toLowerCase()?j.full_name:repo,token,branch:typeof j.default_branch==='string'&&/^[\w.\/-]{1,100}$/.test(j.default_branch)?j.default_branch:'main'};
     ls.set('lockin.gh',this.cfg);this.shas.clear();this.err=null;this.state='ok';
     this.sync();return '';
@@ -763,7 +815,7 @@ async function startSession(){
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   else if(actx.state==='suspended')actx.resume().catch(()=>{});
   const st=Store.settings;
-  S={id:rid(),start:Date.now(),mode:st.mode,label:$('#label').value.trim(),subject:st.subject||'',camera:!!st.camera,segs:[],cur:Date.now(),paused:false,phase:'focus',round:1,roundBase:0,breakLeft:0,breakEnd:0,
+  S={id:rid(),start:Date.now(),mode:st.mode,label:$('#label').value.trim(),subject:st.subject||'',camera:!!st.camera,segs:[],cur:Date.now(),paused:false,phase:'focus',round:1,roundBase:0,breakLeft:0,breakEnd:0,breakKind:'',breakName:'',breakMark:0,fired:[],
      goalMs:st.goalMin*MIN,pomo:{focus:st.pomoFocus,brk:st.pomoBreak,rounds:st.pomoRounds},device:DEVICE,topic:agTopic?agTopic.key:''};
   if(agTopic&&!S.label)S.label=agTopic.name;
   frames=[];capEvery=1000;lastCap=-1e9;
@@ -784,17 +836,44 @@ function pauseResume(){
 }
 function closeSeg(){if(S&&S.cur){S.segs.push([S.cur,Date.now()]);S.cur=null}}
 
+function startBreak(kind,name,end){
+  closeSeg();chime(2);Dark.hide();
+  if(S.phase==='break'&&S.breakKind==='pomo'){S.round++;S.roundBase=focusMs()} // a set time arrived during a Pomodoro break
+  S.phase='break';S.breakKind=kind;S.breakName=name;S.breakEnd=end;S.paused=false;persist();renderFocus();
+}
+// short breaks and Pomodoro breaks carry straight on; after a set time it waits until you say you're back
+function endBreak(skipped){
+  const kind=S.breakKind;
+  if(kind==='pomo'||(!kind&&S.mode==='pomo')){S.round++;S.roundBase=focusMs()}
+  S.phase='focus';S.breakKind='';S.breakName='';S.breakMark=focusMs();
+  if(kind==='sched'&&!skipped){S.paused=true;S.cur=null}else{S.paused=false;S.cur=Date.now()}
+  persist();renderFocus();
+}
+function setTimeBreak(now){
+  for(const b of Store.settings.sched||[]){
+    const [h,m]=String(b.at).split(':').map(Number),t=new Date(now);t.setHours(h,m,0,0);
+    const at=+t,end=at+Math.min(30,+b.min||0)*MIN,key=b.id+dayKey(now);
+    if(at>=S.start&&at<=now&&now<end&&!(S.fired||[]).includes(key)){(S.fired||=[]).push(key);startBreak('sched',b.name,end);return true}
+  }
+  return false;
+}
 tick=()=>{
   if(!S){return}
   const f=focusMs(),now=Date.now();
   if(S.mode==='goal'&&f>=S.goalMs&&!S.paused){chime(3);endSession(true);return}
-  if(S.mode==='pomo'&&!S.paused){
-    if(S.phase==='focus'&&f-S.roundBase>=S.pomo.focus*MIN){
-      closeSeg();chime(2);
-      if(S.round>=S.pomo.rounds){endSession(true);return}
-      S.phase='break';S.breakEnd=now+S.pomo.brk*MIN;Dark.hide();persist();renderFocus();
-    }else if(S.phase==='break'&&now>=S.breakEnd){
-      chime(1);Dark.hide();S.phase='focus';S.round++;S.roundBase=focusMs();S.cur=now;persist();renderFocus();
+  const inSet=S.phase==='break'&&S.breakKind==='sched';
+  if(!inSet&&!(S.paused&&S.phase==='focus')&&setTimeBreak(now))return;
+  if(S.phase==='break'){
+    if(!S.paused&&now>=S.breakEnd){chime(1);Dark.hide();endBreak(false)}
+  }else if(!S.paused){
+    const st=Store.settings;
+    if(S.mode==='pomo'){
+      if(f-S.roundBase>=S.pomo.focus*MIN){
+        if(S.round>=S.pomo.rounds){closeSeg();chime(2);endSession(true);return}
+        startBreak('pomo','',now+S.pomo.brk*MIN);
+      }
+    }else if(st.shortBreak&&f-(S.breakMark||0)>=st.shortEvery*MIN&&!(S.mode==='goal'&&S.goalMs-f<5*MIN)){
+      startBreak('short','',now+st.shortLen*MIN);
     }
   }
   if(S.live&&!S.paused&&S.phase==='focus'&&f-lastCap>=capEvery&&!capBusy&&Cam.live()&&(document.visibilityState==='visible'||DEVICE==='laptop'))capture(f);
@@ -893,8 +972,8 @@ async function renderLapse(fr,totalMs,startTs,onProg,endTs){
     x.textBaseline='alphabetic';x.textAlign='left';
     font(500,.058);x.fillStyle='#fff';x.fillText(`${fmtDur(totalMs)} studied`,m,H-m-u*.058);
     font(400,.042);x.fillStyle='rgba(255,255,255,.8)';x.fillText(`${clk(startTs)}–${clk(endTs||startTs+totalMs)}`,m,H-m);
-    font(500,.036);x.textAlign='right';x.fillStyle='rgba(255,255,255,.85)';x.fillText('Lockin',W-m,H-m);
-    x.fillStyle='#f0b45a';x.beginPath();x.arc(W-m-x.measureText('Lockin').width-u*.026,H-m-u*.013,u*.011,0,7);x.fill();
+    font(500,.036);x.textAlign='right';x.fillStyle='rgba(255,255,255,.85)';x.fillText('Afterglow',W-m,H-m);
+    x.fillStyle='#f0b45a';x.beginPath();x.arc(W-m-x.measureText('Afterglow').width-u*.026,H-m-u*.013,u*.011,0,7);x.fill();
   };
   try{
     try{const b=await encodeMp4(c,W,H,N,durUs,draw,onProg);if(b)return b}catch(e){console.warn('webcodecs',e)}
@@ -956,7 +1035,7 @@ async function makeSticker(s){
   let lab=s.label||'Locked in';while(x.measureText(lab).width>W-180&&lab.length>3)lab=lab.slice(0,-2);if(lab!==(s.label||'Locked in'))lab+='…';
   x.fillText(lab,W/2,y);y+=74;
   x.fillStyle='#8f8b85';x.font='500 40px "Schibsted Grotesk",system-ui,sans-serif';
-  x.fillText(new Date(s.start).toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})+' · Lockin',W/2,y);
+  x.fillText(new Date(s.start).toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})+' · Afterglow',W/2,y);
   return await new Promise(r=>c.toBlob(r,'image/png'));
 }
 
@@ -1029,8 +1108,8 @@ function closeSheet(){
   const s=cur;cur=null;$('#scrim').hidden=true;
   if(s){const l=$('#shLabel').value.trim();if(l!==(s.label||'')){s.label=l;Store.save(s)}}
 }
-$('#shSaveVid').onclick=async()=>{const s=cur;if(!s||!s.clip)return;const b=await Store.clipBlob(s.clip);if(!b){toast("That video isn't on this device.");return}const ext=/mp4/.test(b.type||s.clip.type)?'mp4':'webm';saveFile(b,`lockin-${dayKey(s.start)}-${fmtDur(s.focusMs).replace(/\s/g,'')}.${ext}`)};
-$('#shSticker').onclick=async()=>{const s=cur;if(!s)return;s.label=$('#shLabel').value.trim();const b=await makeSticker(s);if(b)saveFile(b,`lockin-sticker-${dayKey(s.start)}.png`)};
+$('#shSaveVid').onclick=async()=>{const s=cur;if(!s||!s.clip)return;const b=await Store.clipBlob(s.clip);if(!b){toast("That video isn't on this device.");return}const ext=/mp4/.test(b.type||s.clip.type)?'mp4':'webm';saveFile(b,`afterglow-${dayKey(s.start)}-${fmtDur(s.focusMs).replace(/\s/g,'')}.${ext}`)};
+$('#shSticker').onclick=async()=>{const s=cur;if(!s)return;s.label=$('#shLabel').value.trim();const b=await makeSticker(s);if(b)saveFile(b,`afterglow-sticker-${dayKey(s.start)}.png`)};
 $('#shDel').onclick=async()=>{const s=cur;if(!s)return;if(!await ask(`Delete this ${fmtDur(s.focusMs)} session${s.clip?' and its video':''}? This can't be undone.`,'Delete'))return;cur=null;$('#scrim').hidden=true;$('#shVid').removeAttribute('src');await Store.remove(s);toast('Session deleted.')};
 $('#shAttach').onclick=()=>$('#clipFile').click();
 $('#clipFile').onchange=async e=>{
@@ -1082,11 +1161,13 @@ function drawClock(){
     return;
   }
   const f=focusMs();
-  if(S.mode==='goal'){el.textContent=fmtClock(S.goalMs-f);sub.textContent=`${fmtDur(f)} of ${Math.round(S.goalMs/MIN)} min`}
-  else if(S.mode==='pomo'){
-    if(S.phase==='break'){el.textContent=fmtClock(S.paused?S.breakLeft:S.breakEnd-Date.now());sub.textContent=`Break · next is round ${S.round+1} of ${S.pomo.rounds}`}
-    else{el.textContent=fmtClock(S.pomo.focus*MIN-(f-S.roundBase));sub.textContent=`Round ${S.round} of ${S.pomo.rounds} · ${fmtDur(f)} total`}
-  }else{el.textContent=fmtClock(f);sub.textContent=S.label?S.label:'Focus'}
+  if(S.phase==='break'){
+    el.textContent=fmtClock(Math.max(0,S.paused?S.breakLeft:S.breakEnd-Date.now()));
+    sub.textContent=S.breakKind==='sched'?`${S.breakName} break`:S.mode==='pomo'?`Break · next is round ${S.round+1} of ${S.pomo.rounds}`:'Short break';
+  }
+  else if(S.mode==='goal'){el.textContent=fmtClock(S.goalMs-f);sub.textContent=`${fmtDur(f)} of ${Math.round(S.goalMs/MIN)} min`}
+  else if(S.mode==='pomo'){el.textContent=fmtClock(S.pomo.focus*MIN-(f-S.roundBase));sub.textContent=`Round ${S.round} of ${S.pomo.rounds} · ${fmtDur(f)} total`}
+  else{el.textContent=fmtClock(f);sub.textContent=S.label?S.label:'Focus'}
   if(S.paused)sub.textContent='Paused · '+sub.textContent;
   const rec=$('#rec');
   if(S.live){rec.style.display='flex';const going=!S.paused&&S.phase==='focus'&&Cam.live();rec.classList.toggle('paused',!going);$('#recTxt').textContent=going?'REC':S.phase==='break'?'Break':!Cam.live()?'Camera paused':'Paused'}
@@ -1097,6 +1178,8 @@ function renderFocus(){
   $('#setup').hidden=on;
   $('#startBtn').hidden=on;$('#pauseBtn').hidden=!on;$('#endBtn').hidden=!on;$('#darkRow').hidden=!on;
   if(on)$('#pauseBtn').textContent=S.paused?'Resume':(S.phase==='break'?'Pause break':'Pause');
+  $('#skipBtn').hidden=!(on&&S.phase==='break');
+  drawBreaks();
   for(const b of $$('#modes button'))b.setAttribute('aria-pressed',b.dataset.mode===st.mode);
   $('#optGoal').hidden=st.mode!=='goal';$('#optPomo').hidden=st.mode!=='pomo';
   for(const b of $$('#optGoal [data-goal]'))b.setAttribute('aria-pressed',st.goalMin===+b.dataset.goal);
@@ -1116,7 +1199,7 @@ function renderFocus(){
 function setVal(sel,v){const el=$(sel);if(el&&document.activeElement!==el)el.value=v}
 $('#optGoal').innerHTML=[25,45,60,90,120].map(m=>`<button class="chip" data-goal="${m}" aria-pressed="false">${m<60?m+' min':(m/60)+' hr'}</button>`).join('')+
   `<div class="step"><button data-k="goalMin" data-d="-5" aria-label="Shorter goal">−</button><input id="gm" inputmode="numeric" aria-label="Goal minutes"><button data-k="goalMin" data-d="5" aria-label="Longer goal">+</button></div>`;
-const clampK={pomoFocus:[5,120],pomoBreak:[1,60],pomoRounds:[1,12],goalMin:[5,600],dailyGoal:[0,960],lapseSec:[5,60]};
+const clampK={pomoFocus:[5,120],pomoBreak:[1,60],pomoRounds:[1,12],goalMin:[5,600],dailyGoal:[0,960],lapseSec:[5,60],shortEvery:[15,120],shortLen:[5,10]};
 const setNum=(k,v)=>{const [a,b]=clampK[k];v=Math.round(+v);if(!isFinite(v))return;Store.setSettings({[k]:Math.max(a,Math.min(b,v))})};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1126,15 +1209,53 @@ document.addEventListener('click',e=>{
   if(b.dataset.lab){$('#label').value=b.dataset.lab;return}
 });
 document.addEventListener('change',e=>{
-  const id=e.target.id,map={pf:'pomoFocus',pb:'pomoBreak',pr:'pomoRounds',gm:'goalMin',dg:'dailyGoal',ls:'lapseSec'};
+  const id=e.target.id,map={pf:'pomoFocus',pb:'pomoBreak',pr:'pomoRounds',gm:'goalMin',dg:'dailyGoal',ls:'lapseSec',se:'shortEvery',sl:'shortLen'};
   if(map[id])setNum(map[id],e.target.value);
+  if(id==='sbT'){Store.setSettings({shortBreak:e.target.checked});renderFocus()}
+  if(id==='clT')Store.setSettings({checklist:e.target.checked});
   if(id==='camT')Store.setSettings({camera:e.target.checked});
   if(id==='mirT')Store.setSettings({mirror:e.target.checked});
   if(id==='sndT')Store.setSettings({sound:e.target.checked});
   if(id==='darkT')Store.setSettings({darkAuto:e.target.checked});
   if(id==='actT')Store.setSettings({actCheck:e.target.checked});
 });
-$('#startBtn').onclick=startSession;
+function drawBreaks(){
+  const st=Store.settings,sc=[...(st.sched||[])].sort((a,b)=>a.at.localeCompare(b.at)),pomo=st.mode==='pomo';
+  $('#sbT').checked=!!st.shortBreak;$('#clT').checked=!!st.checklist;
+  $('#shortRow').hidden=pomo;$('#optShort').hidden=pomo||!st.shortBreak;
+  setVal('#se',st.shortEvery);setVal('#sl',st.shortLen);
+  $('#brkSum').textContent=[pomo?'Pomodoro sets the short ones':st.shortBreak?`${st.shortLen} min every ${st.shortEvery}`:'Short breaks off',sc.length?`${sc.length} set time${sc.length>1?'s':''}`:''].filter(Boolean).join(', ');
+  $('#schedList').innerHTML=sc.map(b=>`<div class="sc"><span>${esc(b.at)} · ${esc(b.name)} · ${Math.min(30,+b.min||0)} min</span><button data-sc="${esc(b.id)}" aria-label="Remove ${esc(b.name)}">×</button></div>`).join('');
+}
+$('#scAdd').onclick=()=>{
+  const name=$('#scName').value.trim(),at=$('#scAt').value,min=Math.round(+$('#scMin').value);
+  if(!name||!/^\d\d:\d\d$/.test(at)||!(min>=5)){$('#scErr').textContent='Add a name, a time and at least 5 minutes.';return}
+  $('#scErr').textContent='';
+  Store.setSettings({sched:[...(Store.settings.sched||[]),{id:rid(),name,at,min:Math.min(30,min)}].slice(0,12)});
+  $('#scName').value='';$('#scAt').value='';renderFocus();
+};
+$('#schedList').onclick=e=>{const id=e.target.dataset.sc;if(id){Store.setSettings({sched:Store.settings.sched.filter(b=>b.id!==id)});renderFocus()}};
+$('#skipBtn').onclick=()=>{if(S&&S.phase==='break')endBreak(true)};
+
+/* before a session: a short checklist, then an optional five quiet minutes */
+let mindEnd=0,mindT=0;
+function drawCheck(){$('#ck').innerHTML=(Store.settings.checkItems||[]).map((t,i)=>`<li><label><input type="checkbox"><span>${esc(t)}</span></label><button class="del" data-ck="${i}" aria-label="Remove ${esc(t)}">×</button></li>`).join('')}
+function closePre(){clearInterval(mindT);mindEnd=0;$('#pre').hidden=true}
+function openPre(){drawCheck();$('#preList').hidden=false;$('#preMindBox').hidden=true;$('#pre').hidden=false;$('#preGo').focus()}
+function begin(){closePre();startSession()}
+$('#preGo').onclick=begin;$('#mindGo').onclick=begin;$('#preNo').onclick=closePre;$('#mindNo').onclick=closePre;
+$('#preOff').onclick=()=>{Store.setSettings({checklist:false});begin()};
+$('#ck').onclick=e=>{const i=e.target.dataset.ck;if(i!==undefined){Store.setSettings({checkItems:Store.settings.checkItems.filter((_,n)=>n!==+i)});drawCheck()}};
+$('#ckAdd').onclick=()=>{const t=$('#ckNew').value.trim();if(t){Store.setSettings({checkItems:[...(Store.settings.checkItems||[]),t].slice(0,12)});$('#ckNew').value='';drawCheck()}};
+$('#ckNew').onkeydown=e=>{if(e.key==='Enter')$('#ckAdd').click()};
+$('#preMind').onclick=()=>{
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  $('#preList').hidden=true;$('#preMindBox').hidden=false;$('#mindGo').textContent='Skip and start';
+  mindEnd=Date.now()+5*MIN;
+  const draw=()=>{const left=Math.max(0,mindEnd-Date.now());$('#mindClock').textContent=fmtClock(left);if(!left){clearInterval(mindT);chime(1);$('#mindGo').textContent='Start studying'}};
+  draw();mindT=setInterval(draw,500);
+};
+$('#startBtn').onclick=()=>{if(S)return;Store.settings.checklist?openPre():startSession()};
 $('#pauseBtn').onclick=pauseResume;
 $('#endBtn').onclick=async()=>{if(!S)return;const f=focusMs();if(f>=5*MIN||await ask(`End this session at ${fmtDur(f)}?`,'End'))endSession(false)};
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&S){if(!wake){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}if(S.live&&!Cam.live())Cam.start()}});
@@ -1333,7 +1454,7 @@ async function renderPrefs(){
   $('#sendAllRow').hidden=Store.inClaude();if(!Store.inClaude()){const n=[...Store.sessions.values()].filter(x=>!x.sent).length;$('#sendAllBtn').disabled=!n;$('#sendAllBtn').textContent=n?`Send ${n}`:'All sent'}
   if(!Store.inClaude()){const on=GH.on(),b=$('#ghBtn');$('#ghRow').hidden=false;$('#ghEdit').hidden=!on;let t;
     if(!on){t='Save your sessions and videos to your private GitHub repo, so your phone and laptop both see them.';b.textContent='Set up'}
-    else if(GH.state==='error'){t=GH.msg==='key'?"GitHub didn't accept your key. It may have expired. Tap Fix and paste a new one.":GH.msg==='write'?'Your key can read but not save. Make one with Contents set to Read and write, then tap Fix.':"Couldn't reach GitHub just now. Lockin will try again.";b.textContent=GH.msg==='key'||GH.msg==='write'?'Fix':'Sync now'}
+    else if(GH.state==='error'){t=GH.msg==='key'?"GitHub didn't accept your key. It may have expired. Tap Fix and paste a new one.":GH.msg==='write'?'Your key can read but not save. Make one with Contents set to Read and write, then tap Fix.':"Couldn't reach GitHub just now. Afterglow will try again.";b.textContent=GH.msg==='key'||GH.msg==='write'?'Fix':'Sync now'}
     else if(GH.state==='syncing'){t='Syncing with '+GH.cfg.repo+'…';b.textContent='Sync now'}
     else{t='On. Sessions and videos save to '+GH.cfg.repo+(GH.last?'. Last synced '+fmtTime(GH.last)+'.':'.');b.textContent='Sync now'}
     $('#ghInfo').textContent=t}
@@ -1469,9 +1590,9 @@ async function exportSessions(list){
     items.push(it);
   }
   const blob=new Blob([JSON.stringify({app:'lockin',v:1,made:Date.now(),items})],{type:'application/json'});
-  const d=new Date();await saveFile(blob,`lockin-sessions-${dayKey(d)}-${pad(d.getHours())}${pad(d.getMinutes())}.json`);
+  const d=new Date();await saveFile(blob,`afterglow-sessions-${dayKey(d)}-${pad(d.getHours())}${pad(d.getMinutes())}.json`);
   for(const s of list){s.sent=Date.now();await Store.save(s)}
-  toast(list.length===1?'Saved. Now import it from History in your other Lockin.':`Saved ${list.length} sessions. Now import them from History in your other Lockin.`);
+  toast(list.length===1?'Saved. Now import it from History in your other copy of Afterglow.':`Saved ${list.length} sessions. Now import them from History in your other copy of Afterglow.`);
 }
 $('#shSend').onclick=async()=>{const s=cur;if(!s)return;$('#shSend').disabled=true;try{await exportSessions([s])}catch(e){toast("Couldn't make the file.")}$('#shSend').disabled=false;sheetButtons()};
 $('#sendAllBtn').onclick=async()=>{const list=[...Store.sessions.values()].filter(x=>!x.sent);if(!list.length)return;$('#sendAllBtn').disabled=true;try{await exportSessions(list)}catch(e){toast("Couldn't make the file.")}renderPrefs()};
@@ -1491,8 +1612,8 @@ function cleanSession(x){
 }
 async function importFile(f){
   if(f.size>400*1048576){toast('That file is too big.');return}
-  let data;try{data=JSON.parse(await f.text())}catch(e){toast("That isn't a Lockin file.");return}
-  if(!data||data.app!=='lockin'||!Array.isArray(data.items)){toast("That isn't a Lockin file.");return}
+  let data;try{data=JSON.parse(await f.text())}catch(e){toast("That isn't an Afterglow file.");return}
+  if(!data||data.app!=='lockin'||!Array.isArray(data.items)){toast("That isn't an Afterglow file.");return}
   let added=0,dup=0,bad=0;const checks=[];
   toast('Importing…');
   for(const it of data.items.slice(0,500)){
@@ -1542,7 +1663,7 @@ const toApp=m=>{if(window.parent!==window)window.parent.postMessage(m,location.o
 let sv=0;Store.on(()=>{clearTimeout(sv);sv=setTimeout(()=>toApp({type:'ag:saved'}),800)});
 const drawTopic=()=>{$('#agRow').hidden=!agTopic;$('#agName').textContent=agTopic?agTopic.name:''};
 window.agSetTopic=t=>{if(S){if(t)toast('Finish this session before changing its topic.');return}agTopic=t||null;drawTopic()};
-window.agBusy=()=>!!S||building||!$('#scrim').hidden;
+window.agBusy=()=>!!S||building||!$('#scrim').hidden||!!mindEnd;
 window.agShow=()=>Dark.hide();
 window.agSaving=()=>!S&&building;
 window.agLeave=()=>{if(!$('#dlg').hidden)$('#dlgNo').click();$('#ghDlg').hidden=true;if(!$('#feed').hidden)$('#feedX').click();if(!$('#scrim').hidden&&!building)closeSheet()};
