@@ -35,7 +35,7 @@ async function token() {
   catch (e) { if (e.status === 400 || e.status === 401 || e.status === 403) { signedOut(); throw new Error("Please sign in again"); } throw e; }
   return auth.access;
 }
-function signedOut() { auth = null; localStorage.removeItem("ag.auth"); draw(); }
+function signedOut() { auth = null; localStorage.removeItem("ag.auth"); draw(); gate(); }
 
 /* ---------- what is on this device ---------- */
 const FIELDS = ["id", "topic", "start", "end", "focusMs", "mode", "label", "subject", "segs", "device", "camera", "goalMin", "pomo", "completed", "thumb", "activity", "place"];
@@ -153,7 +153,7 @@ dlg.className = "acct"; dlg.setAttribute("aria-label", "Your account");
 document.querySelector("header.app .bar1").appendChild(opener);
 document.body.appendChild(dlg);
 const q = s => dlg.querySelector(s);
-let mode = "in";
+let mode = jget("ag.hadAccount") ? "in" : "up", pane = "me";   // pane: what the signed-in box shows (me, pw, plan)
 const RULES = [["At least 8 characters", p => p.length >= 8], ["A lowercase letter", p => /[a-z]/.test(p)],
   ["An uppercase letter", p => /[A-Z]/.test(p)], ["A number", p => /[0-9]/.test(p)]];
 const icon = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -176,21 +176,40 @@ function draw() {
   dlg.classList.toggle("full", !auth);
   if (!dlg.open) return;
   if (auth) {
-    if (dlg.dataset.view !== "me") {
-      dlg.dataset.view = "me";
-      dlg.innerHTML = `<h2>Your account</h2><p class="who"></p><p class="small" role="status"></p>
-        <p class="small">Courses and focus time follow your account. Videos and textbooks stay on this device.</p>
-        <div class="btns"><button class="btn go" data-a="close">Done</button><button class="btn" data-a="sync">Sync now</button><button class="btn" data-a="out">Sign out</button></div>`;
-      q(".who").textContent = auth.email;
+    if (dlg.dataset.view !== pane) {
+      dlg.dataset.view = pane;
+      if (pane === "pw") {
+        dlg.innerHTML = `<h2>Change password</h2>
+          <form class="pwform" autocomplete="off"><div class="f"><label for="ac-new">New password</label><div class="pw"><input id="ac-new" name="password" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" required>
+            <button type="button" data-a="eye" aria-pressed="false" aria-controls="ac-new">Show</button></div></div>
+          <ul class="rules">${RULES.map(r => `<li><span class="tick" aria-hidden="true"></span>${r[0]}<span class="sr"></span></li>`).join("")}</ul>
+          <span class="err" role="alert"></span><p class="small" role="status"></p>
+          <div class="btns"><button class="btn go" type="submit">Save password</button><button class="btn" type="button" data-a="back">Back</button></div></form>`;
+        const form = q("form"); form.onsubmit = changePassword; form.password.oninput = rules; rules(); setTimeout(() => form.password.focus(), 0);
+      } else if (pane === "plan") {
+        const up = cfg.upgradeUrl;
+        dlg.innerHTML = `<h2>Your plan</h2>
+          <div class="plans"><div class="plan now"><b>Free</b><span class="small">Your current plan</span><p class="small">Courses, quizzes, focus time and the friends board.</p></div>
+          <div class="plan"><b>Plus</b><span class="small">${up ? "Available now" : "Coming soon"}</span><p class="small">More room for videos and more quizzes. We'll say here when it opens.</p>
+          ${up ? `<a class="btn go" href="${up.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">Upgrade</a>` : ""}</div></div>
+          <div class="btns"><button class="btn" type="button" data-a="back">Back</button></div>`;
+      } else {
+        dlg.innerHTML = `<h2>Your account</h2><p class="who"></p><p class="small" role="status"></p>
+          <p class="small">Courses and focus time follow your account. Videos and textbooks stay on this device.</p>
+          <div class="rows"><button class="btn" data-a="pw">Change password</button><button class="btn" data-a="plan">Upgrade your plan</button><button class="btn" data-a="tour">Take the tour again</button></div>
+          <div class="btns"><button class="btn go" data-a="close">Done</button><button class="btn" data-a="sync">Sync now</button><button class="btn" data-a="out">Sign out</button></div>`;
+        q(".who").textContent = auth.email;
+      }
     }
-    q("[role=status]").textContent = running ? "Syncing..." : problem || (lastSync ? "Saved to your account" : "");
+    const st = q("[role=status]");
+    if (st && pane === "me") st.textContent = running ? "Syncing..." : problem || (lastSync ? "Saved to your account" : "");
   } else if (dlg.dataset.view !== mode) {
     dlg.dataset.view = mode;
     const up = mode === "up";
-    dlg.innerHTML = `<div class="page"><button class="lnk back" type="button" data-a="close">${icon('<path d="M19 12H5m7 7-7-7 7-7"/>')} Back</button>
+    dlg.innerHTML = `<div class="page"><span></span>
       <form><div class="mark">${document.querySelector("header.app .brand svg")?.outerHTML || ""}<span>Afterglow</span></div>
       <h2>${up ? "Create your account" : "Welcome back"}</h2>
-      <p class="sub">${up ? "Keep your courses and focus time on every device." : "Sign in to pick up where you left off."}</p>
+      <p class="sub">${up ? "Free to join. Your courses and focus time follow you to every device." : "Sign in to pick up where you left off."}</p>
       <label class="f">Email<input name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
       <div class="f"><label for="ac-pw">Password</label><div class="pw"><input id="ac-pw" name="password" type="password" autocomplete="${up ? "new-password" : "current-password"}" autocapitalize="off" spellcheck="false" required>
         <button type="button" data-a="eye" aria-pressed="false" aria-controls="ac-pw">Show</button></div></div>
@@ -222,7 +241,9 @@ async function submit(e) {
     if (!j.access_token) throw new Error("Check your email to confirm the account, then sign in.");
     const state = jget("ag.sync");
     if (state && state.uid !== j.user.id && !confirm("This device has study data from a different account. Add it to this account too?")) return;
-    keep(j); draw(); await sync();
+    keep(j); jset("ag.hadAccount", 1); draw(); dlg.close();
+    await sync();
+    if (!jget("ag.tourSeen") && window.AG?.startTour) setTimeout(AG.startTour, 300);
   } catch (x) { err.textContent = x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; }
   finally {
     go.disabled = false;
@@ -230,9 +251,21 @@ async function submit(e) {
     if (mode === "up" && q(".rules")) rules();
   }
 }
+async function changePassword(e) {
+  e.preventDefault();
+  const form = e.target, go = q("[type=submit]"), err = q(".err"), st = q("[role=status]");
+  go.disabled = true; err.textContent = ""; st.textContent = "";
+  try {
+    await call("/auth/v1/user", { method: "PUT", token: await token(), body: { password: form.password.value } });
+    form.password.value = ""; rules(); st.textContent = "Password changed.";
+  } catch (x) { err.textContent = x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; }
+  finally { rules(); }
+}
 dlg.onclick = async e => {
   const a = e.target.dataset.a;
-  if (a === "close" || (e.target === dlg && auth)) dlg.close();
+  if (a === "close" || (e.target === dlg && auth)) { if (auth) dlg.close(); }
+  else if (a === "pw" || a === "plan" || a === "back") { pane = a === "back" ? "me" : a; draw(); }
+  else if (a === "tour") { dlg.close(); window.AG?.startTour?.(); }
   else if (a === "eye") {
     const i = q("[name=password]"), show = i.type === "password";
     i.type = show ? "text" : "password"; e.target.textContent = show ? "Hide" : "Show"; e.target.setAttribute("aria-pressed", show);
@@ -245,7 +278,11 @@ dlg.onclick = async e => {
     if (t) call("/auth/v1/logout?scope=local", { method: "POST", token: t }).catch(() => {});
   }
 };
-opener.onclick = () => { dlg.dataset.view = ""; mode = "in"; dlg.showModal(); draw(); if (auth) sync(); };
+opener.onclick = () => { dlg.dataset.view = ""; pane = "me"; if (!dlg.open) dlg.showModal(); draw(); if (auth) sync(); };
+// nothing works until you're signed in, so the sign-in screen can't be closed
+dlg.addEventListener("cancel", e => { if (!auth) e.preventDefault(); });
+function gate() { if (auth || dlg.open) return; dlg.dataset.view = ""; mode = jget("ag.hadAccount") ? "in" : "up"; dlg.showModal(); draw(); }
+gate();
 draw();
 if (auth) sync();
 window.AGA = { sync };

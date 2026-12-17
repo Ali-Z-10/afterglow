@@ -69,7 +69,7 @@
 .acct-open { flex:none; }
 dialog.acct { width:min(440px, calc(100vw - 32px)); box-sizing:border-box; background:var(--s1); color:var(--fg); border:1px solid var(--hair2); border-radius:12px; padding:24px; }
 dialog.acct::backdrop { background:rgba(0,0,0,.6); }
-dialog.acct[open][data-view=me] { display:grid; gap:16px; }
+dialog.acct[open][data-view=me], dialog.acct[open][data-view=pw], dialog.acct[open][data-view=plan] { display:grid; gap:16px; }
 dialog.acct h2 { margin:0; }
 dialog.acct p { margin:0; overflow-wrap:anywhere; }
 /* signing in gets the whole screen */
@@ -105,3 +105,12 @@ dialog.acct.full { width:100%; height:100%; max-width:none; max-height:none; mar
   .bar1 .btn, .bar1 .switch { padding-left:10px; padding-right:10px; }
   .bar1 .switch { flex:1 1 0; justify-content:flex-end; overflow:hidden; white-space:nowrap; }
 }
+/* account box: options, password form, plans */
+.acct .rows { display:grid; gap:8px; }
+.acct .rows .btn { justify-content:flex-start; text-align:left; }
+.acct .pwform { display:grid; gap:16px; }
+.acct .plans { display:grid; gap:12px; }
+.acct .plan { display:grid; gap:4px; justify-items:start; padding:16px; border:1px solid var(--hair2); border-radius:12px; }
+.acct .plan.now { border-color:var(--amber); }
+.acct .plan b { font:400 24px/1.2 var(--display); }
+.acct .plan span { color:var(--muted); }

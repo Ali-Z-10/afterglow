@@ -69,19 +69,32 @@ const STEPS = [
   ["#streak", "Streak and planets", "Study or quiz once a day to keep the streak. Cover more topics to reach new planets."],
   ["#nav-focus", "Focus", "Time yourself while you study. It puts a ring around that topic's star."]
 ];
-let step = -1, card = null;
+const FIRST_STEPS = [
+  ["#drop", "Add your course", "Upload a syllabus, notes or old tests and Afterglow lays out the topics for you. No files? Paste text or type a list."],
+  ["#example", "Want a look first?", "The example is a made-up course. Open it to see stars, quizzes and focus time before you add your own."]
+];
+let step = -1, card = null, steps = STEPS, stepRoute = "today";
+const where = () => location.hash.slice(1) || "today";
 function tour() {
   document.querySelectorAll(".tour-on").forEach(e => e.classList.remove("tour-on"));
-  if (step < 0 || (location.hash.slice(1) || "today") !== "today" || !$("stage")) { card?.remove(); card = null; return; }
-  const [sel, title, text] = STEPS[step], target = sel.split(", ").map(x => document.querySelector(x)).find(Boolean);
-  if (!card) { card = document.createElement("div"); card.className = "tour"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "How Today works"); document.body.appendChild(card); }
-  card.innerHTML = `<b></b><p></p><div class="btns"><button class="btn go" data-t="next">${step === STEPS.length - 1 ? "Done" : "Next"}</button><button class="btn" data-t="skip">Skip</button><span class="small muted">${step + 1} of ${STEPS.length}</span></div>`;
+  if (step < 0 || where() !== stepRoute || (stepRoute === "today" && !$("stage"))) { card?.remove(); card = null; return; }
+  const [sel, title, text] = steps[step], target = sel.split(", ").map(x => document.querySelector(x)).find(Boolean);
+  if (!card) { card = document.createElement("div"); card.className = "tour"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "How Afterglow works"); document.body.appendChild(card); }
+  card.innerHTML = `<b></b><p></p><div class="btns"><button class="btn go" data-t="next">${step === steps.length - 1 ? "Done" : "Next"}</button><button class="btn" data-t="skip">Skip</button><span class="small muted">${step + 1} of ${steps.length}</span></div>`;
   card.querySelector("b").textContent = title; card.querySelector("p").textContent = text;
-  card.querySelector('[data-t="next"]').onclick = () => { if (++step >= STEPS.length) end(); else tour(); };
+  card.querySelector('[data-t="next"]').onclick = () => { if (++step >= steps.length) end(); else tour(); };
   card.querySelector('[data-t="skip"]').onclick = end;
   if (target) { target.classList.add("tour-on"); target.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
 }
 function end() { step = -1; jset("ag.tourSeen", 1); tour(); scrollTo({ top: 0 }); }
+// starts the tour from step one: on Today when there is a course, on Courses when there isn't one yet
+function startTour() {
+  window.AGHint?.done("example");
+  const has = !!course();
+  steps = has ? STEPS : FIRST_STEPS; stepRoute = has ? "today" : "courses"; step = 0;
+  if (where() !== stepRoute) go(stepRoute); else if (has) { renderToday(); } else tour();
+}
+AG.startTour = startTour;
 addEventListener("hashchange", tour);
 
 function monday() { const d = sod(Date.now()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
@@ -216,7 +229,7 @@ function addToday() {
     <li>${starFor(3)}<span>Start the next topic, or focus on it first and check yourself after.</span></li>
   </ul><div class="btns"><button type="button" class="btn" id="f-tour">Show me around</button><button type="button" class="btn" id="f-tips">Show tips again</button></div>`;
   stage.after(d);
-  $("f-tour").onclick = () => { d.open = false; step = 0; tour(); };
+  $("f-tour").onclick = () => { d.open = false; startTour(); };
   $("f-tips").onclick = () => { d.open = false; window.AGHint && AGHint.replay(); renderToday(); scrollTo({ top: 0 }); };
   const c = course(), nx = nextOf(c, compute(c).st), col = main.querySelector(".today .tcol:last-child"); if (!col) return;
   const sec = document.createElement("div"); sec.className = "pgrp";
