@@ -13,7 +13,7 @@ export default {
     if (!env.ACCESS_CODE || request.headers.get("X-Access-Code") !== env.ACCESS_CODE) return reply(401, { error: "bad_code" });
     if (Number(request.headers.get("Content-Length") || 0) > 15000000) return reply(413, { error: "prompt_too_large" });
     // Optional: a Cloudflare rate-limit binding named RL (e.g. 20 requests a minute per address). Skipped if not set up.
-    if (env.RL) { const { success } = await env.RL.limit({ key: request.headers.get("CF-Connecting-IP") || "?" }); if (!success) return reply(429, { error: "rate_limited" }); }
+    if (env.RL) { const { success } = await env.RL.limit({ key: request.headers.get("CF-Connecting-IP") || "?" }); if (!success) return reply(429, { error: "slow_down" }); }
 
     let body;
     try { body = await request.json(); } catch { return reply(400, { error: "server" }); }

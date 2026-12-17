@@ -38,7 +38,7 @@ async function token() {
 function signedOut() { auth = null; localStorage.removeItem("ag.auth"); draw(); }
 
 /* ---------- what is on this device ---------- */
-const FIELDS = ["id", "topic", "start", "end", "focusMs", "mode", "label", "subject", "segs", "device", "camera", "goalMin", "pomo", "completed", "thumb", "activity"];
+const FIELDS = ["id", "topic", "start", "end", "focusMs", "mode", "label", "subject", "segs", "device", "camera", "goalMin", "pomo", "completed", "thumb", "activity", "place"];
 const openDB = () => new Promise((ok, bad) => {
   const r = indexedDB.open("lockin", 1);
   r.onupgradeneeded = () => { r.result.createObjectStore("sessions", { keyPath: "id" }); r.result.createObjectStore("clips"); };

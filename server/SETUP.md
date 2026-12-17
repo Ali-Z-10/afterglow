@@ -23,3 +23,9 @@ Anyone who has your access code can spend your money, so don't share it.
    Never use the secret or service_role key.
 
 Friends then open the site, tap Join, and swap friend codes.
+
+## Weekly challenges (Focus, Together)
+
+After `setup-database.sql`, paste all of `growth.sql` into the SQL Editor and Run. It adds a closed table of challenge groups and
+the functions for them. Challenges count plain focus hours. (It also holds an unused school board; the page doesn't use it.)
+Safe to run again. The live page keeps working before and after it is run.

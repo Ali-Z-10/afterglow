@@ -10,7 +10,7 @@ const dur = ms => { if (ms > 0 && ms < MIN) return "under 1m"; const m = Math.ro
 const keyFor = (c, id) => `${c.title}|${id}`;
 
 /* ---------- study time: read Lockin's sessions on this device ---------- */
-let study = new Map(), days = new Map(), today = 0, week = 0, streak = 0, studySig = "";
+let study = new Map(), days = new Map(), today = 0, week = 0, streak = 0, studySig = "", lastList = [];
 const openDB = () => new Promise((ok, bad) => {
   const r = indexedDB.open("lockin", 1);
   r.onupgradeneeded = () => { r.result.createObjectStore("sessions", { keyPath: "id" }); r.result.createObjectStore("clips"); };
@@ -23,6 +23,7 @@ async function loadStudy() {
     list = await new Promise((ok, bad) => { const q = db.transaction("sessions").objectStore("sessions").getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => bad(q.error); });
     db.close();
   } catch (e) { return; }
+  lastList = list;
   const by = new Map(); days = new Map();
   for (const s of list) {
     if (s.topic) by.set(s.topic, (by.get(s.topic) || 0) + (+s.focusMs || 0));
@@ -161,7 +162,7 @@ const sample = async (prompt, o = {}) => { const text = await ask(prompt, o.imag
 sample.json = async (prompt, o = {}) => parseJson(await ask(prompt, o.images, o.signal));
 sample.limits = async () => ({ images: { maxCount: 8 } });
 AG.sample = () => server() ? sample : null;
-Object.assign(ERR, { bad_code: "Your server didn't accept the access code. Check it under Courses.", unreachable: "Couldn't reach your server. Check the address under Courses.", server: "Your server had a problem. Try again in a moment." });
+Object.assign(ERR, { bad_code: "Your server didn't accept the access code. Check it under Courses.", unreachable: "Couldn't reach your server. Check the address under Courses.", server: "Your server had a problem. Try again in a moment.", slow_down: "Too many requests in a short time. Wait a minute and try again." });
 
 /* ---------- friends board (needs the free backend in config.js) ---------- */
 const cfg = window.AG_CONFIG || {}, boardOn = !!(cfg.supabaseUrl && cfg.supabaseKey);
@@ -172,13 +173,8 @@ async function rpc(name, body) {
   if (!r.ok) throw new Error(r.status);
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
-let sent = "";
-async function publish() {
-  const m = me(); if (!boardOn || !m) return;
-  const body = { p_code: m.code, p_secret: m.secret, p_name: m.name, p_week: ymd(monday()), p_week_ms: Math.round(week), p_streak: streak };
-  const sig = JSON.stringify(body); if (sig === sent) return;
-  try { await rpc("ag_publish", body); sent = sig; } catch (e) {}
-}
+// together.js sends this week's time and streak in one call
+async function publish() { if (boardOn && me() && window.AGT) await AGT.publish(lastList, { week, streak }).catch(() => {}); }
 async function drawBoard() {
   const box = $("friends"); if (!box) return;
   if (!boardOn) { box.innerHTML = `<p class="small">The friends board isn't switched on yet.</p>`; return; }
@@ -218,9 +214,10 @@ function addToday() {
     <li>${starFor(5)}<span>A four-point star is mastered.</span></li>
     <li>${starFor(2, "studied")}<span>A ring is time you've focused on it. Time never makes a star brighter, only results do.</span></li>
     <li>${starFor(3)}<span>Start the next topic, or focus on it first and check yourself after.</span></li>
-  </ul><button type="button" class="btn" id="f-tour">Show me around</button>`;
+  </ul><div class="btns"><button type="button" class="btn" id="f-tour">Show me around</button><button type="button" class="btn" id="f-tips">Show tips again</button></div>`;
   stage.after(d);
   $("f-tour").onclick = () => { d.open = false; step = 0; tour(); };
+  $("f-tips").onclick = () => { d.open = false; window.AGHint && AGHint.replay(); renderToday(); scrollTo({ top: 0 }); };
   const c = course(), nx = nextOf(c, compute(c).st), col = main.querySelector(".today .tcol:last-child"); if (!col) return;
   const sec = document.createElement("div"); sec.className = "pgrp";
   const sk = streakNow(); streak = sk.n;
@@ -237,8 +234,16 @@ function addToday() {
   if (nx) $("f-next").onclick = () => AG.focusOn(nx.id);
   $("f-free").onclick = () => AG.focusOn(null);
   drawBoard();
-  if (step < 0 && !jget("ag.tourSeen") && !c.example) step = 0;
   if (step >= 0) setTimeout(tour, 0);
+  else setTimeout(() => firstTip(c), 600);   // after the sky settles
+}
+/* first-run tips: one at a time, for whatever this student hasn't done yet */
+function firstTip(c) {
+  const H = window.AGHint; if (!H || step >= 0 || (location.hash.slice(1) || "today") !== "today" || c !== course()) return;
+  const tried = (c.events || []).some(e => e.source !== "sample");
+  if (!tried && H.show("start", document.querySelector(".nx-go"), "Start asks three quick questions on the next topic. Each result makes its star brighter.")) return;
+  if (c.example && H.show("own", $("switch"), "This is a sample course with made-up results. Make your own under Courses when you're ready.")) return;
+  if (!lastList.length) H.show("focus", $("nav-focus"), "Focus times a study session. Your hours go toward your streak and your friends' challenge.");
 }
 function addTopic() {
   const panel = $("aiPanel"), c = course(), t = c && c.topics.find(x => x.id === quizTopic); if (!panel || !t) return;
@@ -272,6 +277,7 @@ function addCourses() {
     store.courses[id] = { title, level: "", groups: groups.filter(g => topics.some(t => t.group === g.id)), chapters: Object.fromEntries(groups.map(g => [g.id, g.name])), topics: topics.slice(0, 80), events: [], mode: "practice" };
     store.current = id; save(); go("today");
   };
+  if (!Object.keys(store.courses).length && window.AGHint) setTimeout(() => AGHint.show("example", $("example"), "New here? Open the example to see how it works. You can make your own course after."), 400);
   const s = server(), p = document.createElement("section"); p.className = "panel";
   p.innerHTML = `<h2>Claude on this site</h2><p class="small">Quizzes, photo marking and building a course from files use your own small server. It holds your API key, so the key is never in this page.</p>
     <label class="f" for="sv-url">Server address<input id="sv-url" type="url" placeholder="https://your-worker.workers.dev" value="${esc(s ? s.url : "")}"></label>

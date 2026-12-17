@@ -1,19 +1,33 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow privacy</title>
 <meta name="description" content="What Afterglow keeps and where it goes.">
-<style>body{margin:0;background:#141312;color:#f2eee8;font:18px/1.6 system-ui,sans-serif}main{max-width:64ch;margin:0 auto;padding:40px 24px}h1,h2{font-weight:500;line-height:1.2}h2{margin-top:32px}a{color:#f0b45a}</style></head>
+<meta name="theme-color" content="#141312">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-12%20-12%20124%20124%22%3E%3Crect%20x%3D%22-12%22%20y%3D%22-12%22%20width%3D%22124%22%20height%3D%22124%22%20rx%3D%2228%22%20fill%3D%22%23141312%22/%3E%3Cpath%20fill%3D%22%23f0b45a%22%20d%3D%22M64%206C67%2027%2073%2033%2094%2036C73%2039%2067%2045%2064%2066C61%2045%2055%2039%2034%2036C55%2033%2061%2027%2064%206Z%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2266%22%20r%3D%226%22%20fill%3D%22%23f0b45a%22%20opacity%3D%22.75%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2281%22%20r%3D%224.5%22%20fill%3D%22%23f0b45a%22%20opacity%3D%22.5%22/%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2292%22%20r%3D%223%22%20fill%3D%22%23f0b45a%22%20opacity%3D%22.3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&family=Instrument+Serif&display=swap">
+<style>body{margin:0;background:#141312;color:#f2eee8;font:18px/1.6 "Schibsted Grotesk","Segoe UI",system-ui,sans-serif}h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400!important}h1{font-size:48px}h2{font-size:30px}main{max-width:64ch;margin:0 auto;padding:40px 24px}h1,h2{font-weight:500;line-height:1.2}h2{margin-top:32px}a{color:#f0b45a}</style></head>
 <body><main>
 <h1>Privacy</h1>
 <p>Your courses, results, textbooks and focus videos stay in your browser unless you make an account or turn on a feature that sends them somewhere.</p>
 <h2>Claude features</h2>
 <p>If you connect your own server, the files, photos and textbook chapter a feature needs are sent through it to Anthropic.</p>
 <h2>Audio</h2>
+<p>If you connect YouTube, you sign in on Google's own page and Afterglow never sees your password. It reads your playlists and the songs in them, and nothing else. It cannot change anything in your account.</p>
+<p>A sign-in token and a copy of your playlist names, song names and picture addresses are kept in this browser only. They are not sent to the Afterglow developer. The YouTube copy is deleted after 30 days.</p>
+<p>Press Sign out in the audio panel to delete them. You can also remove Afterglow's access in your <a href="https://myaccount.google.com/permissions">Google account</a>.</p>
+<p>Afterglow uses YouTube API Services. By using YouTube here you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. The YouTube player may set its own cookies.</p>
+<p>Afterglow's use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
 <p>Study sounds plays public playlists in Spotify's own player, with no sign-in here. That player loads from Spotify and may set its own cookies (<a href="https://www.spotify.com/legal/privacy-policy/">Spotify Privacy Policy</a>).</p>
 <h2>Accounts</h2>
 <p>If you make an account, your email, courses, quiz results and focus sessions (with a small picture from each) are stored with Supabase in Canada so they follow you between devices. Your password is stored only as a scrambled hash. Videos and textbooks stay on your device. We do not sell your email.</p>
 <p>To have your account and its data deleted, open an issue on the project page without posting your email, and you will be asked for it privately.</p>
 <h2>Friends board</h2>
 <p>If you join it, your chosen name, weekly focus time and streak are shared with people who have your code.</p>
+<h2>Challenges</h2>
+<p>In a weekly challenge, the people in that group see your chosen name and your focus hours for this week and last week.</p>
+<h2>Other sites the page loads from</h2>
+<p>Fonts come from Google Fonts and the maths display from jsDelivr. The PDF and Word readers load from cdnjs only when you upload a file, and Cloudflare Turnstile checks you are a person only on the sign-in form. Like any website, these see your IP address. None of them get your courses or results.</p>
+<p>If you turn on GitHub sync in Focus, your clips and settings go to your own GitHub repository using the key you paste. The key stays in this browser.</p>
+<p>Afterglow has no ads and no analytics.</p>
 <h2>Questions</h2>
 <p><a href="https://github.com/Ali-Z-10/afterglow/issues">Open an issue on the project page</a>.</p>
 <p><a href="./">Back to Afterglow</a></p>

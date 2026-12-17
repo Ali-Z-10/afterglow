@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Focus · Afterglow</title>
+<meta name="description" content="Afterglow Focus: a study timer that records you while you work, with breaks and a daily goal.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-12%20-12%20124%20124%22%3E%3Crect%20x%3D%22-12%22%20y%3D%22-12%22%20width%3D%22124%22%20height%3D%22124%22%20rx%3D%2228%22%20fill%3D%22%23141312%22/%3E%3Cpath%20fill%3D%22%23f0b45a%22%20d%3D%22M64%206C67%2027%2073%2033%2094%2036C73%2039%2067%2045%2064%2066C61%2045%2055%2039%2034%2036C55%2033%2061%2027%2064%206Z%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2266%22%20r%3D%226%22%20fill%3D%22%23f0b45a%22%20opacity%3D%22.75%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2281%22%20r%3D%224.5%22%20fill%3D%22%23f0b45a%22%20opacity%3D%22.5%22/%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2292%22%20r%3D%223%22%20fill%3D%22%23f0b45a%22%20opacity%3D%22.3%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#141312">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -212,6 +214,47 @@ nav.tb{background:rgba(20,19,18,.94)}
 .ck input{width:22px;height:22px;accent-color:var(--acc)}
 .ck input:checked+span{color:var(--mut)}
 .ckadd{display:flex;gap:8px}
+/* Together: weekly challenges (Dec 17) */
+nav.tb div{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lead{color:var(--mut);font-size:16px;margin:-6px 0 8px}
+.tg h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;margin:32px 0 8px}
+.tg .small,.tg .note{font-size:15px}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+.rank li:last-child{border-bottom:1px solid var(--line)}
+.rank .n{font-family:'Instrument Serif',Georgia,serif;font-size:24px;color:var(--mut);font-variant-numeric:tabular-nums}
+.rank .who{font-size:17px;overflow:hidden;text-overflow:ellipsis}
+.rank .who small{display:block;font-size:15px;color:var(--mut)}
+.rank .h{font-family:'Instrument Serif',Georgia,serif;font-size:26px;font-variant-numeric:tabular-nums}
+.rank li.me .who b,.rank li.me .h{color:var(--acc)}
+.rank .who b{font-weight:500}
+.mine{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 0 12px}
+.mine b{font-weight:500;font-size:18px}
+.lnk{background:none;border:0;color:var(--acc2);font-size:15px;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.grp{margin-top:24px}
+.grp .gh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.grp .gh b{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp .rule{color:var(--mut);font-size:15px;margin:2px 0 10px}
+.grp .last{font-size:15px;margin:10px 0 0;color:var(--ink)}
+.grp .foot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:4px}
+.grp .foot span{color:var(--mut);font-size:15px}
+.rank .hook{display:block;font-size:15px;color:var(--mut)}
+.tgform{display:grid;gap:10px;margin-top:12px}
+.tgform .ckadd .btn{flex:none;padding:0 20px}
+/* what the camera saw, on the session sheet */
+.actsum{margin:16px 0 0}
+.actsum .most{font-family:'Instrument Serif',Georgia,serif;font-size:26px;margin:0 0 6px}
+.actsum ul{list-style:none;margin:0;padding:0}
+.actsum li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.actsum li span{color:var(--mut)}
+.actsum li b{font-weight:500;font-variant-numeric:tabular-nums}
+.actsum .actnote{margin-top:8px}
+/* Wrapped */
+.wrapbtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px 16px;background:var(--s1);border:1px solid var(--line);border-radius:14px;margin:0 0 18px;min-height:64px}
+.wrapbtn b{display:block;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:24px}
+.wrapbtn small{color:var(--mut);font-size:15px}
+.wrapbtn svg{width:20px;height:20px;color:var(--mut);flex:none}
+.wprev{display:block;margin:12px auto 0;width:auto;max-width:100%;height:min(62vh,640px);aspect-ratio:9/16;border-radius:14px;border:1px solid var(--line);background:var(--bg);object-fit:contain}
 </style>
 </head>
 <body>
@@ -283,6 +326,7 @@ nav.tb{background:rgba(20,19,18,.94)}
 
   <section id="v-stats" hidden>
     <h2 id="statTitle">Stats</h2>
+    <button class="wrapbtn" id="wrapBtn"><span><b id="wrapName">Your year, wrapped</b><small>Hours, best streak and brightest stars as one picture to share</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <div class="cards" id="cards"></div>
     <h3>Focus time</h3>
     <div class="tabs2" id="rangeTabs">
@@ -308,6 +352,12 @@ nav.tb{background:rgba(20,19,18,.94)}
     <div class="lbl" id="lbls"></div>
   </section>
 
+  <section id="v-together" class="tg" hidden>
+    <h2>Together</h2>
+    <p class="lead">Your focus time counts here.</p>
+    <div id="tgBody"></div>
+  </section>
+
   <section id="v-prefs" hidden>
     <h2>Settings</h2>
     <div class="prefs">
@@ -320,6 +370,7 @@ nav.tb{background:rgba(20,19,18,.94)}
       <div class="row"><label for="actT">Activity check<small>After each filmed session, Claude looks at 16 frames and tells studying, phone, eating, goofing off and away apart.</small></label><span class="sw"><input type="checkbox" id="actT"><i></i></span></div>
       <div class="row"><label>Subjects<small>Pick one when you start a session or edit one in History, and Stats shows your time for each. Tap a subject here to remove it.</small></label></div>
       <div class="subj" id="subjPrefs" role="group" aria-label="Subjects" style="margin:-4px 0 12px"></div>
+      <div class="row"><label>Tips<small>The short notes that point at what to do next</small></label><button class="chip" id="tipsBtn">Show again</button></div>
       <div class="row"><label>Sync<small id="syncInfo">Checking…</small></label></div>
       <div class="row" id="ghRow" hidden><label>GitHub sync<small id="ghInfo"></small></label><span class="chips2"><button class="chip" id="ghEdit" hidden>Key</button><button class="chip" id="ghBtn">Set up</button></span></div>
       <div class="row" id="sendAllRow" hidden><label>Export<small id="sendAllInfo">Saves your unsent sessions and their videos into one file. In your other copy of Afterglow, go to History and tap Import.</small></label><button class="chip" id="sendAllBtn">Send</button></div>
@@ -333,6 +384,7 @@ nav.tb{background:rgba(20,19,18,.94)}
   <a href="#focus" data-v="focus" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Focus</a>
   <a href="#history" data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4-2.5z" fill="currentColor"/></svg>History</a>
   <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</a>
+  <a href="#together" data-v="together"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15 14.3c2.6-.3 4.6 1.3 5.3 4.2"/></svg>Together</a>
   <a href="#prefs" data-v="prefs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </div></nav>
 
@@ -358,12 +410,15 @@ nav.tb{background:rgba(20,19,18,.94)}
   <h2 id="shTitle">Session done</h2>
   <div class="big" id="shDur">0m</div>
   <div class="meta" id="shMeta"></div>
-  <label class="flab" for="shLabel">Name</label>
+  <div id="shAct"></div>
+  <label class="flab" for="shLabel" style="margin-top:16px">Name</label>
   <input class="txt" id="shLabel" maxlength="60" placeholder="Focus session" autocomplete="off">
   <span class="flab" style="margin-top:12px">Subject</span>
   <div class="subj" id="shSubj" role="group" aria-label="Subject" style="margin-top:0"></div>
+  <label class="flab" for="shPlace" style="margin-top:12px">Where</label>
+  <input class="txt" id="shPlace" maxlength="40" placeholder="Library, home, a café…" autocomplete="off" list="placeList" style="margin-bottom:12px">
+  <datalist id="placeList"></datalist>
   <div class="clip" id="shClip"><video id="shVid" class="shvid" playsinline muted loop autoplay title="Tap to watch full screen"></video><div class="off" id="shOff"></div></div>
-  <div id="shAct"></div>
   <div class="acts" style="margin:12px 0 0"><button class="btn p" id="shQuiz" hidden>Quick check on this topic</button></div>
   <div class="grid2">
     <button class="btn s" id="shSaveVid">Save video</button>
@@ -398,6 +453,18 @@ nav.tb{background:rgba(20,19,18,.94)}
   <div class="acts"><button class="btn s" id="ghCancel">Cancel</button><button class="btn s p" id="ghGo">Connect</button></div>
   <button class="linkb" id="ghOff" hidden>Turn off sync on this device</button>
 </div></div>
+<div class="scrim" id="wrapScrim" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wrapTitle">
+  <h2 id="wrapTitle">Wrapped</h2>
+  <div class="tabs2" id="wrapTabs">
+    <button class="chip" data-p="year" aria-pressed="true">This year</button>
+    <button class="chip" data-p="30" aria-pressed="false">Last 30 days</button>
+    <button class="chip" data-p="all" aria-pressed="false">All time</button>
+  </div>
+  <img class="wprev" id="wrapImg" alt="">
+  <div class="acts"><button class="btn p" id="wrapSave">Save image</button><button class="btn" id="wrapShare" hidden>Share</button></div>
+  <div class="acts"><button class="btn s" id="wrapClose">Close</button></div>
+</div></div>
+
 <div class="dlg" id="dlg" hidden><div role="alertdialog" aria-modal="true"><p id="dlgTxt"></p><div class="acts"><button class="btn s" id="dlgNo">Cancel</button><button class="btn s p" id="dlgYes">OK</button></div></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="dark" id="dark" hidden aria-label="Screen is dark. Tap to wake."><div class="dc" id="darkClock"></div><div class="dt" id="darkTip">Still recording. Tap anywhere to wake.</div></div>
@@ -414,6 +481,9 @@ nav.tb{background:rgba(20,19,18,.94)}
 If you want to offset all timestamps of a track such that the first one is zero, set firstTimestampBehavior: 'offset' in the options.
 `);if(i(this,h).firstTimestampBehavior==="offset"||i(this,h).firstTimestampBehavior==="cross-track-offset"){s.firstDecodeTimestamp===void 0&&(s.firstDecodeTimestamp=t);let l;i(this,h).firstTimestampBehavior==="offset"?l=s.firstDecodeTimestamp:l=Math.min(i(this,T)?.firstDecodeTimestamp??1/0,i(this,S)?.firstDecodeTimestamp??1/0),t-=l,e-=l}if(t<s.lastDecodeTimestamp)throw new Error(`Timestamps must be monotonically increasing (DTS went from ${s.lastDecodeTimestamp*1e6} to ${t*1e6}).`);return s.lastDecodeTimestamp=t,{presentationTimestamp:e,decodeTimestamp:t}},ee=new WeakSet,de=function(e){if(i(this,h).fastStart==="fragmented")throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");if(e.currentChunk){if(e.finalizedChunks.push(e.currentChunk),i(this,H).push(e.currentChunk),(e.compactlyCodedChunkTable.length===0||se(e.compactlyCodedChunkTable).samplesPerChunk!==e.currentChunk.samples.length)&&e.compactlyCodedChunkTable.push({firstChunk:e.finalizedChunks.length,samplesPerChunk:e.currentChunk.samples.length}),i(this,h).fastStart==="in-memory"){e.currentChunk.offset=0;return}e.currentChunk.offset=i(this,f).pos;for(let t of e.currentChunk.samples)i(this,f).write(t.data),t.data=null;m(this,q,te).call(this)}},me=new WeakSet,Fe=function(e=!0){if(i(this,h).fastStart!=="fragmented")throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");let t=[i(this,T),i(this,S)].filter(u=>u&&u.currentChunk);if(t.length===0)return;let s=ut(this,Oe)._++;if(s===1){let u=re(t,i(this,$),!0);i(this,f).writeBox(u)}let r=i(this,f).pos,a=$e(s,t);i(this,f).writeBox(a);{let u=Se(!1),g=0;for(let U of t)for(let ie of U.currentChunk.samples)g+=ie.size;let b=i(this,f).measureBox(u)+g;b>=4294967296&&(u.largeSize=!0,b=i(this,f).measureBox(u)+g),u.size=b,i(this,f).writeBox(u)}for(let u of t){u.currentChunk.offset=i(this,f).pos,u.currentChunk.moofOffset=r;for(let g of u.currentChunk.samples)i(this,f).write(g.data),g.data=null}let o=i(this,f).pos;i(this,f).seek(i(this,f).offsets.get(a));let l=$e(s,t);i(this,f).writeBox(l),i(this,f).seek(o);for(let u of t)u.finalizedChunks.push(u.currentChunk),i(this,H).push(u.currentChunk),u.currentChunk=null;e&&m(this,q,te).call(this)},q=new WeakSet,te=function(){i(this,f)instanceof ze&&i(this,f).flush()},pe=new WeakSet,Ne=function(){if(i(this,Y))throw new Error("Cannot add new video or audio chunks after the file has been finalized.")},ft(Re)})();typeof module=="object"&&typeof module.exports=="object"&&Object.assign(module.exports,Mp4Muxer);
 </script>
+<script src="../config.js"></script>
+<script src="../together.js"></script>
+<script src="../hints.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1074,6 +1144,7 @@ function openSheet(s,opt={}){
   bits.push(s.device==='phone'?'on phone':s.device==='tablet'?'on tablet':'on laptop');
   $('#shMeta').textContent=bits.join(' · ');
   $('#shLabel').value=s.label||'';drawSubj($('#shSubj'),s.subject||'');
+  $('#shPlace').value=s.place||'';const pl=new Set();for(const x of Store.sessions.values())if(x.place)pl.add(x.place);$('#placeList').innerHTML=[...pl].slice(0,30).map(p=>`<option value="${esc(p)}">`).join('');
   renderAct(s);
   if(opt.fresh&&opt.frames&&opt.frames.length>1)buildClip(s,opt.frames);
   else if(opt.fresh&&s.camera){setClipMsg(ICON_CAM+'<span>Filmed it with your Camera app? Tap <b>Add a clip</b> to turn it into this session\'s timelapse.</span>');sheetButtons()}
@@ -1092,7 +1163,8 @@ async function buildClip(s,fr,label='Making your timelapse'){
     s.clip=clip;await Store.save(s);
     if(cur&&cur.id===s.id){building=false;await showClip(s)}
     if(clip.kind==='local'&&Store.mode==='cloud')toast('Video kept on this device. It will sync when it can.');
-    if(!Store.inClaude()){try{const g=await contactSheet(fr,16);if(g){s.sheet=await blobToDataURL(g.blob);s.sheetN=g.count;await Store.save(s)}}catch(e){}}
+    if(!Store.inClaude()){let g=null;try{g=await contactSheet(fr,16);if(g){s.sheet=await blobToDataURL(g.blob);s.sheetN=g.count;await Store.save(s)}}catch(e){}
+      if(g&&Store.settings.actCheck!==false&&!s.activity&&await getSample()){building=false;sheetButtons();runActivity(s,null,g)}}
     else if(Store.settings.actCheck!==false&&!s.activity){building=false;sheetButtons();runActivity(s,fr)}
   }catch(e){console.error(e);if(cur&&cur.id===s.id)setClipMsg(ICON_CAM+"<span>Couldn't make the video in this browser. Your time is still saved.</span>");await Store.save(s)}
   building=false;sheetButtons();
@@ -1110,8 +1182,10 @@ function closeSheet(){
   const v=$('#shVid');v.pause();v.removeAttribute('src');v.load();
   if(curURL&&curURL.startsWith('blob:'))URL.revokeObjectURL(curURL);curURL=null;
   const s=cur;cur=null;$('#scrim').hidden=true;
-  if(s){const l=$('#shLabel').value.trim();if(l!==(s.label||'')){s.label=l;Store.save(s)}}
+  if(s){const l=$('#shLabel').value.trim(),p=$('#shPlace').value.trim().replace(/\s+/g,' ').slice(0,40);if(l!==(s.label||'')||p!==(s.place||'')){s.label=l;s.place=p;Store.save(s)}}
 }
+$('#shPlace').addEventListener('change',()=>{const s=cur;if(!s)return;const p=$('#shPlace').value.trim().replace(/\s+/g,' ').slice(0,40);if(p!==(s.place||'')){s.place=p;Store.save(s)}});
+$('#shPlace').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#shPlace').blur()}});
 $('#shSaveVid').onclick=async()=>{const s=cur;if(!s||!s.clip)return;const b=await Store.clipBlob(s.clip);if(!b){toast("That video isn't on this device.");return}const ext=/mp4/.test(b.type||s.clip.type)?'mp4':'webm';saveFile(b,`afterglow-${dayKey(s.start)}-${fmtDur(s.focusMs).replace(/\s/g,'')}.${ext}`)};
 $('#shSticker').onclick=async()=>{const s=cur;if(!s)return;s.label=$('#shLabel').value.trim();const b=await makeSticker(s);if(b)saveFile(b,`afterglow-sticker-${dayKey(s.start)}.png`)};
 $('#shDel').onclick=async()=>{const s=cur;if(!s)return;if(!await ask(`Delete this ${fmtDur(s.focusMs)} session${s.clip?' and its video':''}? This can't be undone.`,'Delete'))return;cur=null;$('#scrim').hidden=true;$('#shVid').removeAttribute('src');await Store.remove(s);toast('Session deleted.')};
@@ -1444,7 +1518,7 @@ function renderHistory(){
     const k=dayKey(s.start);
     if(k!==lastDay){if(lastDay)out+='</div>';out+=`<div class="day"><h4><span>${esc(fmtDay(s.start))}</span><span>${esc(fmtDur(dt.get(k)||0))}</span></h4>`;lastDay=k}
     const th=s.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s.thumb)?`<img class="th" alt="" src="${s.thumb}">`:`<span class="th">${s.camera?ICON_CAM:ICON_CAMOFF}</span>`;
-    out+=`<button class="item" data-sid="${esc(s.id)}">${th}<span class="m"><b>${esc(s.label||'Focus session')}</b><small>${s.subject?esc(s.subject)+' · ':''}${esc(fmtTime(s.start))} · ${esc(MODES[s.mode]||'Focus')}${s.clip?' · video':''}${s._local||(GH.on()&&(s._dirty||s._ghr!==GH.cfg.repo))?' · not synced yet':''}</small></span><span class="d">${esc(fmtDur(s.focusMs))}</span></button>`;
+    out+=`<button class="item" data-sid="${esc(s.id)}">${th}<span class="m"><b>${esc(s.label||'Focus session')}</b><small>${s.subject?esc(s.subject)+' · ':''}${actMost(s)?esc(MOST[actMost(s)].toLowerCase())+' · ':''}${esc(fmtTime(s.start))} · ${esc(MODES[s.mode]||'Focus')}${s.clip?' · video':''}${s._local||(GH.on()&&(s._dirty||s._ghr!==GH.cfg.repo))?' · not synced yet':''}</small></span><span class="d">${esc(fmtDur(s.focusMs))}</span></button>`;
   }
   $('#hist').innerHTML=out+'</div>';
 }
@@ -1494,11 +1568,16 @@ document.addEventListener('click',e=>{if(Dark.on||Date.now()-(Dark.woke||0)<900)
 $('#darkBtn').onclick=()=>Dark.show();
 
 /* ---------- activity check ---------- */
-const ACT=[['study','Studying','#f0b45a'],['phone','On phone','#ff5a5a'],['eat','Eating','#ffc069'],['goof','Goofing off','#9b8cff'],['away','Away','#5c5c5c']];
+const ACT=[['study','Studying','#f0b45a'],['phone','On phone','#c9674a'],['eat','Eating','#e6bd82'],['goof','Off task','#7d8ea3'],['away','Away','#4a4744']];
 const ACTK=Object.fromEntries(ACT.map(a=>[a[0],a]));
+const MOST={study:'Mostly studying',phone:'Mostly on your phone',eat:'Mostly eating',goof:'Mostly off task',away:'Mostly away from the desk'};
 let Smp=null,actBusy=false;
+// outside Claude, the check runs through the student's own Claude server set up in the main app (Courses)
+const parentSample=()=>{try{return window.parent!==window&&window.parent.AG&&window.parent.AG.sample?window.parent.AG.sample():null}catch(e){return null}};
+const canCheck=()=>Store.inClaude();
 async function getSample(){
-  if(Smp)return Smp;if(!Store.inClaude())return null;
+  if(Smp)return Smp;
+  if(!Store.inClaude())return null;
   try{const fn=await window.claude.use('sample');if(!fn)return null;const lim=await fn.limits().catch(()=>null);if(!lim||!lim.images||!lim.images.maxCount)return null;Smp=fn;return Smp}catch(e){return null}
 }
 async function contactSheet(fr,n=16){
@@ -1547,12 +1626,16 @@ async function runActivity(s,fr,ready){
   return !!s.activity;
 }
 function actShares(seq){const c={};for(const k of seq)c[k]=(c[k]||0)+1;return ACT.filter(a=>c[a[0]]).map(([k,l,col])=>[k,l,col,c[k]/seq.length])}
+const actSeq=s=>s&&s.activity&&Array.isArray(s.activity.seq)?s.activity.seq.filter(k=>ACTK[k]):[];
+// the activity that took most of the session (ties go to studying, then the list order)
+const actMost=s=>{const sh=actShares(actSeq(s));if(!sh.length)return '';return sh.slice().sort((a,b)=>b[3]-a[3]||(b[0]==='study')-(a[0]==='study'))[0][0]};
 function renderAct(s){
   const el=$('#shAct');if(!el)return;
-  if(actBusy&&!s.activity){el.innerHTML='<p class="actnote">Checking what you were doing…</p>';return}
-  const seq=s.activity&&Array.isArray(s.activity.seq)?s.activity.seq.filter(k=>ACTK[k]):[];
+  if(actBusy&&!s.activity){el.innerHTML='<div class="actsum"><p class="actnote">Checking what you were doing…</p></div>';return}
+  const seq=actSeq(s);
   if(!seq.length){el.innerHTML='';return}
-  el.innerHTML=`<div class="act" title="In order, start to finish">${seq.map(k=>`<i style="background:${ACTK[k][2]}" title="${esc(ACTK[k][1])}"></i>`).join('')}</div><div class="actk">${actShares(seq).map(([k,l,col,f])=>`<span><b style="background:${col}"></b>${esc(l)} ${Math.round(f*100)}% · ${esc(fmtDur(s.focusMs*f))}</span>`).join('')}</div>`;
+  const sh=actShares(seq).sort((a,b)=>b[3]-a[3]);
+  el.innerHTML=`<div class="actsum"><p class="most">${esc(MOST[actMost(s)])}</p><ul>${sh.map(([k,l,,f])=>`<li><span>${esc(l)}</span><b>${esc(fmtDur(s.focusMs*f))}</b></li>`).join('')}</ul></div>`;
 }
 $('#shCheck').onclick=()=>{const s=cur;if(s&&s.clip)runActivity(s,null)};
 function renderActStats(all){
@@ -1609,7 +1692,7 @@ function cleanSession(x){
   if(!num(x.start,now-5*yr,now+DAY)||!num(x.end,x.start,now+DAY)||!num(x.focusMs,10000,x.end-x.start+1000))return null;
   const segs=Array.isArray(x.segs)?x.segs.filter(g=>Array.isArray(g)&&num(g[0],x.start-1000,x.end+1000)&&num(g[1],g[0],x.end+1000)).slice(0,500).map(g=>[g[0],g[1]]):[];
   const pomo=x.pomo&&typeof x.pomo==='object'&&['focus','brk','rounds','done'].every(k=>num(x.pomo[k],0,600))?{focus:x.pomo.focus,brk:x.pomo.brk,rounds:x.pomo.rounds,done:x.pomo.done}:null;
-  return {id:x.id,topic:typeof x.topic==='string'?x.topic.slice(0,160):'',start:x.start,end:x.end,focusMs:x.focusMs,mode:MODES[x.mode]?x.mode:'stopwatch',label:typeof x.label==='string'?x.label.slice(0,60):'',subject:typeof x.subject==='string'?x.subject.trim().slice(0,40):'',
+  return {id:x.id,topic:typeof x.topic==='string'?x.topic.slice(0,160):'',start:x.start,end:x.end,focusMs:x.focusMs,mode:MODES[x.mode]?x.mode:'stopwatch',label:typeof x.label==='string'?x.label.slice(0,60):'',subject:typeof x.subject==='string'?x.subject.trim().slice(0,40):'',place:typeof x.place==='string'?x.place.trim().slice(0,40):'',
     segs:segs.length?segs:[[x.end-x.focusMs,x.end]],device:['phone','laptop','tablet'].includes(x.device)?x.device:'phone',camera:x.camera===true,
     goalMin:num(x.goalMin,1,600)?x.goalMin:null,pomo,completed:x.completed===true,
     thumb:typeof x.thumb==='string'&&x.thumb.length<200000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.thumb)?x.thumb:null,clip:null,imported:true};
@@ -1636,13 +1719,190 @@ async function importFile(f){
 $('#impBtn').onclick=()=>$('#impFile').click();
 $('#impFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importFile(f)};
 
+/* ---------- together: school board and weekly challenges (server/growth.sql) ---------- */
+const T=window.AGT;let schOrder='week';const tg={schools:null,groups:null,err:'',busy:false};
+const allSessions=()=>[...Store.sessions.values()];
+let pubT=0;Store.on(()=>{if(window.parent!==window||!T||!T.me())return;clearTimeout(pubT);pubT=setTimeout(()=>T.publish(allSessions()).catch(()=>{}),2000)});  // inside the main app, it publishes
+const tgErr=e=>{const m=String(e&&e.message||'');return e&&e.status===404||/function|schema cache/i.test(m)?'setup':/no such group/.test(m)?"No challenge has that code. Check it with your friend.":/full/.test(m)?'That challenge is full (30 people).':/too many/.test(m)?"You're in as many challenges as you can be. Leave one first.":"Couldn't reach the board just now. Try again in a minute."};
+async function loadTogether(){
+  if(!T||!T.on||!T.me()){renderTogether();return}
+  tg.busy=true;renderTogether();
+  try{await T.publish(allSessions());const [s,g]=await Promise.all([T.schools(schOrder),T.groups()]);tg.schools=s||[];tg.groups=g||[];tg.err=''}
+  catch(e){tg.err=tgErr(e)}
+  tg.busy=false;renderTogether();
+}
+function rankRows(rows,meIdx){
+  return `<ol class="rank">${rows.map((r,i)=>`<li class="${i===meIdx?'me':''}"><span class="n">${i+1}</span><span class="who"><b>${esc(r.name)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}${r.hook?`<span class="hook">${esc(r.hook)}</span>`:''}</span><span class="h">${esc(fmtHrs(r.ms))}</span></li>`).join('')}</ol>`;
+}
+function schoolHtml(m){
+  const sug=m.school||T.schoolFromEmail();
+  const form=`<p class="small">Your checked hours add to your school's total.</p>
+    <div class="ckadd" style="margin-top:10px"><input class="txt" id="schIn" list="schList" maxlength="60" placeholder="Search for your school" aria-label="Your school" autocomplete="off" value="${esc(sug)}"><button class="btn s ${m.school?'':'p'}" id="schSave" style="flex:none;padding:0 22px">Save</button></div>
+    <datalist id="schList">${T.SCHOOLS.map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+  let out=m.school&&!tg.editSchool?`<div class="mine"><b>${esc(m.school)}</b><button class="lnk" id="schEdit">Change</button></div>`:form;
+  if(tg.err==='setup')return out+`<p class="note" style="text-align:left">The school board switches on once the database update is in.</p>`;
+  out+=`<div class="tabs2" id="schTabs" style="margin-top:16px"><button class="chip" data-o="week" aria-pressed="${schOrder==='week'}">This week</button><button class="chip" data-o="all" aria-pressed="${schOrder==='all'}">All time</button></div>`;
+  if(!tg.schools)return out+`<p class="small">${tg.busy?'Loading…':esc(tg.err||'')}</p>`;
+  const key=schOrder==='all'?'total_ms':'week_ms',list=tg.schools.filter(r=>+r[key]>0).sort((a,b)=>b[key]-a[key]);
+  if(!list.length)return out+`<p class="small">No school has checked hours ${schOrder==='week'?'this week':'yet'}. Yours could be first.</p>`;
+  const mi=m.school?list.findIndex(r=>r.school.toLowerCase()===m.school.toLowerCase()):-1;
+  const rows=list.map(r=>({name:r.school,sub:`${r.students} ${r.students===1?'student':'students'}`,ms:+r[key]}));
+  let shown=rows.slice(0,10),html=rankRows(shown,mi<10?mi:-1);
+  if(mi>=10)html+=`<p class="small" style="margin-top:10px">${esc(m.school)} is ${mi+1}th with ${esc(fmtHrs(rows[mi].ms))}.</p>`;
+  return out+html;
+}
+function groupsHtml(){
+  if(tg.err==='setup')return `<p class="note" style="text-align:left">Challenges switch on once the database update is in.</p>`;
+  const by=new Map();for(const r of tg.groups||[]){if(!by.has(r.grp))by.set(r.grp,{code:r.grp,name:r.gname,forfeit:r.forfeit,mine:r.mine,people:[]});by.get(r.grp).people.push(r)}
+  const mon=T.week();let out='';
+  for(const g of by.values()){
+    const ppl=g.people.slice().sort((a,b)=>b.week_ms-a.week_ms);
+    const rows=ppl.map((p,i)=>({name:p.me?p.name+' (you)':p.name,ms:+p.week_ms,hook:ppl.length>1&&i===ppl.length-1&&ppl[0].week_ms>0?'On the hook so far':''}));
+    const was=g.people.filter(p=>p.joined<mon),low=was.length>1?was.slice().sort((a,b)=>a.last_ms-b.last_ms)[0]:null;
+    const last=low&&was.some(p=>p.last_ms>0)?`<p class="last">${low.me?`Last week you had the fewest hours. This one's on you: ${esc(g.forfeit)}.`:`Last week ${esc(low.name)} had the fewest hours, so ${esc(low.name)} ${esc(g.forfeit)}.`}</p>`:'';
+    out+=`<div class="grp"><div class="gh"><b>${esc(g.name)}</b><button class="lnk" data-copy="${esc(g.code)}" aria-label="Copy the code ${esc(g.code)}">Code ${esc(g.code)}</button></div>
+      <p class="rule">Fewest focus hours by Sunday night ${esc(g.forfeit)}.</p>${rankRows(rows,ppl.findIndex(p=>p.me))}${last}
+      <div class="foot"><span>${ppl.length} ${ppl.length===1?'person so far. Send friends the code.':'people'}</span><button class="lnk" data-leave="${esc(g.code)}">Leave</button></div></div>`;
+  }
+  if(!by.size&&tg.groups)out+=`<p class="small">Start one and send the code to friends, or join theirs. Each week, whoever studies least pays the forfeit you pick.</p>`;
+  if(!tg.groups&&tg.busy)out+='<p class="small">Loading…</p>';
+  return out+`<div class="tgform"><div class="ckadd"><input class="txt" id="gCode" maxlength="8" placeholder="A friend's challenge code" aria-label="A friend's challenge code" autocapitalize="characters" autocomplete="off"><button class="btn s" id="gJoin" style="flex:none;padding:0 22px">Join</button></div>
+    <details class="brk" id="gNew"${tg.openNew?' open':''}><summary><b>Start a new challenge</b><span>You get a code to send</span></summary>
+      <label class="flab" for="gName">Group name</label><input class="txt" id="gName" maxlength="40" placeholder="Floor 3 study crew" autocomplete="off">
+      <label class="flab" for="gForfeit">Forfeit</label><input class="txt" id="gForfeit" maxlength="60" value="buys dinner" autocomplete="off">
+      <div class="acts" style="margin-top:4px"><button class="btn s p" id="gMake">Start challenge</button></div></details>
+    <p class="note" id="gErr" role="alert" style="text-align:left"></p></div>`;
+}
+function renderTogether(){
+  const box=$('#tgBody');if(!box)return;
+  if(box.contains(document.activeElement)&&/INPUT|SUMMARY/.test(document.activeElement.tagName))return;  // don't wipe what's being typed
+  if(!T||!T.on){box.innerHTML='<p class="small">Challenges aren\'t switched on for this copy of Afterglow.</p>';return}
+  const m=T.me();
+  if(!m){
+    box.innerHTML=`<h3>Join in</h3><p class="small">Pick the name your friends will see, next to your focus hours. Never marks or videos.</p>
+      <div class="ckadd" style="margin-top:12px"><input class="txt" id="tgName" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="nickname"><button class="btn s p" id="tgJoin" style="flex:none;padding:0 22px">Join</button></div><p class="note" id="tgErr" role="alert" style="text-align:left"></p>`;
+    $('#tgJoin').onclick=()=>{const n=$('#tgName').value.trim();if(!n){$('#tgErr').textContent='Type a name first.';return}T.join(n);$('#tgName').blur();loadTogether()};
+    $('#tgName').onkeydown=e=>{if(e.key==='Enter')$('#tgJoin').click()};
+    return;
+  }
+  box.innerHTML=`<h3>Weekly challenge</h3>${groupsHtml()}`;
+  const se=$('#schSave');if(se)se.onclick=()=>{const v=$('#schIn').value.trim().replace(/\s+/g,' ');if(v&&(v.length<2||v.length>60)){toast('That school name is too short.');return}
+    const hit=T.SCHOOLS.find(([n])=>n.toLowerCase()===v.toLowerCase());T.setMe({school:hit?hit[0]:v});tg.editSchool=false;$('#schIn').blur();loadTogether()};
+  const si=$('#schIn');if(si)si.onkeydown=e=>{if(e.key==='Enter')$('#schSave').click()};
+  const ed=$('#schEdit');if(ed)ed.onclick=()=>{tg.editSchool=true;renderTogether();$('#schIn')?.focus()};
+  const tb=$('#schTabs');if(tb)tb.onclick=e=>{const b=e.target.closest('button');if(!b)return;schOrder=b.dataset.o;tg.schools=null;loadTogether()};
+  box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast('Code copied. Send it to your friends.')}catch(e){toast('The code is '+b.dataset.copy)}});
+  box.querySelectorAll('[data-leave]').forEach(b=>b.onclick=async()=>{if(!await ask('Leave this challenge? You can join again with the code.','Leave'))return;try{await T.leave(b.dataset.leave)}catch(e){toast(tgErr(e))}loadTogether()});
+  const err=t=>{const el=$('#gErr');if(el)el.textContent=t};
+  const gn=$('#gNew');if(gn)gn.ontoggle=()=>{tg.openNew=gn.open};
+  $('#gJoin').onclick=async()=>{const c=$('#gCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{8}$/.test(c)){err('A challenge code is 8 letters and numbers.');return}
+    $('#gJoin').disabled=true;try{await T.publish(allSessions());const n=await T.joinGroup(c);$('#gCode').value='';$('#gCode').blur();toast(`You joined ${n}.`);loadTogether()}catch(e){err(tgErr(e)==='setup'?'Challenges switch on once the database update is in.':tgErr(e))}$('#gJoin')&&($('#gJoin').disabled=false)};
+  $('#gCode').onkeydown=e=>{if(e.key==='Enter')$('#gJoin').click()};
+  $('#gMake').onclick=async()=>{const n=$('#gName').value.trim(),f=$('#gForfeit').value.trim();if(!n||!f){err('Give the group a name and a forfeit.');return}
+    $('#gMake').disabled=true;try{await T.publish(allSessions());const code=await T.create(n,f);tg.openNew=false;document.activeElement?.blur();toast(`Started. Send friends the code ${code}.`);loadTogether()}catch(e){err(tgErr(e)==='setup'?'Challenges switch on once the database update is in.':tgErr(e))}$('#gMake')&&($('#gMake').disabled=false)};
+}
+
+/* ---------- Wrapped: a story-sized picture of the year ---------- */
+const LVC=[null,'#6b7c91','#b0683a','#d29550','#e6bd82','#f7ecda'];
+function brightest(){
+  // levels come from the main app's own model, so they match the Sky exactly
+  try{const P=window.parent;if(P===window||typeof P.compute!=='function')return [];const st=ls.get('afterglow.v2');const out=[];
+    for(const c of Object.values(st&&st.courses||{})){if(c.example)continue;const s=P.compute(c).st;for(const t of c.topics||[]){const x=s[t.id];if(x&&x.level)out.push({name:t.name,level:x.level,S:x.S})}}
+    return out.sort((a,b)=>b.level-a.level||b.S-a.S).slice(0,3)}catch(e){return []}
+}
+function topicName(key){const i=String(key).lastIndexOf('|');const st=ls.get('afterglow.v2');const c=Object.values(st&&st.courses||{}).find(c=>c.title===key.slice(0,i));const t=c&&c.topics.find(t=>t.id===key.slice(i+1));return t?t.name:''}
+function favTime(list){
+  const parts=[[5,12,'mornings'],[12,17,'afternoons'],[17,21,'evenings']],m=new Map();
+  for(const s of list)for(let [a,b] of segsOf(s))while(a<b){const nh=new Date(a);nh.setMinutes(60,0,0);const e=Math.min(b,nh.getTime()),d=new Date(a),h=d.getHours(),p=(parts.find(([x,y])=>h>=x&&h<y)||[0,0,'nights'])[2],k=d.toLocaleDateString('en-US',{weekday:'long'})+' '+p;m.set(k,(m.get(k)||0)+e-a);a=e}
+  const top=[...m].sort((a,b)=>b[1]-a[1])[0];return top?top[0]:'';
+}
+const star4=(x,cx,cy,R,col)=>{const w=R*.24;x.fillStyle=col;x.beginPath();x.moveTo(cx,cy-R);x.lineTo(cx+w,cy-w);x.lineTo(cx+R,cy);x.lineTo(cx+w,cy+w);x.lineTo(cx,cy+R);x.lineTo(cx-w,cy+w);x.lineTo(cx-R,cy);x.lineTo(cx-w,cy-w);x.closePath();x.fill()};
+async function makeWrapped(p){
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const SER='"Instrument Serif",Georgia,serif',SAN='"Schibsted Grotesk",system-ui,sans-serif';
+  try{await Promise.all([document.fonts.load(`300px ${SER}`),document.fonts.load(`500 40px ${SAN}`),document.fonts.load(`400 30px ${SAN}`)])}catch(e){}
+  const now=Date.now(),yr=new Date().getFullYear();
+  const from=p==='year'?new Date(yr,0,1).getTime():p==='30'?addDays(dayStart(now),-29):0;
+  const list=[...Store.sessions.values()].filter(s=>s.end>=from);
+  const dt=new Map();for(const s of list)for(let [a,b] of segsOf(s)){a=Math.max(a,from);while(a<b){const e=Math.min(b,addDays(dayStart(a),1)),k=dayKey(a);dt.set(k,(dt.get(k)||0)+e-a);a=e}}
+  const total=[...dt.values()].reduce((a,b)=>a+b,0),daysOn=[...dt.values()].filter(v=>v>=MIN).length,best=streaks(dt).best;
+  // background: the app's warm graphite with a little star dust
+  x.fillStyle='#141312';x.fillRect(0,0,W,H);
+  let sd=yr*7+(p==='30'?3:p==='all'?5:1);const rnd=()=>(sd=(sd*16807+1)%2147483647)/2147483647;
+  for(let i=0;i<240;i++){x.globalAlpha=.08+rnd()*.32;x.fillStyle='#ddd6cc';x.beginPath();x.arc(rnd()*W,rnd()*H,.6+rnd()*1.3,0,7);x.fill()}x.globalAlpha=1;
+  const L=96,Rt=W-96;x.textBaseline='alphabetic';
+  // header
+  star4(x,L+22,122,24,'#f0b45a');x.fillStyle='#f2eee8';x.font=`500 38px ${SAN}`;x.textAlign='left';x.fillText('Afterglow',L+62,136);
+  x.fillStyle='#b9b3aa';x.font=`400 34px ${SAN}`;x.textAlign='right';x.fillText('Wrapped',Rt,136);x.textAlign='left';
+  // title and hero number
+  x.fillStyle='#f2eee8';x.font=`96px ${SER}`;x.fillText(p==='year'?`Your ${yr}`:p==='30'?'Your last 30 days':'Your time so far',L,310);
+  const h=total/HOUR,big=h>=1?(h>=10?String(Math.round(h)):h.toFixed(1).replace(/\.0$/,'')):String(Math.round(total/MIN));
+  x.fillStyle='#f0b45a';x.font=`300px ${SER}`;x.fillText(big,L-8,600);
+  x.fillStyle='#b9b3aa';x.font=`400 40px ${SAN}`;x.fillText(h>=1?(big==='1'?'hour focused':'hours focused'):'minutes focused',L,670);
+  // one dot per day, brighter with more focus; days over two hours become stars
+  const gy=790,cells=[];let rows,cols,lab=[];
+  if(p==='30'){rows=3;cols=10;for(let i=0;i<30;i++)cells.push({r:Math.floor(i/10),c:i%10,t:addDays(dayStart(now),i-29)})}
+  else{rows=12;cols=31;const y0=yr,m0=p==='year'?0:new Date().getMonth()-11;  // all time shows the last 12 months
+    for(let r=0;r<12;r++){const d0=new Date(y0,m0+r,1);lab.push(d0.toLocaleDateString('en-US',{month:'narrow'}));const n=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();for(let d=1;d<=n;d++)cells.push({r,c:d-1,t:new Date(d0.getFullYear(),d0.getMonth(),d).getTime()})}}
+  const gx0=p==='30'?L+20:L+56,gx1=Rt-12,sx=(gx1-gx0)/(cols-1),sy=p==='30'?120:34,base=p==='30'?7:3.2;
+  const vmax=Math.max(HOUR,...dt.values());
+  x.font=`400 24px ${SAN}`;x.fillStyle='#8f8a83';lab.forEach((t,r)=>x.fillText(t,L,gy+r*sy+8));
+  for(const q of cells){const cx=gx0+q.c*sx,cy=gy+q.r*sy,v=q.t>now?-1:(dt.get(dayKey(q.t))||0);
+    if(v<MIN){x.globalAlpha=v<0?.25:.6;x.fillStyle='#3a3633';x.beginPath();x.arc(cx,cy,base*.8,0,7);x.fill();x.globalAlpha=1;continue}
+    const f=Math.min(1,v/vmax);x.globalAlpha=.5+.5*f;
+    if(v>=2*HOUR)star4(x,cx,cy,base*(2.6+f*1.4),'#f0b45a');else{x.fillStyle='#f0b45a';x.beginPath();x.arc(cx,cy,base*(1+f*.6),0,7);x.fill()}x.globalAlpha=1}
+  // facts
+  // shrink a line to fit its column, then cut it short if it still doesn't
+  const fit=(t,max,size,face=SER,wt='',least=.6)=>{let s=size;const set=()=>{x.font=`${wt} ${s}px ${face}`.trim()};set();while(x.measureText(t).width>max&&s>size*least){s-=2;set()}
+    if(x.measureText(t).width<=max)return t;let o=t;while(x.measureText(o+'…').width>max&&o.length>3)o=o.slice(0,-1);return o.trimEnd()+'…'};
+  const spots=new Map();for(const s of list)if(s.place)spots.set(s.place,(spots.get(s.place)||0)+s.focusMs);const spot=[...spots].sort((a,b)=>b[1]-a[1])[0];
+  const longest=list.reduce((a,s)=>Math.max(a,s.focusMs),0);
+  const facts=[['Days studied',String(daysOn)],['Best streak',best+(best===1?' day':' days')],['Favourite time',favTime(list)||'Not yet'],spot?['Favourite spot',spot[0]]:['Longest session',longest?fmtDur(longest):'Not yet']];
+  const fy=gy+rows*sy+(p==='30'?40:70),colW=(Rt-L)/2;
+  facts.forEach(([k,v],i)=>{const fx=L+(i%2)*colW,yy=fy+Math.floor(i/2)*170;x.fillStyle='#b9b3aa';x.font=`400 30px ${SAN}`;x.fillText(k,fx,yy);x.fillStyle='#f2eee8';const t=fit(v,colW-40,64);x.fillText(t,fx,yy+72)});
+  // what the time went to, and the brightest stars from the Sky
+  const subj=new Map();for(const s of list){const k=s.subject||(s.topic&&topicName(s.topic))||s.label||'';if(k)subj.set(k,(subj.get(k)||0)+s.focusMs)}
+  const top=[...subj].sort((a,b)=>b[1]-a[1]).slice(0,3),stars=brightest(),ly=fy+370;
+  const listAt=(fx,w,title,items)=>{x.fillStyle='#b9b3aa';x.font=`400 30px ${SAN}`;x.fillText(title,fx,ly);
+    items.forEach((it,i)=>{const yy=ly+64+i*58;let tx=fx;if(it.level){star4(x,fx+14,yy-12,it.level>=4?16:11,LVC[it.level]);tx=fx+42}
+      x.fillStyle='#f2eee8';const nm=fit(it.name,w-(tx-fx)-(it.ms?130:30),36,SAN,'400',1);x.fillText(nm,tx,yy);
+      if(it.ms){x.fillStyle='#b9b3aa';x.font=`400 34px ${SAN}`;x.textAlign='right';x.fillText(fmtHrs(it.ms),fx+w-30,yy);x.textAlign='left'}})};
+  if(top.length)listAt(L,stars.length?colW:Rt-L,'Most time on',top.map(([name,ms])=>({name,ms})));
+  if(stars.length)listAt(top.length?L+colW:L,top.length?colW:Rt-L,'Brightest stars',stars);
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+let wrapP='year',wrapBlob=null,wrapURL=null,wrapN=0;
+async function drawWrapped(){
+  const n=++wrapN,b=await makeWrapped(wrapP);if(n!==wrapN||!b)return;
+  wrapBlob=b;if(wrapURL)URL.revokeObjectURL(wrapURL);wrapURL=URL.createObjectURL(b);
+  const img=$('#wrapImg');img.src=wrapURL;img.alt=`Afterglow Wrapped: ${$('#wrapTabs [aria-pressed=true]').textContent}`;
+  const f=new File([b],'afterglow-wrapped.png',{type:'image/png'});$('#wrapShare').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));
+}
+$('#wrapName').textContent=`Your ${new Date().getFullYear()}, wrapped`;
+$('#wrapBtn').onclick=()=>{$('#wrapScrim').hidden=false;drawWrapped();setTimeout(()=>$('#wrapSave').focus(),50)};
+$('#wrapTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;wrapP=b.dataset.p;for(const x of $$('#wrapTabs button'))x.setAttribute('aria-pressed',x===b);drawWrapped()};
+$('#wrapSave').onclick=()=>{if(wrapBlob)saveFile(wrapBlob,`afterglow-wrapped-${wrapP==='year'?new Date().getFullYear():dayKey(Date.now())}.png`)};
+$('#wrapShare').onclick=async()=>{if(!wrapBlob)return;try{await navigator.share({files:[new File([wrapBlob],'afterglow-wrapped.png',{type:'image/png'})],title:'My Afterglow Wrapped'})}catch(e){}};
+const closeWrap=()=>{$('#wrapScrim').hidden=true};
+$('#wrapClose').onclick=closeWrap;$('#wrapScrim').onclick=e=>{if(e.target.id==='wrapScrim')closeWrap()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wrapScrim').hidden)closeWrap()});
+$('#tipsBtn').onclick=()=>{window.AGHint&&AGHint.replay();toast('Tips will show again.');location.replace('#focus');route()};
+// first-run tips on this page, one at a time
+function focusTips(v){
+  const H=window.AGHint;if(!H||!$('#scrim').hidden||!$('#pre').hidden)return;
+  if(v==='focus'&&!S){if(H.show('f-start',$('#subjRow'),'Pick a subject, then tap Start.','above'))return;
+    if(Store.sessions.size)H.show('f-together',$('nav.tb a[data-v=together]'),'Put your hours toward your school, or start a weekly challenge with friends.');return}
+  if(v==='stats'&&Store.sessions.size)H.show('f-wrap',$('#wrapBtn'),'Your year as one picture you can save or share.');
+}
+
 /* ---------- routing + render ---------- */
-const VIEWS=['focus','history','stats','prefs'];
+const VIEWS=['focus','history','stats','together','prefs'];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'focus';
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   for(const a of $$('nav.tb a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
   render();
+  if(v==='together')loadTogether();
 }
 window.addEventListener('hashchange',route);
 function render(){
@@ -1653,6 +1913,9 @@ function render(){
   if(!$('#v-history').hidden)renderHistory();
   if(!$('#v-stats').hidden)renderStats();
   if(!$('#v-prefs').hidden)renderPrefs();
+  if(!$('#v-together').hidden)renderTogether();
+  checkRows();
+  const v=VIEWS.find(x=>!$('#v-'+x).hidden);setTimeout(()=>focusTips(v),300);
 }
 function openGH(){$('#ghRepo').value=GH.cfg?GH.cfg.repo:'';$('#ghKey').value='';$('#ghErr').hidden=true;$('#ghOff').hidden=!GH.on();$('#ghDlg').hidden=false;setTimeout(()=>$('#ghKey').focus(),50)}
 $('#ghBtn').onclick=()=>{if(!GH.on()||(GH.state==='error'&&GH.msg!=='net'))openGH();else{GH.sync();toast('Syncing with GitHub…')}};
@@ -1675,7 +1938,9 @@ $('#agClear').onclick=()=>{agTopic=null;drawTopic()};
 if(window.parent!==window){$('#agBack').hidden=false;$('#agBack').onclick=()=>toApp({type:'ag:back'})}
 $('#shQuiz').onclick=()=>{const s=cur;if(!s||!s.topic||building){if(building)toast('Hang on, the video is still being made.');return}closeSheet();toApp({type:'ag:check',topic:s.topic})};
 for(const a of $$('nav.tb a'))a.addEventListener('click',e=>{e.preventDefault();location.replace('#'+a.dataset.v);route()});
-if(!Store.inClaude()){$('#actT').closest('.row').hidden=true;const h=[...$$('#v-stats h3')].find(x=>x.textContent==='What you were doing');if(h){h.hidden=true;$('#actStats').hidden=true}}
+// the camera check only runs inside Claude
+function checkRows(){const on=canCheck();$('#actT').closest('.row').hidden=!on;const h=[...$$('#v-stats h3')].find(x=>x.textContent==='What you were doing');if(h){h.hidden=!on;$('#actStats').hidden=!on}}
+checkRows();
 let rq=0;Store.on(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(render)});
 setInterval(()=>{if(S&&!$('#v-focus').hidden){const t=todayMs(),g=Store.settings.dailyGoal*MIN;$('#todayBar').style.width=Math.min(100,g?t/g*100:0)+'%';$('#todayTxt').textContent=`Today ${fmtDur(t)}`}},5000);
 route();
