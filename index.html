@@ -241,6 +241,7 @@ html[data-theme=light] .star.studied:not(.big) { box-shadow:0 0 0 1px rgba(60,52
 .part .meta b { font-weight:500; color:var(--fg); }
 .part .mini { height:calc(96px * var(--k)); background:none; border:0; }
 @media (max-width:700px) { .part .mini { height:auto; } }
+html[data-theme=light] .part .mini .ln { stroke:#6b5a3a; stroke-opacity:.3; }
 .part .chs { display:grid; gap:calc(8px * var(--k)); }
 .chrow { grid-template-columns:calc(150px * var(--k)) minmax(0,1fr) auto; font-size:calc(15px * var(--k)); } .chrow em { font-style:normal; color:var(--dim); font:400 calc(15px * var(--k)) var(--mono); }
 .part .dots { gap:calc(8px * var(--k)); } .part .dot { width:calc(12px * var(--k)); height:calc(12px * var(--k)); }
@@ -409,7 +410,7 @@ html[data-theme=light] { --bg:#f6f3ee; --panel:#ffffff; --panel2:#efebe4; --line
 html[data-theme=light] .running, html[data-theme=light] .btn.go { color:var(--bg); }
 html[data-theme=light] .btn.go:hover { background:#000; border-color:#000; }
 /* The star scenes are a night sky in both themes. */
-html[data-theme=light] :is(.stage, .sky) { --l0:#6f7f99; --l1:#c4604a; --l2:#d98a3d; --l3:#eccb6a; --l4:#f8e6b0; --l5:#fffaf0; --bg:#141312; --panel:#1e1c1b; --panel2:#262321; --line:#34312e; --line2:#4a4642; --fg:#f2eee8; --muted:#b9b3aa; --dim:#968f86; --amber:#f0b45a; --amber2:#ffd28a; --deep:#d98a34; --slate:#7d8ea3; --bad:#e2735f; --s1:#1c1a18; --s2:#262421; --hair:rgba(239,233,222,.08); --hair2:rgba(239,233,222,.15); color:var(--fg); color-scheme:dark; border-radius:12px; margin-inline:0; }
+html[data-theme=light] :is(.stage, .sky, #orb-host) { --l0:#6f7f99; --l1:#c4604a; --l2:#d98a3d; --l3:#eccb6a; --l4:#f8e6b0; --l5:#fffaf0; --bg:#141312; --panel:#1e1c1b; --panel2:#262321; --line:#34312e; --line2:#4a4642; --fg:#f2eee8; --muted:#b9b3aa; --dim:#968f86; --amber:#f0b45a; --amber2:#ffd28a; --deep:#d98a34; --slate:#7d8ea3; --bad:#e2735f; --s1:#1c1a18; --s2:#262421; --hair:rgba(239,233,222,.08); --hair2:rgba(239,233,222,.15); color:var(--fg); color-scheme:dark; border-radius:12px; margin-inline:0; }
 html[data-theme=light] #orb-host { background:#141312; border-radius:12px; }
 html[data-theme=light]:not(.gl-on) :is(.stage, .sky) { background:#141312; }
 </style>
@@ -537,7 +538,7 @@ function miniSky(ts, st, hi, W = 360, H = 132) {
   const P = ts.map((t, i) => [n === 1 ? W / 2 : 36 + (W - 72) * i / (n - 1), H / 2 + Math.sin(i * 1.2 + r() * 1.5) * 28 + (r() - .5) * 16]);
   const f = x => x.toFixed(1);
   const dust = Array.from({ length: Math.round(W / 7) }, () => `<circle cx="${f(r() * W)}" cy="${f(r() * H)}" r="${(.4 + r() * .75).toFixed(2)}" fill="#ddd6cc" opacity="${(.12 + r() * .38).toFixed(2)}"/>`).join("");
-  const lines = ts.flatMap((t, i) => (t.needs || []).filter(x => ix.has(x)).map(x => { const a = P[ix.get(x)], b = P[i]; return `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#f0c88c" stroke-opacity=".2" stroke-width="1"/>`; })).join("");
+  const lines = ts.flatMap((t, i) => (t.needs || []).filter(x => ix.has(x)).map(x => { const a = P[ix.get(x)], b = P[i]; return `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="ln" stroke="#f0c88c" stroke-opacity=".2" stroke-width="1"/>`; })).join("");
   const stars = ts.map((t, i) => { const l = st[t.id].level, c = LV[l], rr = l ? 1.9 + l * .55 : 1.7, [x, y] = P[i];
     const ring = window.AG && AG.ringed(t.id) ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr + 4)}" fill="none" stroke="#cfc8bd" stroke-width="1" opacity=".6"/>` : "";
     const tag = t.id === hi ? `<text x="${f(x)}" y="${f(y - rr * 2.1 - 9)}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">next</text><path d="M${f(x - 3.5)} ${f(y - rr * 2.1 - 6)}h7l-3.5 4z" fill="currentColor"/>` : "";
@@ -1308,6 +1309,8 @@ function frame(s, t) {
     const w = d.offsetWidth, h = d.offsetHeight; let y = parseFloat(d.style.top);
     for (const p of placed) if (Math.abs(cx - p.x) < (w + p.w) / 2 + 8 && Math.abs(y - p.y) < Math.max(h, p.h)) y = p.y + p.h + 8;
     d.style.top = y + "px"; placed.push({ x: cx, y, w, h }); });
+  const over = Math.max(0, ...placed.map(p => p.y + p.h - (H - 6)));
+  if (over) s.labels.forEach(({ d }, i) => { d.style.top = placed[i].y - over + "px"; });
 }
 window.AGL_ORB = { mount, dive: h => S && dive(S, h), returning: () => !!(S && S.lastId) };
 addEventListener("scroll", () => { const t = document.getElementById("orb-tip"); if (t) t.hidden = true; }, { passive: true });
