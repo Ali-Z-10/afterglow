@@ -181,6 +181,7 @@ nav.tb a[aria-current=page]{color:var(--acc)}
 .chips2{display:flex;gap:8px;flex-shrink:0}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:30;max-width:90vw;text-align:center}
 .toast[hidden]{display:none}
+html:has(.ag-hint[data-side=dock]) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
 .banner{background:var(--s1);border:1px solid var(--acc);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px}
 .banner[hidden]{display:none}
 .banner .acts{margin-top:10px}
@@ -585,7 +586,7 @@ const ICON_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 /* ---------- small UI helpers ---------- */
 let toastT;
 const toast=msg=>{const t=$('#toast');t.textContent=msg;t.hidden=false;
-  const h=document.querySelector('.ag-hint'),r=h&&h.getBoundingClientRect();t.style.bottom=r&&r.height&&r.top>innerHeight/2?(innerHeight-r.top+8)+'px':'';clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)};
+  clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)};
 const ask=(msg,yes='OK',no='Cancel')=>new Promise(res=>{const d=$('#dlg');$('#dlgTxt').textContent=msg;$('#dlgYes').textContent=yes;$('#dlgNo').textContent=no;d.hidden=false;const done=v=>{d.hidden=true;$('#dlgYes').onclick=$('#dlgNo').onclick=null;res(v)};$('#dlgYes').onclick=()=>done(true);$('#dlgNo').onclick=()=>done(false);$('#dlgYes').focus()});
 
 /* ---------- IndexedDB (this device) ---------- */
