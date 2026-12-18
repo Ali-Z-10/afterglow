@@ -835,7 +835,7 @@ function renderQuiz() {
   $("phGo").onclick = () => photoCheck(c, t);
   getSample().then(async smp => {
     if (!$("aiPanel")) return;
-    if (!smp) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server in your account settings. You can still log paper practice below."; ["aiCheck", "aiStd", "aiHard", "aiLearn"].forEach(i => $(i).disabled = true); if ($("whereNote")) $("whereNote").textContent = "Scores you log from paper practice move this star."; return; }
+    if (!smp) { $("aiMsg").textContent = (window.AG_CONFIG && window.AG_CONFIG.sharedClaude ? "Quizzes are off until you sign in." : "Quizzes are off until you connect your own Claude server in your account settings.") + " You can still log paper practice below."; ["aiCheck", "aiStd", "aiHard", "aiLearn"].forEach(i => $(i).disabled = true); if ($("whereNote")) $("whereNote").textContent = "Scores you log from paper practice move this star."; return; }
     const lim = await smp.limits().catch(() => null); if (lim?.images && $("phPanel")) $("phPanel").hidden = false;
     if (auto) auto === "check" && s.n ? aiQuiz(c, t, 3, false, "quick check") : aiQuiz(c, t, 5, false, "practice quiz");
   });
@@ -972,8 +972,8 @@ function renderCourses() {
       <div class="files" id="fileList"></div>
       <label class="f" for="f-level" style="max-width:calc(320px * var(--k))">Level<select id="f-level"><option>Grade 9 or 10</option><option>Grade 11 or 12</option><option selected>University, first year</option><option>University, upper year</option><option>Other</option></select></label>
       <details><summary>No files? Paste text instead</summary><textarea id="f-paste" placeholder="Topics, chapters, test dates, practice problems..."></textarea></details>
-      <div class="btns">${window.claude || (window.AG && AG.server()) ? `<button class="btn${Object.keys(store.courses).length ? "" : " go"}" id="build">Build my course</button><button class="btn" id="example">Try the example</button>` : `<button class="btn" id="example">Try the example</button><button class="btn" id="build">Build my course</button>`}<span class="small dim" id="buildStatus"></span></div>
-      ${window.claude || (window.AG && AG.server()) ? "" : `<p class="small muted">Building from files needs your own Claude server, set up in account settings. The example and "from a list" work right away.</p>`}
+      <div class="btns">${window.claude || (window.AG && AG.ai()) ? `<button class="btn${Object.keys(store.courses).length ? "" : " go"}" id="build">Build my course</button><button class="btn" id="example">Try the example</button>` : `<button class="btn" id="example">Try the example</button><button class="btn" id="build">Build my course</button>`}<span class="small dim" id="buildStatus"></span></div>
+      ${window.claude || (window.AG && AG.ai()) ? "" : `<p class="small muted">Building from files needs ${window.AG_CONFIG && window.AG_CONFIG.sharedClaude ? "you to sign in" : "your own Claude server, set up in account settings"}. The example and "from a list" work right away.</p>`}
       <span class="err" id="buildErr"></span>
       <p class="small dim">Your courses are saved in this browser, so clearing its data erases them unless you have an account. <a href="privacy.html">What gets sent where</a></p></section></div>`;
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { store.current = b.dataset.open; save(); skyGroup = null; go("today"); });
@@ -1034,7 +1034,7 @@ async function buildCourse() {
   const toc = window.AGB ? AGB.toc() : "";
   if (!good.length && !pasted && !toc) { $("buildErr").textContent = "Upload at least one file first, like your syllabus or course outline."; return; }
   const sample = await getSample();
-  if (!sample) { $("buildErr").textContent = "Building from files needs your own Claude server, set up in account settings. You can still make a course from a list."; return; }
+  if (!sample) { $("buildErr").textContent = (window.AG_CONFIG && window.AG_CONFIG.sharedClaude ? "Building from files needs you to sign in." : "Building from files needs your own Claude server, set up in account settings.") + " You can still make a course from a list."; return; }
   let images = good.flatMap(u => u.images), dropped = 0;
   if (images.length) { const lim = await sample.limits().catch(() => null), max = lim?.images ? lim.images.maxCount : 0; dropped = Math.max(0, images.length - max); images = images.slice(0, max); }
   let budget = TOTAL, material = "";

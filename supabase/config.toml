@@ -1,0 +1,3 @@
+# The function checks the sign-in itself (core.js), so the gateway check stays off.
+[functions.claude]
+verify_jwt = false

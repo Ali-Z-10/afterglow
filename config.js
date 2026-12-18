@@ -5,3 +5,5 @@ window.AG_CONFIG = { supabaseUrl: "https://wiwtyphlyfytyabulicp.supabase.co", su
 window.AG_CONFIG.turnstileSiteKey = "";
 // Music (YouTube). The Google client ID is public by design (no secret). Leave empty and the public site shows no Music button.
 Object.assign(window.AG_CONFIG, { googleClientId: "" });
+// Shared Claude server (supabase/functions/claude). Turn on only after the steps in server/shared/SETUP.md.
+window.AG_CONFIG.sharedClaude = false;

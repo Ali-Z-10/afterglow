@@ -35,7 +35,20 @@ async function token() {
   catch (e) { if (e.status === 400 || e.status === 401 || e.status === 403) { signedOut(); throw new Error("Please sign in again"); } throw e; }
   return auth.access;
 }
-function signedOut() { auth = null; localStorage.removeItem("ag.auth"); draw(); gate(); }
+function signedOut() { auth = null; localStorage.removeItem("ag.auth"); draw(); gate(); aiChanged(); }
+// whether quizzes are available changes with sign in and out, when the shared Claude server is on
+function aiChanged() { if (!cfg.sharedClaude) return; try { samplePromise = null; route(); } catch (x) {} }
+
+/* ---------- quiz credits (shared Claude server) ---------- */
+let credits = null;   // { total, left }
+function showCredits() {
+  const el = document.querySelector("[data-credits]");
+  if (el) el.textContent = credits ? (credits.left > 0 ? `${credits.left} of ${credits.total} quiz credits left` : "No quiz credits left") : "";
+}
+async function loadCredits() {
+  try { credits = await call("/rest/v1/rpc/ag_ai_my_credits", { method: "POST", token: await token(), body: {} }); showCredits(); } catch (x) {}
+}
+window.addEventListener("ag:credits", e => { credits = e.detail; showCredits(); });
 
 /* ---------- what is on this device ---------- */
 const FIELDS = ["id", "topic", "start", "end", "focusMs", "mode", "label", "subject", "segs", "device", "camera", "goalMin", "pomo", "completed", "thumb", "activity", "place"];
@@ -192,14 +205,17 @@ function draw() {
           <fieldset class="seg"><legend>Appearance</legend>${[["dark", "Dark"], ["light", "Light"], ["auto", "Match my device"]].map(([v, n]) => `<label><input type="radio" name="theme" value="${v}"${th === v ? " checked" : ""}><span>${n}</span></label>`).join("")}</fieldset>
           <label class="f">Daily focus goal<select name="goal">${[...([0,15,30,60,90,120,180,240].includes(gl) ? [] : [[gl, gl + " minutes"]]), [0, "No goal"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [90, "1.5 hours"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"]].map(([v, n]) => `<option value="${v}"${gl === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>
           <p class="small">The goal shows as a bar next to your focus time.</p>
+          ${cfg.sharedClaude && auth ? `<p class="small" data-credits></p>
+          <p class="small">Credits are used when you take a quiz, have a photo marked or build a course from files.</p>` : ""}
           <details class="own"><summary>Your own Claude server</summary>
-          <p class="small">Turns on quizzes, photo marking and building a course from files. The server holds your API key.</p>
+          <p class="small">${cfg.sharedClaude ? "Optional. Runs quizzes on your own server, with your own API key, and uses no quiz credits." : "Turns on quizzes, photo marking and building a course from files. The server holds your API key."}</p>
           <label class="f">Server address<input name="svurl" type="url" placeholder="https://your-worker.workers.dev"></label>
           <label class="f">Access code<input name="svcode" type="password" autocomplete="off"></label>
           <div class="btns"><button class="btn" type="button" data-a="sv">Save</button><span class="small" role="status"></span></div></details>
           <div class="btns"><button class="btn go" type="button" data-a="back">Done</button></div>`;
         dlg.querySelectorAll("[name=theme]").forEach(r => r.onchange = () => { jset("ag.theme", r.value); window.AG_THEME?.(); });
         const sv = jget("ag.server") || {}, say = q(".own [role=status]");
+        if (cfg.sharedClaude && auth) { showCredits(); loadCredits(); }
         q("[name=svurl]").value = sv.url || ""; q("[name=svcode]").value = sv.code || "";
         if (sv.url) say.textContent = "Connected on this device";
         q("[data-a=sv]").onclick = () => {
@@ -293,7 +309,7 @@ async function submit(e) {
     if (!j.access_token) throw new Error("Check your email to confirm the account, then sign in.");
     const state = jget("ag.sync");
     if (state && state.uid !== j.user.id && !confirm("This device has study data from a different account. Add it to this account too?")) return;
-    keep(j); jset("ag.hadAccount", 1); draw(); dlg.close();
+    keep(j); jset("ag.hadAccount", 1); credits = null; draw(); dlg.close(); aiChanged();
     await sync();
     if (!jget("ag.tourSeen") && window.AG?.startTour) setTimeout(AG.startTour, 300);
   } catch (x) { err.textContent = x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; }
@@ -391,5 +407,5 @@ function gate() { if (auth || dlg.open) return; dlg.dataset.view = ""; mode = /[
 gate();
 draw();
 if (auth) sync();
-window.AGA = { sync };
+window.AGA = { sync, token };
 })();

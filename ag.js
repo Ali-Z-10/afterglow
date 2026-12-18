@@ -170,18 +170,36 @@ addEventListener("message", e => {
 /* ---------- your own Claude server (the public site has no Claude of its own) ---------- */
 const server = () => { const s = jget("ag.server"); return s && s.url && s.code ? s : null; };
 AG.server = server;
+/* The shared server (one key, a credit cap per account). Your own server, if set, wins. */
+const shared = () => !!(window.AG_CONFIG && window.AG_CONFIG.sharedClaude && jget("ag.auth"));
+AG.ai = () => !!(server() || shared());
+AG.credits = null; // { total, left } from the last shared call
 async function toPayload(file) {
   const bm = await createImageBitmap(file), sc = Math.min(1, 1568 / Math.max(bm.width, bm.height)), c = document.createElement("canvas");
   c.width = Math.round(bm.width * sc); c.height = Math.round(bm.height * sc); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height); bm.close();
   return { type: "image/jpeg", data: c.toDataURL("image/jpeg", .85).split(",")[1] };
 }
 async function ask(prompt, images, signal) {
-  const s = server(); if (!s) throw { code: "no_server" };
+  const s = server();
+  if (!s && !shared()) throw { code: "no_server" };
   let payload; try { payload = await Promise.all((images || []).map(toPayload)); } catch (e) { throw { code: "image_rejected" }; }
+  const c = window.AG_CONFIG || {};
+  let url, headers;
+  if (s) { url = s.url; headers = { "X-Access-Code": s.code }; }
+  else {
+    let t; try { t = await window.AGA.token(); } catch (e) { throw { code: "sign_in" }; }
+    url = c.supabaseUrl + "/functions/v1/claude"; headers = { apikey: c.supabaseKey, Authorization: "Bearer " + t };
+  }
+  headers["Content-Type"] = "application/json";
   let r, j;
-  try { r = await fetch(s.url, { method: "POST", signal, headers: { "Content-Type": "application/json", "X-Access-Code": s.code }, body: JSON.stringify({ prompt, images: payload }) }); j = await r.json(); }
-  catch (e) { throw { code: e && e.name === "AbortError" ? "cancelled" : "unreachable" }; }
-  if (!r.ok) throw { code: r.status === 401 ? "bad_code" : j.error || "server" };
+  try { r = await fetch(url, { method: "POST", signal, headers, body: JSON.stringify({ prompt, images: payload }) }); j = await r.json(); }
+  catch (e) { throw { code: e && e.name === "AbortError" ? "cancelled" : s ? "unreachable" : "offline" }; }
+  if (!r.ok) {
+    if (s) throw { code: r.status === 401 ? "bad_code" : j.error || "server" };
+    if (j.error === "out_of_credits") AG.credits = { total: (AG.credits || {}).total || 0, left: 0 };
+    throw { code: !j.error || j.error === "server" ? "shared_down" : j.error };
+  }
+  if (!s && j.credits) { AG.credits = j.credits; dispatchEvent(new CustomEvent("ag:credits", { detail: j.credits })); }
   return String(j.text || "");
 }
 const parseJson = text => {
@@ -194,8 +212,12 @@ const parseJson = text => {
 const sample = async (prompt, o = {}) => { const text = await ask(prompt, o.images, o.signal); if (o.onText) o.onText({ text }); return text; };
 sample.json = async (prompt, o = {}) => parseJson(await ask(prompt, o.images, o.signal));
 sample.limits = async () => ({ images: { maxCount: 8 } });
-AG.sample = () => server() ? sample : null;
-Object.assign(ERR, { bad_code: "Your server didn't accept the access code. Check it in your account settings.", unreachable: "Couldn't reach your server. Check the address in your account settings.", server: "Your server had a problem. Try again in a moment.", slow_down: "Too many requests in a short time. Wait a minute and try again." });
+AG.sample = () => AG.ai() ? sample : null;
+Object.assign(ERR, { bad_code: "Your server didn't accept the access code. Check it in your account settings.", unreachable: "Couldn't reach your server. Check the address in your account settings.", server: "Your server had a problem. Try again in a moment.", slow_down: "Too many requests in a short time. Wait a minute and try again.",
+  sign_in: "Sign in again to use quizzes.", confirm_email: "Confirm your email first (check your inbox), then sign in again.",
+  out_of_credits: "You've used all your quiz credits. You can still connect your own Claude server in account settings.",
+  pool_empty: "The shared quiz credits have run out for this month.", paused: "Quizzes are paused for now. Try again later.",
+  offline: "Couldn't reach the quiz server. Check your connection and try again.", shared_down: "The quiz server had a problem. Try again in a moment." });
 
 /* ---------- friends board (needs the free backend in config.js) ---------- */
 const cfg = window.AG_CONFIG || {}, boardOn = !!(cfg.supabaseUrl && cfg.supabaseKey);
