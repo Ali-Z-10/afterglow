@@ -252,7 +252,7 @@ function myProfile() {
   const n = covered(), next = PLANETS.find(p => n < p.need), sk = streakNow(), m = me();
   streak = sk.n;
   return profileHtml(m ? m.name : "Your profile", { total: totals().total, week, streak, won: AG.planetCount() },
-    next ? `${next.need - n} more ${next.need - n === 1 ? "topic" : "topics"} to reach ${next.name}. A topic counts once you've quizzed it.` : "Every planet reached.");
+    next ? `${next.need - n} more ${next.need - n === 1 ? "topic" : "topics"} to reach ${next.name}. A topic counts once you've quizzed it.${realCourses().length ? "" : " The example course doesn't count."}` : "Every planet reached.");
 }
 let drawn = 0;
 async function drawBoard() {
