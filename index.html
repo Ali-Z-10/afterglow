@@ -963,7 +963,7 @@ function renderLog() {
   let last = "", rows = "";
   ev.forEach(e => { const d = fmtDay(e.when); if (d !== last) { rows += `<h3 class="day">${esc(d)}</h3>`; last = d; }
     const p = Math.round(100 * (+e.score || 0) / Math.max(1, +e.total || 1));
-    rows += `<div class="lr" id="row-${esc(e.id)}"><span class="sc ${p === 100 ? "full" : ""}">${esc(e.score)}/${esc(e.total)}</span><div class="lt"><b>${esc(e.topic)} <i>${esc(name(e.topic))}</i></b>${e.source === "sample" ? "" : `<span>${esc(e.source)}</span>`}</div>${starHtml(st[e.topic]?.level || 0)}<button aria-label="Delete this result" data-del="${esc(e.id)}">${I.x}</button></div>`; });
+    rows += `<div class="lr" id="row-${esc(e.id)}"><span class="sc ${p === 100 ? "full" : ""}">${esc(e.score)}/${esc(e.total)}</span><div class="lt"><b>${esc(sec(e.topic))} <i>${esc(name(e.topic))}</i></b>${e.source === "sample" ? "" : `<span>${esc(e.source)}</span>`}</div>${starHtml(st[e.topic]?.level || 0)}<button aria-label="Delete this result" data-del="${esc(e.id)}">${I.x}</button></div>`; });
   $("main").innerHTML = `<div class="setupwrap" style="max-width:calc(900px * var(--k))"><div class="hd"><h2>Every result</h2><p>Only actual results count: quizzes, checks, textbook practice and marked work. Nothing is guessed.</p></div>
     ${ev.length ? `<div class="stats"><div><b>${ev.length}</b><span>results logged</span></div><div><b>${qs}</b><span>questions answered</span></div><div><b>${qs ? Math.round(100 * rt / qs) : 0}%</b><span>right overall</span></div><div><b>${tops}</b><span>of ${c.topics.length} topics tested</span></div></div>
     <div class="lg">${rows}</div>`
