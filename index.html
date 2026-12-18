@@ -127,6 +127,7 @@ input[type=checkbox] { width:auto; accent-color:var(--amber); }
 .num { display:flex; gap:calc(12px * var(--k)); flex-wrap:wrap; align-items:end; } .num label.f { width:calc(120px * var(--k)); }
 
 .setupwrap { display:grid; gap:calc(24px * var(--k)); width:100%; max-width:calc(760px * var(--k)); margin:0; }
+@media (min-width:1000px) { .setupwrap.cv { max-width:none; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; } .setupwrap.cv > section:not(.panel) { grid-column:1/-1; } }
 .log { display:grid; font:400 calc(16px * var(--k)) var(--sans); overflow-x:auto; }
 .log .r { display:grid; grid-template-columns:calc(84px * var(--k)) minmax(calc(160px * var(--k)),1fr) calc(76px * var(--k)) minmax(calc(110px * var(--k)),.6fr) calc(32px * var(--k)); gap:calc(16px * var(--k)); padding:calc(12px * var(--k)) 0; border-bottom:1px solid var(--line); align-items:center; min-width:calc(460px * var(--k)); }
 .log .r.h { font-size:calc(15px * var(--k)); font-weight:500; color:var(--dim); }
@@ -960,7 +961,7 @@ function renderLog() {
 /* ================= Courses + uploads ================= */
 function renderCourses() {
   const list = Object.entries(store.courses);
-  $("main").innerHTML = `<div class="setupwrap">
+  $("main").innerHTML = `<div class="setupwrap cv">
     ${list.length ? `<section style="display:grid;gap:calc(16px * var(--k))"><div class="hd"><h2>Your courses</h2></div><div class="courses">${list.map(([id, c], ci) => { const cst = compute(c).st, solidN = c.topics.filter(t => cst[t.id].holding).length; return `
       <div class="ccard">${miniSky(c.topics, cst)}<div class="cb"><div class="ctop"><div style="display:grid;gap:calc(4px * var(--k));min-width:0"><h3>${esc(c.title)}</h3><span class="small muted">${c.topics.length} topics, ${(c.events || []).length} results${c.example ? ", sample data" : ""}</span></div>${figHtml(Math.round(100 * solidN / Math.max(1, c.topics.length)))}</div>
       <div class="btns"><button class="btn${ci ? "" : " go"}" data-open="${esc(id)}">Open</button><button class="btn" data-del="${esc(id)}">Remove</button></div>
