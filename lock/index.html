@@ -1599,7 +1599,7 @@ $('#hist').onclick=e=>{const b=e.target.closest('[data-sid]');if(!b)return;const
 async function renderPrefs(){
   drawSubj($('#subjPrefs'),'',true);
   const st=Store.settings;setVal('#dg',st.dailyGoal);setVal('#ls',st.lapseSec);$('#mirT').checked=!!st.mirror;$('#sndT').checked=!!st.sound;$('#darkT').checked=st.darkAuto!==false;$('#actT').checked=st.actCheck!==false;
-  $('#sendAllRow').hidden=Store.inClaude();if(!Store.inClaude()){const n=[...Store.sessions.values()].filter(x=>!x.sent).length;$('#sendAllBtn').disabled=!n;$('#sendAllBtn').textContent=n?`Send ${n}`:'All sent'}
+  $('#sendAllRow').hidden=Store.inClaude();if(!Store.inClaude()){const n=[...Store.sessions.values()].filter(x=>!x.sent).length;$('#sendAllBtn').disabled=!n;$('#sendAllBtn').textContent=n?`Export ${n}`:Store.sessions.size?'All exported':'Nothing yet'}
   if(!Store.inClaude()){const on=GH.on(),b=$('#ghBtn');$('#ghRow').hidden=false;$('#ghEdit').hidden=!on;let t;
     if(!on){t='Save your sessions and videos to your private GitHub repo, so your phone and laptop both see them.';b.textContent='Set up'}
     else if(GH.state==='error'){t=GH.msg==='key'?"GitHub didn't accept your key. It may have expired. Tap Fix and paste a new one.":GH.msg==='write'?'Your key can read but not save. Make one with Contents set to Read and write, then tap Fix.':"Couldn't reach GitHub just now. Afterglow will try again.";b.textContent=GH.msg==='key'||GH.msg==='write'?'Fix':'Sync now'}
