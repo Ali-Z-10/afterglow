@@ -146,7 +146,7 @@ dialog.acct { max-height:calc(100vh - 32px); overflow:auto; }
 .board button:hover b, .board button[aria-expanded=true] b { color:var(--amber); }
 .board .prof { display:grid; grid-template-columns:none; gap:calc(16px * var(--k)); padding:calc(16px * var(--k)); background:var(--panel); border-radius:12px; }
 .board .prof div { display:flex; }
-.board .prof .figs div { display:grid; }
+.board .prof .figs div { display:grid; grid-template-columns:none; gap:0; padding:0; }
 @media (max-width:480px) { .friendspage .figs, .board .prof .figs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .friendspage .figs b, .board .prof .figs b { font-size:32px; } .planets { display:grid; grid-template-columns:repeat(4,1fr); gap:calc(12px * var(--k)); } .planets svg { width:52px; height:52px; } .board button { grid-template-columns:minmax(0,1fr) auto; } .board button span:last-child { display:none; } }
 
 dialog.acct:focus, dialog.acct:focus-visible { outline:none; }

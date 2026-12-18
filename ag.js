@@ -236,7 +236,7 @@ function goalHtml() {
 }
 // together.js sends this week's time and streak in one call
 async function publish() { if (boardOn && me() && window.AGT) { await AGT.publish(lastList, { week, streak }).catch(() => {}); await pushProfile(); } }
-const hours = ms => { const h = ms / 3600000; return h < 1 ? Math.round(ms / 60000) + " min" : (h < 10 ? Math.round(h * 10) / 10 : Math.round(h)) + " h"; };
+const hours = ms => dur(ms);
 const totals = () => window.AGT ? AGT.tally(lastList) : { total: 0 };
 async function pushProfile() {
   const m = me(); if (!boardOn || !m) return;
@@ -299,7 +299,7 @@ async function drawBoard() {
       el.className = "prof";
       el.innerHTML = profileHtml(p.name, p, old ? "Their total hours and planets will show once the friends database is updated." : "");
       btn.setAttribute("aria-expanded", "true");
-      btn.after(el);
+      btn.after(el); el.scrollIntoView({ block: "nearest" });
     });
   } catch { const list = $("fr-list"); if (list) list.innerHTML = `<p class="small">Couldn't load the board just now.</p>`; }
 }
