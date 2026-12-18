@@ -308,7 +308,7 @@ body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:no
 .pick button { border-radius:calc(8px * var(--k)); background:none; border:1px solid var(--hair); padding:calc(8px * var(--k)) calc(12px * var(--k)); }
 .pick button:hover { background:var(--s2); border-color:var(--hair2); }
 .mode { background:var(--s2); border-radius:calc(10px * var(--k)); } .mode button { border-radius:calc(6px * var(--k)); }
-@media (max-width:720px) { .lr { grid-template-columns:calc(56px * var(--k)) minmax(0,1fr) calc(44px * var(--k)); } .lr .star { display:none; } .star.big { --s:calc(72px * var(--k)); } .stats > div + div { border-left:0; padding-left:0; } }
+@media (max-width:720px) { .lr { grid-template-columns:calc(56px * var(--k)) minmax(0,1fr) calc(44px * var(--k)); } .lr .star { display:none; } .star.big { --s:calc(72px * var(--k)); margin-left:-10px; } .stats > div + div { border-left:0; padding-left:0; } }
 
 .legend { font:400 calc(15px * var(--k))/1 var(--mono); color:var(--muted); gap:calc(8px * var(--k)) calc(24px * var(--k)); }
 .legend span { gap:calc(8px * var(--k)); }
@@ -799,8 +799,8 @@ function renderQuiz() {
     <div class="left">
       <div class="btns"><button class="btn" id="qBack">${I.left} Back</button><button class="btn" id="qOther">Other topic</button></div>
       <div style="display:grid;gap:calc(12px * var(--k))"><div class="th">${starHtml(s.level, "big")}<div style="display:grid;gap:calc(8px * var(--k));min-width:0"><span class="eye">${esc(t.id)}, ${esc((c.groups.find(g => g.id === t.group) || {}).name || "")}</span><h2>${esc(t.name)}</h2></div></div>
-        <div style="display:flex;gap:calc(12px * var(--k));align-items:center"><span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span><span class="small muted">${s.n ? `level ${s.level} of 5, ${LVN[s.level]}` : "not started"}</span></div>
-        <span class="small ${s.overdue ? "due" : "muted"}">${status}</span>
+        <div style="display:flex;gap:calc(12px * var(--k));align-items:center"><span class="lv" id="lvNow">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span><span class="small muted" id="lvText">${s.n ? `level ${s.level} of 5, ${LVN[s.level]}` : "not started"}</span></div>
+        <span class="small ${s.overdue ? "due" : "muted"}" id="dueNow">${status}</span>
         ${needs.length ? `<span class="small dim">Builds on ${needs.map(n => `${esc(n.id)} ${dotHtml(st[n.id].level, ";width:9px;height:9px")}`).join(", ")}</span>` : ""}</div>
       <div class="panel" id="aiPanel"><h3 class="pt">Practice</h3><div class="btns"><button class="btn go" id="aiStd">5-question quiz</button><button class="btn" id="aiCheck">Quick check, 3 questions</button><button class="btn" id="aiHard">Harder, 5 questions</button></div>
         <button class="btn" id="aiLearn" style="justify-self:start">Explain it to me first</button>
@@ -815,7 +815,7 @@ function renderQuiz() {
     </div>
     <div class="left">
       <div id="lesson" class="q" hidden></div>
-      <div id="quizBox" style="display:grid;gap:calc(16px * var(--k))"><div class="panel where"><h3 class="pt">Where it sits in ${esc((c.groups.find(g => g.id === t.group) || {}).name || "your course")}</h3>${miniSky(c.topics.filter(x => x.group === t.group), st, t.id, 560, 150).replace('class="mini"', 'class="mini" style="height:auto"')}<p class="muted">Pick a quiz on the left. Questions are written for your course and level, and your score moves this star.</p></div></div>
+      <div id="quizBox" style="display:grid;gap:calc(16px * var(--k))"><div class="panel where"><h3 class="pt">Where it sits in ${esc((c.groups.find(g => g.id === t.group) || {}).name || "your course")}</h3>${miniSky(c.topics.filter(x => x.group === t.group), st, t.id, 560, 150).replace('class="mini"', 'class="mini" style="height:auto"')}<p class="muted" id="whereNote">Take a quiz and your score moves this star.</p></div></div>
       <div id="result"></div>
     </div></div>`;
   $("qBack").onclick = () => history.length > 1 ? history.back() : go("today");
@@ -832,7 +832,7 @@ function renderQuiz() {
   $("phGo").onclick = () => photoCheck(c, t);
   getSample().then(async smp => {
     if (!$("aiPanel")) return;
-    if (!smp) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server in your account settings. You can still log paper practice below."; ["aiCheck", "aiStd", "aiHard", "aiLearn"].forEach(i => $(i).disabled = true); return; }
+    if (!smp) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server in your account settings. You can still log paper practice below."; ["aiCheck", "aiStd", "aiHard", "aiLearn"].forEach(i => $(i).disabled = true); if ($("whereNote")) $("whereNote").textContent = "Scores you log from paper practice move this star."; return; }
     const lim = await smp.limits().catch(() => null); if (lim?.images && $("phPanel")) $("phPanel").hidden = false;
     if (auto) auto === "check" && s.n ? aiQuiz(c, t, 3, false, "quick check") : aiQuiz(c, t, 5, false, "practice quiz");
   });
@@ -854,6 +854,8 @@ function record(t, right, total, source, lost = 0) {
   logResult(t.id, Math.max(0, right - lost), total, source);
   const { st, me } = compute(c), a = st[t.id];
   const moved = a.level > before.level ? `moved up to <b class="a">level ${a.level} of 5</b>` : a.level < before.level ? `dropped to level ${a.level} of 5, so it comes back sooner` : `is at <b class="a">level ${a.level} of 5</b>`;
+  // the header above the quiz shows the new level too
+  if ($("lvNow")) { $("lvNow").querySelectorAll("i").forEach((el, i) => el.classList.toggle("on", a.level > i)); $("lvText").textContent = `level ${a.level} of 5, ${LVN[a.level]}`; $("dueNow").textContent = `Next check ${fmt(a.due)}`; $("dueNow").className = "small muted"; }
   $("result").innerHTML = `<div class="res"><span class="lbl">${right} of ${total} right</span>
     <span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${a.level >= l ? "on" : ""}"></i>`).join("")}</span>
     <span>${esc(t.id)} ${moved}. Next check around <b class="a">${fmt(a.due)}</b>.</span>
@@ -881,7 +883,7 @@ Reply with ONLY JSON: [{"q": string, "choices": [4 strings], "answer": index 0-3
   try {
     const qs = await sample.json(prompt, { cache: false });
     if (!Array.isArray(qs) || !qs.length) throw { code: "invalid_json" };
-    const box = $("quizBox"); box.innerHTML = "";
+    const box = $("quizBox"); box.innerHTML = ""; $("aiStd")?.classList.remove("go"); // Submit is the one filled button now
     qs.forEach((q, i) => {
       const el = document.createElement("div"); el.className = "q";
       const stem = document.createElement("div"); stem.className = "stem"; const qn = document.createElement("span"); qn.className = "qn"; qn.textContent = `Question ${i + 1} of ${qs.length}`; stem.append(qn, document.createTextNode(q.q)); el.append(stem);
@@ -908,10 +910,10 @@ Reply with ONLY JSON: [{"q": string, "choices": [4 strings], "answer": index 0-3
         el.querySelectorAll("label").forEach((lb, j) => { if (j === ans) lb.classList.add("correct"); if (picked && +picked.value === j && j !== ans) lb.classList.add("picked"); });
         const ok = picked && +picked.value === ans; if (ok) right++; el.classList.add(ok ? "right" : "wrong"); el.querySelector(".why").hidden = false;
         el.querySelectorAll("input").forEach(x => x.disabled = true); });
-      chk.remove(); clearInterval(timer); record(t, right, qs.length, source, Date.now() - began > limit ? 1 : 0); typeset(box);
+      chk.remove(); clearInterval(timer); clock.textContent = `Took ${mmss(Date.now() - began)}`; record(t, right, qs.length, source, Date.now() - began > limit ? 1 : 0); typeset(box);
     };
     $("aiMsg").textContent = ""; typeset(box);
-  } catch (e) { $("quizBox").innerHTML = ""; $("aiErr").textContent = errText(e); }
+  } catch (e) { $("quizBox").innerHTML = ""; $("aiStd")?.classList.add("go"); $("aiErr").textContent = errText(e); }
   finally { ids.forEach(i => $(i) && ($(i).disabled = false)); }
 }
 async function photoCheck(c, t) {

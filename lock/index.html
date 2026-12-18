@@ -374,10 +374,10 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
 
   <section id="v-history" hidden>
     <h2>History</h2>
-    <div class="acts" style="margin:0 0 14px"><button class="btn s p" id="watchBtn" hidden>Watch timelapses</button><button class="btn s" id="impBtn" hidden>Import sessions</button></div>
-    <span id="impRow" hidden></span>
     <div id="hist"></div>
-  </section>
+      <div class="acts" style="margin:18px 0 0"><button class="btn s p" id="watchBtn" hidden>Watch timelapses</button><button class="btn s" id="impBtn" hidden>Import sessions</button></div>
+    <span id="impRow" hidden></span>
+</section>
 
   <section id="v-stats" hidden>
     <h2 id="statTitle">Stats</h2>
@@ -409,7 +409,7 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
 
   <section id="v-together" class="tg" hidden>
     <h2>Together</h2>
-    <p class="lead">Your focus time counts here.</p>
+    <p class="lead">Study alongside your friends and compare focus hours.</p>
     <div id="tgBody"></div>
   </section>
 
@@ -1841,7 +1841,7 @@ function renderTogether(){
   if(!T||!T.on){box.innerHTML='<p class="small">Challenges aren\'t switched on for this copy of Afterglow.</p>';return}
   const m=T.me();
   if(!m){
-    box.innerHTML=`<h3>Join in</h3><p class="small">Pick the name your friends will see, next to your focus hours. Never marks or videos.</p>
+    box.innerHTML=`<h3>Join in</h3><p class="small">Choose a display name. Friends see it next to your focus hours, and never see your marks or videos.</p>
       <div class="ckadd" style="margin-top:12px"><input class="txt" id="tgName" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="nickname"><button class="btn s p" id="tgJoin" style="flex:none;padding:0 22px">Join</button></div><p class="note" id="tgErr" role="alert" style="text-align:left"></p>`;
     $('#tgJoin').onclick=()=>{const n=$('#tgName').value.trim();if(!n){$('#tgErr').textContent='Type a name first.';return}T.join(n);$('#tgName').blur();loadTogether()};
     $('#tgName').onkeydown=e=>{if(e.key==='Enter')$('#tgJoin').click()};
