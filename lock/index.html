@@ -1429,7 +1429,8 @@ function checkRecover(){
   const segs=a.segs.slice();const last=a.cur?Math.max(a.cur,a.seen||a.cur):null;if(a.cur)segs.push([a.cur,last]);
   const total=segs.reduce((x,[s,e])=>x+(e-s),0);
   box.hidden=false;
-  box.innerHTML=`<div>A session from ${esc(fmtTime(a.start))} didn't finish (${esc(fmtDur(total))} counted). The video from it was lost.</div><div class="acts"><button class="btn s" id="rvNo">Discard</button><button class="btn s p" id="rvYes">Save the time</button></div>`;
+  if(total<10000){ls.del('lockin.active');box.hidden=true;return}
+  box.innerHTML=`<div>A session from ${esc(fmtTime(a.start))} didn't finish (${esc(fmtDur(total))} counted).${a.camera&&a.frames?' The video from it was lost.':''}</div><div class="acts"><button class="btn s" id="rvNo">Discard</button><button class="btn s p" id="rvYes">Save the time</button></div>`;
   $('#rvNo').onclick=()=>{ls.del('lockin.active');box.hidden=true};
   $('#rvYes').onclick=async()=>{ls.del('lockin.active');box.hidden=true;if(total<10000)return;
     await Store.save({id:a.id,topic:a.topic||'',start:a.start,end:last||segs.at(-1)[1],focusMs:total,mode:a.mode,label:a.label,subject:a.subject||'',segs,device:a.device,camera:a.camera,goalMin:a.mode==='goal'?Math.round(a.goalMs/MIN):null,pomo:a.mode==='pomo'?{...a.pomo,done:a.round}:null,completed:false,thumb:null,clip:null});toast('Saved.')};
