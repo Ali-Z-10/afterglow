@@ -52,7 +52,6 @@ body.agm-on #agm-box.sp { visibility:hidden; }
 
 /* a way in from the focus screen, which covers the header */
 #agm-fab { display:none; position:fixed; right:16px; bottom:80px; z-index:44; background:var(--s1); }
-body.agm-focus #agm-fab { display:inline-block; }
 body.agm-focus.agm-on #agm-fab, body.agm-focus.agm-sp #agm-fab, body.agm-focus.agm-yt #agm-fab { display:none; }
 .agm-open { margin-left:auto; margin-right:8px; font-size:16px; }
 @media (prefers-reduced-motion:reduce) { .agm { transition:none; } }

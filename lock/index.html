@@ -282,6 +282,16 @@ header h1{font-size:32px}
 nav.tb{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
 nav.tb a{font-size:15px}
 .sheet{border-radius:16px 16px 0 0}
+/* inside Afterglow: no header or bottom bar of its own, just a row of sub-tabs under the app's tabs */
+html.in-ag header{display:none}
+html.in-ag .app{max-width:720px;padding-top:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+html.in-ag nav.tb{position:static;background:none;border:0;padding:0;margin:0 0 20px;overflow-x:auto;scrollbar-width:none}
+html.in-ag nav.tb div{display:flex;gap:6px;max-width:none;margin:0}
+html.in-ag nav.tb a{flex:1 0 auto;flex-direction:row;justify-content:center;min-height:40px;padding:0 12px;border-radius:8px;font-size:15px}
+html.in-ag nav.tb a svg{display:none}
+html.in-ag nav.tb a[aria-current=page]{color:var(--fg);background:var(--s1)}
+@media(max-width:480px){html.in-ag nav.tb div{gap:0}html.in-ag nav.tb a{padding:0 6px;font-size:14px}}
+html.in-ag .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
 @media(min-width:700px){.sheet{border-radius:16px}}
 .dlg>div{border-radius:12px}
 .today .bar,.prog,.goalbar{height:4px}
@@ -292,7 +302,7 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
 <body>
 <div class="app">
   <header>
-    <button class="agb" id="agBack" hidden>&lsaquo; Afterglow</button>
+    
     <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 70A20 20 0 0 1 70 70Z" fill="#f0b45a"/><path d="M18 70A32 32 0 0 1 82 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M6 70A44 44 0 0 1 94 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".28"/><path d="M4 76H96" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
     <h1>Focus</h1>
     <span class="pill" id="pill"><i></i><span>Connecting</span></span>
@@ -1579,12 +1589,12 @@ async function renderPrefs(){
 /* ---------- dark screen ---------- */
 const Dark={on:false,last:Date.now(),moved:0,tipT:null,
   show(){
-    if(!S||this.on)return;this.on=true;const d=$('#dark');d.hidden=false;
+    if(!S||this.on)return;this.on=true;const d=$('#dark');d.hidden=false;toApp({type:'ag:dark',on:true});
     const tip=$('#darkTip');tip.style.opacity=1;clearTimeout(this.tipT);this.tipT=setTimeout(()=>tip.style.opacity=0,3000);
     this.move();this.tick();
     if(!wake){navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}
   },
-  hide(){if(this.on){this.on=false;$('#dark').hidden=true}this.last=Date.now()},
+  hide(){if(this.on){this.on=false;$('#dark').hidden=true;toApp({type:'ag:dark',on:false})}this.last=Date.now()},
   move(){const c=$('#darkClock');c.style.left=(25+Math.random()*50)+'%';c.style.top=(20+Math.random()*55)+'%';this.moved=Date.now()},
   tick(){
     if(this.on){if(!S){this.hide();return}$('#darkClock').textContent=$('#clock').textContent+(S.paused?' paused':'');if(Date.now()-this.moved>60000)this.move();return}
@@ -1967,7 +1977,7 @@ window.agShow=()=>Dark.hide();
 window.agSaving=()=>!S&&building;
 window.agLeave=()=>{if(!$('#dlg').hidden)$('#dlgNo').click();$('#ghDlg').hidden=true;if(!$('#feed').hidden)$('#feedX').click();if(!$('#scrim').hidden&&!building)closeSheet()};
 $('#agClear').onclick=()=>{agTopic=null;drawTopic()};
-if(window.parent!==window){$('#agBack').hidden=false;$('#agBack').onclick=()=>toApp({type:'ag:back'})}
+if(window.parent!==window){document.documentElement.classList.add('in-ag');$('.app').prepend($('nav.tb'))}
 $('#shQuiz').onclick=()=>{const s=cur;if(!s||!s.topic||building){if(building)toast('Hang on, the video is still being made.');return}closeSheet();toApp({type:'ag:check',topic:s.topic})};
 for(const a of $$('nav.tb a'))a.addEventListener('click',e=>{e.preventDefault();location.replace('#'+a.dataset.v);route()});
 // the camera check only runs inside Claude

@@ -113,8 +113,23 @@ function running() {
   if (on) { let saving = false; try { saving = lock().agSaving(); } catch (e) {} pill.textContent = saving ? "Saving your video. Return" : "Focus session running. Return"; }
   if (!on && pill) { pill.remove(); pill = null; }
 }
+// the focus screen sits under the app's own header and tabs, so it is one more tab and not a second app
+function placeFocus() {
+  if (!wrap || wrap.classList.contains("away")) return;
+  scrollTo(0, 0);
+  wrap.style.top = Math.ceil(document.querySelector("header.app").getBoundingClientRect().bottom) + "px";
+}
+function markTabs(r) {
+  document.querySelectorAll("#tabs a").forEach(a => { if (r === "focus") a.setAttribute("aria-current", a.id === "nav-focus" ? "page" : "false"); else if (a.id === "nav-focus") a.setAttribute("aria-current", "false"); });
+}
+addEventListener("resize", placeFocus);
+document.fonts && document.fonts.ready.then(placeFocus);
 AG.route = r => {
+  markTabs(r);
   if (r === "focus") {
+    const has = course();
+    $("tabs").hidden = !has;
+    $("switch").innerHTML = has ? `<span style="overflow:hidden;text-overflow:ellipsis">${esc(has.title)}</span>${I.down}` : "Courses";
     if (!wrap) {
       wrap = document.createElement("div"); wrap.id = "focusWrap";
       const f = document.createElement("iframe"); f.title = "Focus session"; f.allow = "camera; screen-wake-lock; autoplay"; f.src = "lock/index.html#focus"; f.onload = giveTopic;
@@ -122,7 +137,7 @@ AG.route = r => {
     }
     wrap.classList.remove("away"); wrap.inert = false; document.documentElement.style.overflow = "hidden";
     try { lock().agShow(); } catch (e) {}  // coming back shouldn't land on the dark screen
-    giveTopic(); running(); return true;
+    placeFocus(); giveTopic(); running(); return true;
   }
   backTo = r || "today";
   document.documentElement.style.overflow = "";
@@ -137,6 +152,7 @@ AG.focusOn = id => {
 };
 addEventListener("message", e => {
   if (e.origin !== location.origin || !wrap || e.source !== lock() || !e.data) return;
+  if (e.data.type === "ag:dark") wrap.classList.toggle("full", !!e.data.on);  // the dark screen takes the whole window
   if (e.data.type === "ag:back") go(backTo === "focus" ? "today" : backTo);
   if (e.data.type === "ag:saved") { loadStudy(); running(); }
   if (e.data.type === "ag:check") {
