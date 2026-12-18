@@ -30,6 +30,7 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 @media(min-width:700px){.stage{aspect-ratio:16/9}}
 /* no picture yet: a short box, not a big empty one */
 .stage:has(> .off:not([hidden])){aspect-ratio:auto;height:220px}
+@media(max-height:820px){.stage:has(> .off:not([hidden])){height:150px}}
 .stage video{width:100%;height:100%;object-fit:cover;display:block}
 .stage video.mir{transform:scaleX(-1)}
 .off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;color:var(--mut);font-size:15px}
@@ -1976,7 +1977,7 @@ $('#tipsBtn').onclick=()=>{window.AGHint&&AGHint.replay();toast('Tips will show 
 // first-run tips on this page, one at a time
 function focusTips(v){
   const H=window.AGHint;if(!H||!$('#scrim').hidden||!$('#pre').hidden)return;
-  if(v==='focus'&&!S){if(H.show('f-start',$('#startBtn'),'Pick a subject, then tap Start.','above'))return;
+  if(v==='focus'&&!S){
     if(Store.sessions.size)H.show('f-together',$('nav.tb a[data-v=together]'),'Put your hours toward your school, or start a weekly challenge with friends.');return}
   if(v==='stats'&&Store.sessions.size)H.show('f-wrap',$('#wrapBtn'),'Your year as one picture you can save or share.');
 }
