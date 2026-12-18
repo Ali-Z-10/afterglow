@@ -154,6 +154,10 @@ nav.tb a[aria-current=page]{color:var(--acc)}
 .clip{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:4/3;border:1px solid var(--line)}
 .clip video{width:100%;height:100%;object-fit:contain;display:block}
 .clip .off{background:var(--s1)}
+.sheet .clip:has(> .off:not([hidden])){aspect-ratio:auto}
+.sheet .clip .off:not([hidden]){position:static;padding:16px}
+.sheet .clip .off svg{width:28px;height:28px}
+.sheet .grid2 .danger{grid-column:1/-1;background:none;border:0}
 .prog{width:70%;height:6px;background:var(--s3);border-radius:9px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--acc)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -580,7 +584,8 @@ const ICON_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 /* ---------- small UI helpers ---------- */
 let toastT;
-const toast=msg=>{const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)};
+const toast=msg=>{const t=$('#toast');t.textContent=msg;t.hidden=false;
+  const h=document.querySelector('.ag-hint'),r=h&&h.getBoundingClientRect();t.style.bottom=r&&r.height&&r.top>innerHeight/2?(innerHeight-r.top+8)+'px':'';clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)};
 const ask=(msg,yes='OK',no='Cancel')=>new Promise(res=>{const d=$('#dlg');$('#dlgTxt').textContent=msg;$('#dlgYes').textContent=yes;$('#dlgNo').textContent=no;d.hidden=false;const done=v=>{d.hidden=true;$('#dlgYes').onclick=$('#dlgNo').onclick=null;res(v)};$('#dlgYes').onclick=()=>done(true);$('#dlgNo').onclick=()=>done(false);$('#dlgYes').focus()});
 
 /* ---------- IndexedDB (this device) ---------- */
@@ -1199,7 +1204,7 @@ async function showClip(s){
 function sheetButtons(){
   const s=cur;if(!s)return;
   $('#shQuiz').hidden=building||!s.topic||window.parent===window;
-  $('#shSaveVid').disabled=!s.clip||building;
+  $('#shSaveVid').hidden=!s.clip;$('#shSaveVid').disabled=building;
   $('#shAttach').hidden=!!s.clip||building;
   $('#shDel').hidden=building;
   $('#shSticker').disabled=building;
@@ -1221,7 +1226,8 @@ function openSheet(s,opt={}){
   if(opt.fresh&&opt.frames&&opt.frames.length>1)buildClip(s,opt.frames);
   else if(opt.fresh&&s.camera){setClipMsg(ICON_CAM+'<span>Filmed it with your Camera app? Tap <b>Add a clip</b> to turn it into this session\'s timelapse.</span>');sheetButtons()}
   else{showClip(s);sheetButtons()}
-  setTimeout(()=>$('#shClose').focus(),50);
+  $('#sheet').scrollTop=0;
+  setTimeout(()=>$('#shClose').focus({preventScroll:true}),50);
 }
 async function buildClip(s,fr,label='Making your timelapse'){
   building=true;sheetButtons();
