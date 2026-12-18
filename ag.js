@@ -142,11 +142,11 @@ AG.route = r => {
       const f = document.createElement("iframe"); f.title = "Focus session"; f.allow = "camera; screen-wake-lock; autoplay"; f.src = "lock/index.html#focus"; f.onload = giveTopic;
       wrap.appendChild(f); document.body.appendChild(wrap);
     }
-    wrap.classList.remove("away"); wrap.inert = false; document.documentElement.style.overflow = "hidden";
+    wrap.classList.remove("away"); wrap.inert = false; document.documentElement.style.overflow = "hidden"; $("main").hidden = true;
     try { lock().agShow(); } catch (e) {}  // coming back shouldn't land on the dark screen
     placeFocus(); giveTopic(); running(); return true;
   }
-  document.documentElement.style.overflow = "";
+  document.documentElement.style.overflow = ""; $("main").hidden = false;
   try { lock().agLeave(); } catch (e) {}  // close any box in the focus screen; a running session is untouched
   if (wrap) { if (busy()) { wrap.classList.add("away"); wrap.inert = true; } else { wrap.remove(); wrap = null; } }  // removing it turns the camera off
   running(); return false;

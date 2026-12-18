@@ -763,7 +763,7 @@ function renderSky() {
     const g = c.groups.find(x => x.id === skyGroup), ts = inG(g.id);
     $("main").innerHTML = `<div style="display:grid;gap:calc(24px * var(--k))"><div class="btns"><button class="btn" id="back">${I.left} All parts</button></div>
       <div class="hd"><h2>${esc(g.name)}</h2><p>${ts.filter(t => st[t.id].holding).length} of ${ts.length} topics known right now${g.note ? `, ${esc(g.note)}` : ""}</p></div>
-      <div class="panel" style="padding:0;overflow:hidden">${miniSky(ts, st, nx?.id, 1100, 150).replace('class="mini"', 'class="mini" style="height:auto;border:0"')}</div>
+      <div class="panel" style="padding:0;overflow:hidden">${miniSky(ts, st, nx?.id, ...(innerWidth < 640 ? [420, 210] : [1100, 150])).replace('class="mini"', 'class="mini" style="height:auto;border:0"')}</div>
       ${chs(g.id).map(ch => `<section style="display:grid;gap:calc(12px * var(--k))"><h3 class="chap">${esc(chName(ch))}</h3><div class="topics">${inG(g.id).filter(t => t.chapter === ch).map(tile).join("")}</div></section>`).join("")}</div>`;
     $("back").onclick = () => { skyGroup = null; renderSky(); };
   } else {
