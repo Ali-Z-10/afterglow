@@ -313,7 +313,7 @@ function addToday() {
     <span class="lbl">Your focus</span>
     <div class="figs"><div><b>${dur(today)}</b><span>focused today</span></div><div><b>${dur(week)}</b><span>this week</span></div></div>
     ${goalHtml()}
-    <div class="btns">${nx ? `<button class="btn go" id="f-next">Focus on ${esc(nx.id)}</button>` : ""}<button class="btn" id="f-free">Open the focus timer</button></div>`;
+    <div class="btns">${nx ? `<button class="btn" id="f-next">Focus on ${esc(nx.id)}</button>` : ""}<button class="lnk" id="f-free">Open the focus timer</button></div>`;
   col.appendChild(sec);
   if (nx) $("f-next").onclick = () => AG.focusOn(nx.id);
   $("f-free").onclick = () => AG.focusOn(null);
@@ -344,7 +344,7 @@ function addCourses() {
   a.innerHTML = `<h2>Make a course from a list</h2><p class="small">No Claude needed. One topic on each line. Start a line with # to begin a new unit.</p>
     <label class="f" for="l-title">Course name<input id="l-title" maxlength="60"></label>
     <label class="f" for="l-topics">Topics<textarea id="l-topics" placeholder="# Unit 1&#10;Cell structure&#10;Membranes and transport&#10;# Unit 2&#10;Enzymes"></textarea></label>
-    <div class="btns"><button class="btn go" id="l-make">Make course</button></div><span class="err" id="l-err"></span>`;
+    <div class="btns"><button class="btn" id="l-make">Make course</button></div><span class="err" id="l-err"></span>`;
   wrapEl.appendChild(a);
   $("l-make").onclick = () => {
     const groups = [], topics = [];

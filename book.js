@@ -258,7 +258,7 @@ function courseBooks() {
     const draw = () => {
       const b = bookOf(c);
       row.innerHTML = c.book
-        ? `<span class="muted">${b ? `${esc(b.name)} · ${esc(describe(b))}` : "Textbook missing from this device"}</span><button class="lnk" data-bkrm>Remove textbook</button>`
+        ? `<span class="muted">${b ? `${esc(b.name)}, ${esc(describe(b))}` : "Textbook missing from this device"}</span><button class="lnk" data-bkrm>Remove textbook</button>`
         : `<label class="lnk">Add textbook<input type="file" accept=".pdf" class="bkfile"></label><span class="muted" role="status"></span>`;
       const rm = row.querySelector("[data-bkrm]"), add = row.querySelector("input");
       if (rm) rm.onclick = () => { const old = c.book; delete c.book; delete c.lastCh; c.topics.forEach(t => delete t.ch); save(); AGB.dropUnused(old); draw(); };

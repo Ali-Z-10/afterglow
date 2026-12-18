@@ -292,6 +292,19 @@ html.in-ag nav.tb a svg{display:none}
 html.in-ag nav.tb a[aria-current=page]{color:var(--ink);background:var(--s1)}
 @media(max-width:480px){html.in-ag nav.tb div{gap:0}html.in-ag nav.tb a{padding:0 6px;font-size:14px}}
 html.in-ag .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
+#pre .sheet{max-width:440px;padding:24px 24px calc(env(safe-area-inset-bottom) + 12px)}
+#pre h2{font-size:32px;margin:0 0 8px;letter-spacing:0}
+#pre .ck{margin:0}
+#pre .ck li+li{border-top:1px solid var(--line)}
+#pre .ck label{min-height:52px;gap:14px}
+#pre .ck input{appearance:none;margin:0;width:22px;height:22px;flex:none;border:1.5px solid #6d675f;border-radius:50%;cursor:pointer}
+#pre .ck input:checked{border:7px solid var(--acc)}
+#pre .ck input:focus-visible{outline:1.5px solid var(--acc);outline-offset:4px}
+#pre .ck:not(.editing) .del{display:none}
+#pre .ckadd{margin-top:8px}
+#pre .acts{margin-top:20px}
+.tls{display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:16px;margin-top:4px}
+.tl{min-height:44px;color:var(--mut);font-size:16px;font-weight:500}.tl:hover{color:var(--ink)}
 @media(min-width:700px){.sheet{border-radius:16px}}
 .dlg>div{border-radius:12px}
 .today .bar,.prog,.goalbar{height:4px}
@@ -434,10 +447,10 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
   <div id="preList">
     <h2 id="preTitle">Before you start</h2>
     <ul class="ck" id="ck"></ul>
-    <div class="ckadd"><input class="txt" id="ckNew" maxlength="40" placeholder="Add your own" aria-label="Add your own item"><button class="btn s" id="ckAdd">Add</button></div>
+    <div id="ckEdit" hidden><div class="ckadd"><input class="txt" id="ckNew" maxlength="40" placeholder="Add your own" aria-label="Add your own item"><button class="btn s" id="ckAdd">Add</button></div>
+      <button class="tl" id="preOff">Stop showing this list</button></div>
     <div class="acts"><button class="btn p" id="preGo">Start studying</button></div>
-    <div class="acts"><button class="btn" id="preMind">Clear my mind first, 5 min</button></div>
-    <div class="acts"><button class="btn s" id="preNo">Cancel</button><button class="btn s" id="preOff">Don't ask again</button></div>
+    <div class="tls"><button class="tl" id="preMind">Take 5 minutes first</button><button class="tl" id="ckToggle" aria-expanded="false">Edit list</button><button class="tl" id="preNo">Cancel</button></div>
   </div>
   <div id="preMindBox" hidden>
     <h2>Clear your mind</h2>
@@ -1366,7 +1379,9 @@ $('#skipBtn').onclick=()=>{if(S&&S.phase==='break')endBreak(true)};
 let mindEnd=0,mindT=0;
 function drawCheck(){$('#ck').innerHTML=(Store.settings.checkItems||[]).map((t,i)=>`<li><label><input type="checkbox"><span>${esc(t)}</span></label><button class="del" data-ck="${i}" aria-label="Remove ${esc(t)}">×</button></li>`).join('')}
 function closePre(){clearInterval(mindT);mindEnd=0;$('#pre').hidden=true}
-function openPre(){drawCheck();$('#preList').hidden=false;$('#preMindBox').hidden=true;$('#pre').hidden=false;$('#preGo').focus()}
+function editCk(on){$('#ckEdit').hidden=!on;$('#ck').classList.toggle('editing',on);$('#ckToggle').textContent=on?'Done':'Edit list';$('#ckToggle').setAttribute('aria-expanded',on)}
+$('#ckToggle').onclick=()=>editCk($('#ckEdit').hidden);
+function openPre(){window.AGHint&&AGHint.hide();editCk(false);drawCheck();$('#preList').hidden=false;$('#preMindBox').hidden=true;$('#pre').hidden=false;$('#preGo').focus()}
 function begin(){closePre();startSession()}
 $('#preGo').onclick=begin;$('#mindGo').onclick=begin;$('#preNo').onclick=closePre;$('#mindNo').onclick=closePre;
 $('#preOff').onclick=()=>{Store.setSettings({checklist:false});begin()};
