@@ -142,8 +142,8 @@ dialog.acct { max-height:calc(100vh - 32px); overflow:auto; }
 /* Friends page: your profile, then everyone else's */
 .friendspage { display:grid; gap:calc(48px * var(--k)); max-width:calc(720px * var(--k)); }
 .friendspage h2 { margin:0; }
-.board button { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:calc(16px * var(--k)); align-items:baseline; width:100%; min-height:48px; padding:calc(10px * var(--k)) 0; border:0; border-bottom:1px solid var(--line); background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
-.board button:hover b, .board button[aria-expanded=true] b { color:var(--amber); }
+.board button[data-i] { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:calc(16px * var(--k)); align-items:baseline; width:100%; min-height:48px; padding:calc(10px * var(--k)) 0; border:0; border-bottom:1px solid var(--line); background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
+.board button[data-i]:hover b, .board button[aria-expanded=true] b { color:var(--amber); }
 .board .prof { display:grid; grid-template-columns:none; gap:calc(16px * var(--k)); padding:calc(16px * var(--k)); background:var(--panel); border-radius:12px; }
 .board .prof div { display:flex; }
 .board .prof .figs div { display:grid; grid-template-columns:none; gap:0; padding:0; }

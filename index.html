@@ -11,9 +11,12 @@
 <meta property="og:title" content="Afterglow">
 <meta property="og:description" content="Study any subject. See what is solid, check what is fading.">
 <meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
-<script>window.MathJax = { loader: { load: ['ui/safe'] }, tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' }, startup: { typeset: false } };</script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<script>window.MathJax = { loader: { load: ['ui/safe'] }, tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' },
+  startup: { typeset: false, ready() { MathJax.startup.defaultReady(); (window.AG_MATH || []).forEach(el => el.isConnected && MathJax.typesetPromise([el]).catch(() => {})); window.AG_MATH = null; } } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 <script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("ag.theme"))||"dark"}catch(e){}
 window.AG_THEME=function(){var v="dark";try{v=JSON.parse(localStorage.getItem("ag.theme"))||"dark"}catch(e){}
 if(v==="auto")v=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=v};window.AG_THEME()})();</script>
@@ -407,7 +410,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .trail .mini { height:auto; background:none; border:0; width:100%; }
 
 @media (min-width:900px) { :root { --k:.8; } }
-html[data-theme=light] { --bg:#f6f3ee; --panel:#ffffff; --panel2:#efebe4; --line:#d9d3c9; --line2:#bdb5a8; --fg:#1f1c19; --muted:#5b554d; --dim:#6f685f; --amber:#b86b0a; --amber2:#9a5707; --deep:#a35d08; --slate:#4d6179; --bad:#b43f2a; --s1:#ffffff; --s2:#f3efe8; --hair:rgba(0,0,0,.08); --hair2:rgba(0,0,0,.18); color-scheme:light; }
+html[data-theme=light] { --bg:#f6f3ee; --panel:#ffffff; --panel2:#efebe4; --line:#d9d3c9; --line2:#bdb5a8; --fg:#1f1c19; --muted:#5b554d; --dim:#6f685f; --amber:#9a5707; --amber2:#7f4705; --deep:#a35d08; --slate:#4d6179; --bad:#b43f2a; --s1:#ffffff; --s2:#f3efe8; --hair:rgba(0,0,0,.08); --hair2:rgba(0,0,0,.18); color-scheme:light; }
 html[data-theme=light] .running, html[data-theme=light] .btn.go { color:var(--bg); }
 html[data-theme=light] .btn.go:hover { background:#000; border-color:#000; }
 /* The star scenes are a night sky in both themes. */
@@ -573,13 +576,14 @@ function phaseInfo(c) {
   const phase = left <= 0 ? "over" : dd(today, finalDay) <= 0 ? "final" : dd(today, reviewStart) <= 0 ? "review" : "learn";
   return { test, set, span, left, finalDay, reviewStart, phase };
 }
-const sec = id => /^\d+[a-z]?\.\d/.test(id) ? "§" + id : String(id);   // textbook section, not a unit number
+const sec = id => /^\d+[a-z]?\.\d/.test(id) ? "§" + id : /^T\d+$/.test(id) ? "" : String(id);   // textbook section, not a unit number; T1, T2... are made-up ids from a pasted list, so they stay hidden
+const lab = t => (sec(t.id) + " " + t.name).trim();
 function nextOf(c, st) {
   const it = plan(c).items.find(i => !i.done); if (!it) return null;
   const any = c.topics.some(t => st[t.id].n);
   return { id: it.t.id, name: it.t.name, k: it.kind, label:it.kind === "new" ? (any ? "Learn next" : "Start with") : it.kind === "final" ? "Review next" : "Check next" };
 }
-const nextHtml = nx => nx ? `<span class="nx-l">${nx.label}</span><button class="nx-b" data-open="${esc(nx.id)}">${esc(sec(nx.id) + " " + nx.name)}</button>` : "";
+const nextHtml = nx => nx ? `<span class="nx-l">${nx.label}</span><button class="nx-b" data-open="${esc(nx.id)}">${esc(lab(nx))}</button>` : "";
 function plan(c) {
   const morning = sod(Date.now()), { st } = compute(c, morning), today = new Date();
   const scope = c.mode === "test" && c.test ? c.topics.filter(t => c.test.groups.includes(t.group)) : c.topics;
@@ -614,7 +618,8 @@ const ERR = { not_granted: "AI wasn't allowed for this page. Textbook practice s
   rate_limited: "Claude's usage limit was reached on this account. Try again later.", session_expired: "Please sign in to Claude again.", invalid_json: "The answer came back garbled. Try again.",
   prompt_too_large: "That's too much at once. Remove the biggest file and try again.", image_rejected: "That photo couldn't be read. Try a clearer JPG or PNG.", refused: "Claude declined that request. Try different material." };
 const errText = e => ERR[e?.code] || "Couldn't reach Claude. Try again in a moment.";
-function typeset(el) { try { if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el]).catch(() => {}); } catch (e) {} }
+// MathJax loads after the page (it is big and only quizzes need it), so anything shown before then waits for it
+function typeset(el) { try { if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el]).catch(() => {}); else (window.AG_MATH ||= []).push(el); } catch (e) {} }
 
 /* ================= routing ================= */
 let quizTopic = null, quizKind = null, skyGroup = null, lastRoute = null, routeT = 0;
@@ -681,13 +686,13 @@ function renderToday() {
   let list = "";
   if (inTest && P?.phase === "over") list = `<p class="empty">Your test date has passed. Set the next one, or switch to practice.</p>`;
   else if (!(inTest && (!c.test || c.editTest))) list = pl.items.length ? `<div class="todo">${pl.items.map(i => `<button data-t="${esc(i.t.id)}" data-k="${i.kind}" class="${i.done ? "dn" : ""}">${starHtml(st[i.t.id].level)}
-      <span class="tt">${mixed ? `<span class="kind">${i.kind === "new" ? "New" : i.kind === "final" ? "Final" : "Check"}</span>` : ""}${esc(sec(i.t.id) + " " + i.t.name)}</span>
+      <span class="tt">${mixed ? `<span class="kind">${i.kind === "new" ? "New" : i.kind === "final" ? "Final" : "Check"}</span>` : ""}${esc(lab(i.t))}</span>
       ${i.done ? `<span class="meta">done</span>` : i.kind === "new" ? `<span class="meta">learn it</span>` : ""}</button>`).join("")}</div>${pl.items.some(i => !i.done && i.kind !== "new") ? `<p class="small">Each check is three questions</p>` : ""}`
     : `<p class="empty">${inTest ? "Nothing due today. You're on plan." : "Nothing is due. Practise something below, or set a test date."}</p>`;
   const inPlan = new Set(pl.items.map(i => i.t.id));
   const untested = c.topics.filter(t => !st[t.id].n && !inPlan.has(t.id)).slice(0, 3);
   const weak = c.topics.filter(t => st[t.id].n && !inPlan.has(t.id)).sort((a, b) => st[a.id].level - st[b.id].level).slice(0, 3);
-  const row = (t, bare) => `<button data-t="${esc(t.id)}">${starHtml(st[t.id].level)}<span class="tt">${esc(sec(t.id) + " " + t.name)}</span>${bare ? "" : `<span class="meta">${LVN[st[t.id].level]}</span>`}</button>`;
+  const row = (t, bare) => `<button data-t="${esc(t.id)}">${starHtml(st[t.id].level)}<span class="tt">${esc(lab(t))}</span>${bare ? "" : `<span class="meta">${LVN[st[t.id].level]}</span>`}</button>`;
   const extra = !inTest ? `<div class="pgrp">${untested.length ? `<span class="lbl">Not tested yet</span><div class="todo sm">${untested.map(t => row(t, true)).join("")}</div>` : ""}
       ${weak.length ? `<span class="lbl">Weakest so far</span><div class="todo sm">${weak.map(t => row(t)).join("")}</div>` : ""}
       <button class="lnk" data-go="quiz">All ${c.topics.length} topics ${I.right}</button></div>` : "";
@@ -748,7 +753,7 @@ function startStage(c, st, pct) {
       if (i < 0) { tip.hidden = true; return; }
       const t = cfg.topics[i], r = stage.getBoundingClientRect();
       tip.hidden = false; tip.style.left = (x - r.left) + "px"; tip.style.top = (y - r.top) + "px";
-      tip.innerHTML = `${esc(sec(t.id) + " " + t.name)}<span>${t.n ? LVN[t.level] + (t.overdue ? ", due now" : ", next check " + fmt(t.due)) : (t.id === nx?.id ? "not tested yet, start here" : "not tested yet")}</span>`;
+      tip.innerHTML = `${esc(lab(t))}<span>${t.n ? LVN[t.level] + (t.overdue ? ", due now" : ", next check " + fmt(t.due)) : (t.id === nx?.id ? "not tested yet, start here" : "not tested yet")}</span>`;
     }
   };
   window.__orbCfg = cfg;
@@ -762,7 +767,7 @@ function renderSky() {
   const chName = k => c.chapters?.[k] || (k ? "Part " + k : "Topics");
   const solid = ts => ts.length ? Math.round(100 * ts.filter(t => st[t.id].holding).length / ts.length) : 0;
   const tile = t => { const s = st[t.id];
-    return `<button class="tp" data-t="${esc(t.id)}">${starHtml(s.level)}<b>${esc(sec(t.id) + " " + t.name)}</b><span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : `${LVN[s.level]}, check ${fmt(s.due)}`}</span><span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
+    return `<button class="tp" data-t="${esc(t.id)}">${starHtml(s.level)}<b>${esc(lab(t))}</b><span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : `${LVN[s.level]}, check ${fmt(s.due)}`}</span><span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
   if (skyGroup && c.groups.some(g => g.id === skyGroup)) {
     const g = c.groups.find(x => x.id === skyGroup), ts = inG(g.id);
     $("main").innerHTML = `<div style="display:grid;gap:calc(24px * var(--k))"><div class="btns"><button class="btn" id="back">${I.left} All parts</button></div>
@@ -794,7 +799,7 @@ function startSky(c, st) {
       if (i < 0) { tip.hidden = true; return; }
       const t = cfg.topics[i], r = box.getBoundingClientRect();
       tip.hidden = false; tip.style.left = Math.min(r.width - 220, x - r.left + 14) + "px"; tip.style.top = (y - r.top + 14) + "px";
-      tip.innerHTML = `${esc(sec(t.id) + " " + t.name)}<span>${t.n ? LVN[t.level] + (t.overdue ? ", due now" : ", next check " + fmt(t.due)) : (t.id === nx?.id ? "not tested yet, start here" : "not tested yet")}</span>`;
+      tip.innerHTML = `${esc(lab(t))}<span>${t.n ? LVN[t.level] + (t.overdue ? ", due now" : ", next check " + fmt(t.due)) : (t.id === nx?.id ? "not tested yet, start here" : "not tested yet")}</span>`;
     }
   };
   window.__orbCfg = cfg; if (window.AGL_ORB) window.AGL_ORB.mount(cfg);
@@ -806,7 +811,7 @@ function renderQuiz() {
   if (!t) {
     const order = [...c.topics].sort((a, b) => (st[b.id].overdue - st[a.id].overdue) || st[a.id].level - st[b.id].level);
     const due = order.filter(x => st[x.id].overdue);
-    const tile = (x, bare) => { const s = st[x.id]; return `<button class="tp" data-t="${esc(x.id)}">${starHtml(s.level)}<b>${esc(sec(x.id) + " " + x.name)}</b>${bare ? "" : `<span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : LVN[s.level]}</span>`}<span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
+    const tile = (x, bare) => { const s = st[x.id]; return `<button class="tp" data-t="${esc(x.id)}">${starHtml(s.level)}<b>${esc(lab(x))}</b>${bare ? "" : `<span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : LVN[s.level]}</span>`}<span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
     $("main").innerHTML = `<div style="display:grid;gap:calc(24px * var(--k))"><div class="hd"><h2>Pick a topic</h2><p>Every quiz is written for your course and your level. Your score moves the star.</p></div>
       ${due.length ? `<section style="display:grid;gap:calc(12px * var(--k))"><h3 class="chap">Due for a check</h3><div class="topics">${due.map(x => tile(x, true)).join("")}</div></section>` : ""}
       ${c.groups.filter(g => c.topics.some(t => t.group === g.id)).map(g => `<section style="display:grid;gap:calc(12px * var(--k))"><h3 class="chap">${esc(g.name)}</h3><div class="topics">${c.topics.filter(t => t.group === g.id && !st[t.id].overdue).map(x => tile(x)).join("")}</div></section>`).join("")}</div>`;
@@ -819,10 +824,10 @@ function renderQuiz() {
   $("main").innerHTML = `<div class="today">
     <div class="left">
       <div class="btns"><button class="btn" id="qBack">${I.left} Back</button><button class="btn" id="qOther">Other topic</button></div>
-      <div style="display:grid;gap:calc(12px * var(--k))"><div class="th">${starHtml(s.level, "big")}<div style="display:grid;gap:calc(8px * var(--k));min-width:0"><span class="eye">${esc(sec(t.id))}, ${esc((c.groups.find(g => g.id === t.group) || {}).name || "")}</span><h2>${esc(t.name)}</h2></div></div>
+      <div style="display:grid;gap:calc(12px * var(--k))"><div class="th">${starHtml(s.level, "big")}<div style="display:grid;gap:calc(8px * var(--k));min-width:0"><span class="eye">${esc([sec(t.id), (c.groups.find(g => g.id === t.group) || {}).name].filter(Boolean).join(", "))}</span><h2>${esc(t.name)}</h2></div></div>
         <div style="display:flex;gap:calc(12px * var(--k));align-items:center"><span class="lv" id="lvNow">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span><span class="small muted" id="lvText">${s.n ? `level ${s.level} of 5, ${LVN[s.level]}` : "not started"}</span></div>
         <span class="small ${s.overdue ? "due" : "muted"}" id="dueNow">${status}</span>
-        ${needs.length ? `<span class="small dim">Builds on ${needs.map(n => `${esc(n.id)} ${dotHtml(st[n.id].level, ";width:9px;height:9px")}`).join(", ")}</span>` : ""}</div>
+        ${needs.length ? `<span class="small dim">Builds on ${needs.map(n => `${esc(sec(n.id) || n.name)} ${dotHtml(st[n.id].level, ";width:9px;height:9px")}`).join(", ")}</span>` : ""}</div>
       <div class="panel" id="aiPanel"><h3 class="pt">Practice</h3><div class="btns"><button class="btn go" id="aiStd">5-question quiz</button><button class="btn" id="aiCheck">Quick check, 3 questions</button><button class="btn" id="aiHard">Harder, 5 questions</button></div>
         <button class="btn" id="aiLearn" style="justify-self:start">Explain it to me first</button>
         <span class="small dim" id="aiMsg"></span><span class="err" id="aiErr"></span></div>
@@ -879,10 +884,10 @@ function record(t, right, total, source, lost = 0) {
   if ($("lvNow")) { $("lvNow").querySelectorAll("i").forEach((el, i) => el.classList.toggle("on", a.level > i)); $("lvText").textContent = `level ${a.level} of 5, ${LVN[a.level]}`; $("dueNow").textContent = `Next check ${fmt(a.due)}`; $("dueNow").className = "small muted"; }
   $("result").innerHTML = `<div class="res"><span class="lbl">${right} of ${total} right</span>
     <span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${a.level >= l ? "on" : ""}"></i>`).join("")}</span>
-    <span>${esc(sec(t.id))} ${moved}. Next check around <b class="a">${fmt(a.due)}</b>.</span>
+    <span>${esc(lab(t))} ${moved}. Next check around <b class="a">${fmt(a.due)}</b>.</span>
     ${lost ? `<span class="small muted">You went over time, so this counts as ${Math.max(0, right - lost)} of ${total}.</span>` : ""}${window.AG?.newPlanet?.(planets) || ""}
     <span class="small dim">${esc(learnLine(me))}</span>
-    <div class="btns">${(() => { const n2 = nextOf(c, st); return n2 && n2.id !== t.id ? `<button class="btn go" id="toNext">Next: ${esc(sec(n2.id) + " " + n2.name)}</button><button class="btn" id="toToday">Back to Today</button>` : `<button class="btn go" id="toToday">Back to Today</button>`; })()}</div></div>`;
+    <div class="btns">${(() => { const n2 = nextOf(c, st); return n2 && n2.id !== t.id ? `<button class="btn go" id="toNext">Next: ${esc(lab(n2))}</button><button class="btn" id="toToday">Back to Today</button>` : `<button class="btn go" id="toToday">Back to Today</button>`; })()}</div></div>`;
   $("toToday").onclick = () => go("today");
   if ($("toNext")) { const n2 = nextOf(c, st); $("toNext").onclick = () => { quizTopic = n2.id; quizKind = n2.k; route(); }; }
   $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -927,7 +932,7 @@ Reply with ONLY JSON: [{"q": string, "choices": [4 strings], "answer": index 0-3
       if (qs.some((q, i) => !box.children[i].querySelector("input:checked"))) { $("aiErr").textContent = "Answer every question first"; return; }
       $("aiErr").textContent = "";
       let right = 0;
-      qs.forEach((q, i) => { const el = box.children[i], picked = el.querySelector("input:checked"), ans = Number(q.answer);
+      qs.forEach((q, i) => { const el = box.children[i], picked = el.querySelector("input:checked"), ans = /^[A-D]$/i.test(String(q.answer).trim()) ? "ABCD".indexOf(String(q.answer).trim().toUpperCase()) : Number(q.answer);   // some replies give the letter, not the index
         el.querySelectorAll("label").forEach((lb, j) => { if (j === ans) lb.classList.add("correct"); if (picked && +picked.value === j && j !== ans) lb.classList.add("picked"); });
         const ok = picked && +picked.value === ans; if (ok) right++; el.classList.add(ok ? "right" : "wrong"); el.querySelector(".why").hidden = false;
         el.querySelectorAll("input").forEach(x => x.disabled = true); });
@@ -978,12 +983,12 @@ function renderLog() {
 
 /* ================= Courses + uploads ================= */
 function renderCourses() {
-  const list = Object.entries(store.courses);
+  const list = Object.entries(store.courses), signedIn = !!localStorage.getItem("ag.auth");
   $("main").innerHTML = `<div class="setupwrap cv">
     ${list.length ? `<section style="display:grid;gap:calc(16px * var(--k))"><div class="hd"><h2>Your courses</h2></div><div class="courses">${list.map(([id, c], ci) => { const cst = compute(c).st, solidN = c.topics.filter(t => cst[t.id].holding).length; return `
       <div class="ccard">${miniSky(c.topics, cst)}<div class="cb"><div class="ctop"><div style="display:grid;gap:calc(4px * var(--k));min-width:0"><h3>${esc(c.title)}</h3><span class="small muted">${c.topics.length} topics, ${(c.events || []).length} results${c.example ? ", sample data" : ""}</span></div>${figHtml(Math.round(100 * solidN / Math.max(1, c.topics.length)))}</div>
       <div class="btns"><button class="btn${ci ? "" : " go"}" data-open="${esc(id)}">Open</button><button class="btn" data-del="${esc(id)}">Remove</button></div>
-      <div class="small" id="confirm-${esc(id)}" hidden>Remove this course and its results from this device? <button class="btn" data-yes="${esc(id)}">Yes, remove</button></div></div></div>`; }).join("")}</div></section>` : ""}
+      <div class="small" id="confirm-${esc(id)}" hidden>Remove this course and all its results?${signedIn ? " It goes from your account too." : ""} <button class="btn" data-yes="${esc(id)}">Yes, remove</button> <button class="btn" data-keep="${esc(id)}">Keep it</button></div></div></div>`; }).join("")}</div></section>` : ""}
     <section class="panel" style="gap:calc(16px * var(--k))"><h2>Add a course</h2>
       <p class="small muted">Add your syllabus and any practice problems or old tests. Afterglow lays out the topics in the order you'll learn them.</p>
       <label class="drop" id="drop" for="f-files">${starHtml(4)}<span class="bg">Upload your files</span><span class="small dim">PDF, Word, photos or text. Tap to choose, or drop them here</span><input id="f-files" type="file" multiple accept=".pdf,.docx,.txt,.md,image/*"></label>
@@ -993,9 +998,10 @@ function renderCourses() {
       <div class="btns">${window.claude || (window.AG && AG.ai()) ? `<button class="btn${Object.keys(store.courses).length ? "" : " go"}" id="build">Build my course</button><button class="btn" id="example">Try the example</button>` : `<button class="btn" id="example">Try the example</button><button class="btn" id="build">Build my course</button>`}<span class="small dim" id="buildStatus"></span></div>
       ${window.claude || (window.AG && AG.ai()) ? "" : `<p class="small muted">Building from files needs ${window.AG_CONFIG && window.AG_CONFIG.sharedClaude ? "you to sign in" : "your own Claude server, set up in account settings"}. The example and "from a list" work right away.</p>`}
       <span class="err" id="buildErr"></span>
-      <p class="small dim">Your courses are saved in this browser, so clearing its data erases them unless you have an account. <a href="privacy.html">What gets sent where</a></p></section></div>`;
+      <p class="small dim">${signedIn ? "Your courses are saved to your account, so they follow you to any device you sign in on." : "Your courses are saved in this browser, so clearing its data erases them unless you have an account."} <a href="privacy.html">What gets sent where</a></p></section></div>`;
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { store.current = b.dataset.open; save(); skyGroup = null; go("today"); });
-  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { $("confirm-" + b.dataset.del).hidden = false; });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { $("confirm-" + b.dataset.del).hidden = false; $("confirm-" + b.dataset.del).querySelector("[data-keep]").focus(); });
+  document.querySelectorAll("[data-keep]").forEach(b => b.onclick = () => { $("confirm-" + b.dataset.keep).hidden = true; });
   document.querySelectorAll("[data-yes]").forEach(b => b.onclick = () => { const bk = store.courses[b.dataset.yes]?.book; delete store.courses[b.dataset.yes]; window.AGB?.dropUnused(bk); if (store.current === b.dataset.yes) store.current = null; save(); route(); });
   $("example").onclick = () => { const id = "example"; if (!store.courses[id]) store.courses[id] = makeExample(); store.current = id; save(); go("today"); };
   const drop = $("drop");
@@ -1078,8 +1084,9 @@ ${material || "\n(see the attached images)"}`;
   try {
     const sky = await sample.json(prompt, images.length ? { images } : {});
     if (!sky || !Array.isArray(sky.topics) || !sky.topics.length || !Array.isArray(sky.groups)) throw { code: "invalid_json" };
-    const ids = new Set(sky.topics.map(t => String(t.id)));
-    const topics = sky.topics.map(t => ({ id: String(t.id), name: String(t.name || t.id), group: String(t.group), chapter: String(t.chapter ?? ""),
+    const seen = new Set(), uniq = sky.topics.filter(t => t && t.id != null && !seen.has(String(t.id)) && seen.add(String(t.id)));   // a repeated id would make two topics share one star
+    const ids = new Set(uniq.map(t => String(t.id)));
+    const topics = uniq.map(t => ({ id: String(t.id), name: String(t.name || t.id), group: String(t.group), chapter: String(t.chapter ?? ""),
       needs: (Array.isArray(t.needs) ? t.needs : []).map(String).filter(n => ids.has(n) && n !== String(t.id)), problems: String(t.problems || "") }));
     const groups = sky.groups.map(g => ({ id: String(g.id), name: String(g.name), note: String(g.note || "") })), gids = new Set(groups.map(g => g.id));
     topics.forEach(t => { if (!gids.has(t.group)) { groups.push({ id: t.group, name: t.group, note: "" }); gids.add(t.group); } });

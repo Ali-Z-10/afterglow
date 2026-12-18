@@ -6,7 +6,7 @@ const AG = window.AG = {};
 const HOUR = 3600000, MIN = 60000;
 const jget = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const dur = ms => { if (ms > 0 && ms < MIN) return "under 1m"; const m = Math.round(ms / MIN), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
+const dur = ms => { if (ms > 0 && ms < MIN) return "under 1m"; const m = Math.round(ms / MIN), h = Math.floor(m / 60); return h ? (m % 60 ? `${h}h ${m % 60}m` : `${h}h`) : `${m}m`; };
 const keyFor = (c, id) => `${c.title}|${id}`;
 
 /* ---------- study time: read Lockin's sessions on this device ---------- */
@@ -69,11 +69,11 @@ function planetsHtml(won) {
 
 /* ---------- a short tour of Today ---------- */
 const STEPS = [
-  ["#stage", "Your sky", "Each star is a topic. The brighter it is, the better your quiz results show you know it."],
+  ["#stage", "Your sky", "Each star is a topic. It gets brighter as your quiz results improve."],
   [".nx-go, #stage", "Start here", "This quizzes you on what's due, a few questions at a time."],
-  ["#streak", "Streak", "Study or quiz once a day to keep it going."],
+  ["#streak", "Streak", "Focus or quiz once a day to keep it going."],
   ["#nav-friends", "Friends", "Your planets and hours studied, and your friends' too. Cover more topics to reach new planets."],
-  ["#nav-focus", "Focus", "Time yourself while you study. It puts a ring around that topic's star."]
+  ["#nav-focus", "Focus", "Time yourself while you study. 25 minutes on one topic puts a ring around its star."]
 ];
 const FIRST_STEPS = [
   ["#drop", "Add your course", "Upload a syllabus, notes or old tests and Afterglow lays out the topics for you. No files? Paste text or type a list."],
@@ -90,6 +90,7 @@ function tour() {
   card.querySelector("b").textContent = title; card.querySelector("p").textContent = text;
   card.querySelector('[data-t="next"]').onclick = () => { if (++step >= steps.length) end(); else tour(); };
   card.querySelector('[data-t="skip"]').onclick = end;
+  card.querySelector('[data-t="next"]').focus({ preventScroll: true });   // keyboard users land on the card
   if (target) { target.classList.add("tour-on"); target.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
 }
 function end() { step = -1; jset("ag.tourSeen", 1); tour(); scrollTo({ top: 0 }); }
@@ -102,6 +103,7 @@ function startTour() {
 }
 AG.startTour = startTour;
 addEventListener("hashchange", tour);
+addEventListener("keydown", e => { if (e.key === "Escape" && step >= 0) end(); });
 
 function monday() { const d = sod(Date.now()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
 AG.studyMs = id => { const c = course(); return c ? study.get(keyFor(c, id)) || 0 : 0; };
@@ -261,9 +263,11 @@ async function drawBoard() {
   const m = me();
   if (!m) {
     box.innerHTML = `<p class="small">Pick a name to get a friend code. Friends who have it see your name, hours studied, streak and planets. Never marks or videos.</p>
-      <div class="inline"><input id="fr-name" maxlength="24" placeholder="Your name" aria-label="Your name"><button class="btn" id="fr-join">Join</button></div>`;
-    $("fr-join").onclick = async () => {
+      <form class="inline" id="fr-joinf"><input id="fr-name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="nickname" required><button class="btn" id="fr-join">Join</button></form>`;
+    $("fr-joinf").onsubmit = async e => {
+      e.preventDefault();
       const name = $("fr-name").value.trim(); if (!name) return;
+      $("fr-join").disabled = true;
       jset("ag.friend", { name, code: rand(10, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), secret: rand(32, "abcdefghijklmnopqrstuvwxyz0123456789"), friends: [] });
       await publish(); renderFriends();
     };
@@ -271,10 +275,12 @@ async function drawBoard() {
   }
   box.innerHTML = `<p class="small">Your friend code: <span class="code">${esc(m.code)}</span></p>
     <div class="board" id="fr-list"><p class="small">Loading...</p></div>
-    <div class="inline"><input id="fr-code" maxlength="10" placeholder="A friend's code" aria-label="A friend's code" autocapitalize="characters"><button class="btn" id="fr-add">Add</button></div><span class="err" id="fr-err"></span>`;
-  $("fr-add").onclick = () => {
-    const code = $("fr-code").value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{10}$/.test(code) || code === m.code) { $("fr-err").textContent = "That isn't a friend's code"; return; }
+    <form class="inline" id="fr-addf"><input id="fr-code" maxlength="10" placeholder="A friend's code" aria-label="A friend's code" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn" id="fr-add">Add</button></form><span class="err" id="fr-err" role="alert"></span>`;
+  $("fr-addf").onsubmit = e => {
+    e.preventDefault();
+    const code = $("fr-code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code === m.code) { $("fr-err").textContent = "That's your own code. Add a friend's instead."; return; }
+    if (!/^[A-Z0-9]{10}$/.test(code)) { $("fr-err").textContent = "Friend codes are 10 letters and numbers"; return; }
     if (!m.friends.includes(code)) m.friends.push(code);
     jset("ag.friend", m); drawBoard();
   };
@@ -286,18 +292,23 @@ async function drawBoard() {
     try { rows = await rpc("ag_profiles", codes); } catch { rows = await rpc("ag_board", codes); old = true; }
     const list = $("fr-list"); if (!list || turn !== drawn) return;
     const wk = ymd(monday());
-    const people = rows.map(r => ({ code: r.code, name: r.name, week: r.week === wk ? +r.week_ms : 0, streak: r.week === wk ? +r.streak : 0, total: old ? null : +r.total_ms, won: old ? null : +r.planets }))
+    const people = (rows || []).map(r => ({ code: r.code, name: r.name, week: r.week === wk ? +r.week_ms : 0, streak: r.week === wk ? +r.streak : 0, total: old ? null : +r.total_ms, won: old ? null : +r.planets }))
       .sort((a, b) => b.week - a.week);
+    const found = new Set(people.map(p => p.code)), missing = m.friends.filter(c => !found.has(c));
     list.innerHTML = people.map((p, i) => `<button type="button" data-i="${i}" aria-expanded="false"><b>${esc(p.name)}${p.code === m.code ? " (you)" : ""}</b><span>${dur(p.week)} this week</span><span>${p.streak} day streak</span></button>`).join("")
-      + (m.friends.length ? `<p class="small muted">Pick a name to see their profile.</p>` : `<p class="small muted">Send your code to a friend, or add theirs below.</p>`);
-    list.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+      + missing.map(c => `<p class="small muted">No one has the code ${esc(c)} yet. Check it with your friend. <button type="button" class="lnk" data-rm="${esc(c)}">Remove</button></p>`).join("")
+      + (people.length > 1 ? `<p class="small muted">Pick a name to see their profile.</p>` : `<p class="small muted">Send your code to a friend, or add theirs below.</p>`);
+    list.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { m.friends = m.friends.filter(c => c !== b.dataset.rm); jset("ag.friend", m); drawBoard(); });
+    list.querySelectorAll("button[data-i]").forEach(btn => btn.onclick = () => {
       const open = btn.getAttribute("aria-expanded") === "true";
       list.querySelectorAll(".prof").forEach(e => e.remove());
-      list.querySelectorAll("button").forEach(e => e.setAttribute("aria-expanded", "false"));
+      list.querySelectorAll("button[data-i]").forEach(e => e.setAttribute("aria-expanded", "false"));
       if (open) return;
       const p = people[btn.dataset.i], el = document.createElement("section");
       el.className = "prof";
-      el.innerHTML = profileHtml(p.name, p, old ? "Their total hours and planets will show once the friends database is updated." : "");
+      el.innerHTML = profileHtml(p.name, p, old ? "Their total hours and planets will show once the friends database is updated." : "")
+        + (p.code !== m.code ? `<button type="button" class="lnk" data-unfriend="${esc(p.code)}">Remove ${esc(p.name)} from your board</button>` : "");
+      el.querySelector("[data-unfriend]")?.addEventListener("click", () => { m.friends = m.friends.filter(c => c !== p.code); jset("ag.friend", m); drawBoard(); });
       btn.setAttribute("aria-expanded", "true");
       btn.after(el); el.scrollIntoView({ block: "nearest" });
     });
@@ -336,7 +347,7 @@ function addToday() {
     <span class="lbl">Your focus</span>
     <div class="figs"><div><b>${dur(today)}</b><span>focused today</span></div><div><b>${dur(week)}</b><span>this week</span></div></div>
     ${goalHtml()}
-    <div class="btns">${nx ? `<button class="btn" id="f-next">Focus on ${esc(sec(nx.id))}</button>` : ""}<button class="lnk" id="f-free">Open the focus timer</button></div>`;
+    <div class="btns">${nx ? `<button class="btn" id="f-next">Focus on ${esc(sec(nx.id) || nx.name)}</button>` : ""}<button class="lnk" id="f-free">Open the focus timer</button></div>`;
   col.appendChild(grp);
   if (nx) $("f-next").onclick = () => AG.focusOn(nx.id);
   $("f-free").onclick = () => AG.focusOn(null);

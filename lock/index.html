@@ -576,7 +576,7 @@ if(ls.get('ag.goal')==null){const d=(ls.get('lockin.settings')||{}).dailyGoal;if
 const DEVICE_ID=ls.get('lockin.dev')||(()=>{const d=rid();ls.set('lockin.dev',d);return d})();
 
 const fmtClock=ms=>{ms=Math.max(0,ms);const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`};
-const fmtDur=ms=>{if(ms<MIN)return Math.round(ms/1000)+'s';const m=Math.round(ms/MIN),h=Math.floor(m/60);return h?`${h}h ${m%60}m`:`${m}m`};
+const fmtDur=ms=>{if(ms<MIN)return Math.round(ms/1000)+'s';const m=Math.round(ms/MIN),h=Math.floor(m/60);return h?(m%60?`${h}h ${m%60}m`:`${h}h`):`${m}m`};
 const fmtHrs=ms=>{const h=ms/HOUR;return h>=10?Math.round(h)+'h':h>=1?h.toFixed(1).replace(/\.0$/,'')+'h':Math.round(ms/MIN)+'m'};
 const dayKey=ts=>{const d=new Date(ts);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const dayStart=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};

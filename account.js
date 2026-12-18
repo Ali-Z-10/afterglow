@@ -273,7 +273,7 @@ function draw() {
   } else if (dlg.dataset.view !== mode) {
     dlg.dataset.view = mode;
     const up = mode === "up";
-    dlg.innerHTML = `<div class="page"><span></span>
+    dlg.innerHTML = `<div class="page"><a class="lnk back" href="welcome.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>About Afterglow</a>
       <form><div class="mark">${document.querySelector("header.app .brand svg")?.outerHTML || ""}<span>Afterglow</span></div>
       <h2>${up ? "Create your account" : "Welcome back"}</h2>
       <p class="sub">${up ? "Free to join. Your courses and focus time follow you to every device." : "Sign in to pick up where you left off."}</p>
