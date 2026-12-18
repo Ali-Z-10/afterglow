@@ -240,6 +240,7 @@ html[data-theme=light] .star.studied:not(.big) { box-shadow:0 0 0 1px rgba(60,52
 .part .meta { display:grid; gap:calc(4px * var(--k)); } .part .meta span { color:var(--muted); font-size:calc(15px * var(--k)); }
 .part .meta b { font-weight:500; color:var(--fg); }
 .part .mini { height:calc(96px * var(--k)); background:none; border:0; }
+@media (max-width:700px) { .part .mini { height:auto; } }
 .part .chs { display:grid; gap:calc(8px * var(--k)); }
 .chrow { grid-template-columns:calc(150px * var(--k)) minmax(0,1fr) auto; font-size:calc(15px * var(--k)); } .chrow em { font-style:normal; color:var(--dim); font:400 calc(15px * var(--k)) var(--mono); }
 .part .dots { gap:calc(8px * var(--k)); } .part .dot { width:calc(12px * var(--k)); height:calc(12px * var(--k)); }
