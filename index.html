@@ -90,7 +90,7 @@ input[type=checkbox] { width:auto; accent-color:var(--amber); }
 .empty { color:var(--muted); font-size:calc(18px * var(--k)); padding:calc(16px * var(--k)) 0; }
 
 .dot { width:calc(15px * var(--k)); height:calc(15px * var(--k)); border-radius:50%; display:inline-block; flex:none; }
-.dot.no { border:1.5px dashed var(--line2); }
+.dot.no { background:#6f7f99; transform:scale(.6); }
 .lv { display:flex; gap:calc(4px * var(--k)); } .lv i { width:calc(28px * var(--k)); height:calc(8px * var(--k)); border-radius:2px; background:var(--line); } .lv i.on { background:var(--amber); }
 .legend { display:flex; flex-wrap:wrap; gap:calc(8px * var(--k)) calc(20px * var(--k)); font:500 calc(15px * var(--k)) var(--sans); color:var(--muted); } .legend span { display:inline-flex; gap:calc(8px * var(--k)); align-items:center; }
 
@@ -219,9 +219,16 @@ body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:no
 .btn.go:hover { background:#fff; border-color:#fff; }
 
 .star { --c:#a9bddb; --s:calc(32px * var(--k)); width:var(--s); height:var(--s); position:relative; display:inline-block; flex:none; vertical-align:middle; }
-.star::before { content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, #fffaf0 0 8%, var(--c) 14%, color-mix(in srgb, var(--c) 22%, transparent) 26%, transparent 52%); }
+.star::before { content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, var(--c) 0 17%, color-mix(in srgb, var(--c) 22%, transparent) 26%, transparent 52%); }
 .star::after { content:""; position:absolute; inset:0; opacity:.3; background:linear-gradient(90deg, transparent 14%, var(--c) 50%, transparent 86%) center/100% 1px no-repeat, linear-gradient(0deg, transparent 14%, var(--c) 50%, transparent 86%) center/1px 100% no-repeat; }
-.star.off::before { background:radial-gradient(circle, rgba(169,189,219,.7) 0 7%, rgba(169,189,219,.12) 18%, transparent 44%); } .star.off::after { opacity:.12; }
+.star.off::before { background:radial-gradient(circle, #6f7f99 0 14%, transparent 17%); } .star::after { display:none; }
+:root { --four:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+:root { --l0:#6f7f99; --l1:#c4604a; --l2:#d98a3d; --l3:#eccb6a; --l4:#f8e6b0; --l5:#fffaf0; }
+/* On a light page a better result reads as a deeper colour. */
+html[data-theme=light] { --l0:#6f7f99; --l1:#b4432e; --l2:#cc6d14; --l3:#a88400; --l4:#7a5600; --l5:#3f2e05; }
+html[data-theme=light] .star.studied:not(.big) { box-shadow:0 0 0 1px rgba(60,52,40,.45); }
+.sky-next { position:absolute; transform:translate(-50%,-100%); font:600 12px/1 var(--sans); color:#f2eee8; pointer-events:none; text-align:center; }
+.sky-next::after { content:""; display:block; width:0; margin:3px auto 0; border:4px solid transparent; border-top-color:currentColor; }
 .star.big { --s:calc(88px * var(--k)); margin:-16px -12px -16px -20px; }
 .legend { gap:calc(8px * var(--k)) calc(20px * var(--k)); } .legend .star { --s:calc(20px * var(--k)); margin:-2px -2px; }
 
@@ -398,8 +405,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 @media (min-width:900px) { :root { --k:.8; } }
 html[data-theme=light] { --bg:#f6f3ee; --panel:#ffffff; --panel2:#efebe4; --line:#d9d3c9; --line2:#bdb5a8; --fg:#1f1c19; --muted:#5b554d; --dim:#6f685f; --amber:#b86b0a; --amber2:#9a5707; --deep:#a35d08; --slate:#4d6179; --bad:#b43f2a; --s1:#ffffff; --s2:#f3efe8; --hair:rgba(0,0,0,.08); --hair2:rgba(0,0,0,.18); color-scheme:light; }
-html[data-theme=light] .running, html[data-theme=light] .btn.go { color:#f6f3ee; }
+html[data-theme=light] .running, html[data-theme=light] .btn.go { color:var(--bg); }
 html[data-theme=light] .btn.go:hover { background:#000; border-color:#000; }
+/* The star scenes are a night sky in both themes. */
+html[data-theme=light] :is(.stage, .sky) { --l0:#6f7f99; --l1:#c4604a; --l2:#d98a3d; --l3:#eccb6a; --l4:#f8e6b0; --l5:#fffaf0; --bg:#141312; --panel:#1e1c1b; --panel2:#262321; --line:#34312e; --line2:#4a4642; --fg:#f2eee8; --muted:#b9b3aa; --dim:#968f86; --amber:#f0b45a; --amber2:#ffd28a; --deep:#d98a34; --slate:#7d8ea3; --bad:#e2735f; --s1:#1c1a18; --s2:#262421; --hair:rgba(239,233,222,.08); --hair2:rgba(239,233,222,.15); color:var(--fg); color-scheme:dark; border-radius:12px; margin-inline:0; }
+html[data-theme=light] #orb-host { background:#141312; border-radius:12px; }
+html[data-theme=light]:not(.gl-on) :is(.stage, .sky) { background:#141312; }
 </style>
 <link rel="stylesheet" href="ag.css">
 <link rel="stylesheet" href="music.css">
@@ -408,7 +419,7 @@ html[data-theme=light] .btn.go:hover { background:#000; border-color:#000; }
 
 <div class="wrap">
   <header class="app">
-    <div class="bar1"><span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M15 84L42 23C45 15 55 15 58 23" fill="none" stroke="#f2eee8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 19L73 58" stroke="#f2eee8" stroke-width="15"/><path d="M30 57H68" stroke="#f2eee8" stroke-width="9"/><path d="M67.5 63L81.3 57L83 85Z" fill="#f0b45a" stroke="#f0b45a" stroke-width="2" stroke-linejoin="round"/></svg>Afterglow</span><a class="switch" id="switch" href="#courses">Courses</a></div>
+    <div class="bar1"><span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M15 84L42 23C45 15 55 15 58 23" fill="none" stroke="var(--fg,#f2eee8)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 19L73 58" stroke="var(--fg,#f2eee8)" stroke-width="15"/><path d="M30 57H68" stroke="var(--fg,#f2eee8)" stroke-width="9"/><path d="M67.5 63L81.3 57L83 85Z" fill="#f0b45a" stroke="#f0b45a" stroke-width="2" stroke-linejoin="round"/></svg>Afterglow</span><a class="switch" id="switch" href="#courses">Courses</a></div>
     <nav class="tabs" id="tabs" aria-label="Sections">
       <a href="#today" id="nav-today">Today</a><a href="#sky" id="nav-sky">Sky</a><a href="#quiz" id="nav-quiz">Quiz</a><a href="#focus" id="nav-focus">Focus</a><a href="#friends" id="nav-friends">Friends</a><a href="#log" id="nav-log">Log</a>
     </nav>
@@ -450,8 +461,8 @@ const EXAMPLE_TOPICS = [
   ["10.2","Division & conjugates","t2","10",["10.1"],""], ["10.3","Polar form & roots","t2","10",["10.2"],""],
   ["3.1","Vectors in n-space","t2","3",[],""], ["3.2","Norm & dot product","t2","3",["3.1"],""],
   ["3.3","Orthogonality & projections","t2","3",["3.2"],""], ["3.4","Lines & planes","t2","3",["3.3","1.2"],""],
-  ["3.5","Cross product","t2","3",["3.2","2.1"],""], ["4.1","Vector spaces & axioms","t2","4",["3.1"],""],
-  ["4.2","Subspaces","t2","4",["4.1"],""], ["4.3","Spanning sets","after","4",["4.2","1.2"],""],
+  ["3.5","Cross product","t2","3",["3.2","2.1"],""], ["4.1","Vector spaces & axioms","t2","4s",["3.1"],""],
+  ["4.2","Subspaces","t2","4s",["4.1"],""], ["4.3","Spanning sets","after","4",["4.2","1.2"],""],
   ["4.4","Linear independence","after","4",["4.3","1.6"],""], ["4.5","Coordinates & basis","after","4",["4.4"],""],
   ["4.6","Dimension","after","4",["4.5"],""], ["4.8","Row, column & null space","after","4",["4.6","1.2"],""],
   ["6.3","Gram-Schmidt","after","6",["4.5","3.3"],""], ["10.13","Modular arithmetic","after","10m",["1.4"],""]
@@ -460,14 +471,14 @@ function makeExample() {
   const now = Date.now(), ev = [];
   // made-up results so the example has something to show
   EXAMPLE_TOPICS.slice(0, 23).forEach((t, i) => {
-    const q = [5, 4, 5, 4, 5, 4, 5, 3, 4, 5][i % 10], at = d => new Date(now - Math.max(0.5, d) * DAY).toISOString();
-    ev.push({ id: uid(), topic: t.id, when: at(52 - i * 1.5), score: q, total: 5, source: "sample" });
-    ev.push({ id: uid(), topic: t.id, when: at(32 - i), score: Math.min(5, q + (i % 2)), total: 5, source: "sample" });
-    if (i % 4 !== 3) ev.push({ id: uid(), topic: t.id, when: at(11 - (i % 7)), score: Math.min(5, q + 1), total: 5, source: "sample" });
+    const at = d => new Date(now - Math.max(0.5, d) * DAY).toISOString();
+    // [days ago, score out of 5] per kind: locked in, strong, solid, getting there, shaky
+    const kind = { L: [[50,5],[34,5],[12,5]], K: [[40,5],[30,5],[12,4]], S: [[19,4],[8,4]], G: [[5,4]], H: [[9,4],[3,2]] }["LLKSLKGSKGHKSGKLGHSKHGS"[i]];
+    kind.forEach(([d, score]) => ev.push({ id: uid(), topic: t.id, when: at(d - i % 3), score, total: 5, source: "sample" }));
   });
   return { title: "Linear algebra (example)", level: "University, first year", example: true,
     groups: [{ id:"t1", name:"Unit 1", note:"systems and determinants" }, { id:"t2", name:"Unit 2", note:"eigenvalues to subspaces" }, { id:"after", name:"Unit 3", note:"vector spaces" }],
-    chapters: { "1":"Systems & matrices", "2":"Determinants", "5":"Eigenvalues", "10":"Complex numbers", "3":"Vectors & geometry", "4":"Vector spaces", "6":"Inner products", "10m":"Modular arithmetic" },
+    chapters: { "1":"Systems & matrices", "2":"Determinants", "5":"Eigenvalues", "10":"Complex numbers", "3":"Vectors & geometry", "4s":"Subspaces", "4":"Vector spaces", "6":"Inner products", "10m":"Modular arithmetic" },
     topics: JSON.parse(JSON.stringify(EXAMPLE_TOPICS)), events: ev, mode: "practice" };
 }
 
@@ -512,9 +523,9 @@ function compute(c, before) {
   });
   return { st, me };
 }
-const LV = [null, "#6b7c91", "#b0683a", "#d29550", "#e6bd82", "#f7ecda"];
+const LV = ["var(--l0)", "var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)"];
 const LVN = ["never tested", "shaky", "getting there", "solid", "strong", "locked in"];
-const dotStyle = l => !l ? "" : `background:${LV[l]}${l === 5 ? ";box-shadow:0 0 0 2px rgba(255,244,214,.3)" : ""}`;
+const dotStyle = l => !l ? "" : `background:${LV[l]}${l >= 4 ? ";border-radius:0;clip-path:var(--four)" : ""}`;
 const starHtml = (l, cls = "", style = "") => `<i class="star ${l ? "" : "off"} ${l >= 4 ? "mastered" : ""} ${cls}" style="${l ? `--c:${LV[l]};` : ""}${style}" aria-hidden="true"></i>`;
 const fmtDay = d => new Date(d).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 // a little constellation for a set of topics: one star per topic in order, faint lines to what each builds on
@@ -526,16 +537,17 @@ function miniSky(ts, st, hi, W = 360, H = 132) {
   const f = x => x.toFixed(1);
   const dust = Array.from({ length: Math.round(W / 7) }, () => `<circle cx="${f(r() * W)}" cy="${f(r() * H)}" r="${(.4 + r() * .75).toFixed(2)}" fill="#ddd6cc" opacity="${(.12 + r() * .38).toFixed(2)}"/>`).join("");
   const lines = ts.flatMap((t, i) => (t.needs || []).filter(x => ix.has(x)).map(x => { const a = P[ix.get(x)], b = P[i]; return `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#f0c88c" stroke-opacity=".2" stroke-width="1"/>`; })).join("");
-  const stars = ts.map((t, i) => { const l = st[t.id].level, c = l ? LV[l] : "#a9bddb", rr = l ? 1.9 + l * .55 : 1.7, [x, y] = P[i];
-    const ring = window.AG && AG.studyMs(t.id) ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr + 4)}" fill="none" stroke="#f0b45a" stroke-width="1" opacity=".55"/>` : "";
-    if (l >= 4) { const R = rr * 2.1, w = R * .22; return `${ring}<path d="M${f(x)} ${f(y - R)}L${f(x + w)} ${f(y - w)}L${f(x + R)} ${f(y)}L${f(x + w)} ${f(y + w)}L${f(x)} ${f(y + R)}L${f(x - w)} ${f(y + w)}L${f(x - R)} ${f(y)}L${f(x - w)} ${f(y - w)}Z" fill="${c}"/>${t.id === hi ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr + 9)}" fill="none" stroke="#f0b45a" stroke-width="1.3" opacity=".85"/>` : ""}`; }
-    return `${ring}<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr * 2.2)}" fill="${c}" opacity="${l ? .08 : .04}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="${c}" opacity="${l ? 1 : .6}"/>${l >= 3 ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr * .45)}" fill="#fff8ec"/>` : ""}${t.id === hi ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr + 7)}" fill="none" stroke="#f0b45a" stroke-width="1.3" opacity=".85"/>` : ""}`; }).join("");
+  const stars = ts.map((t, i) => { const l = st[t.id].level, c = LV[l], rr = l ? 1.9 + l * .55 : 1.7, [x, y] = P[i];
+    const ring = window.AG && AG.ringed(t.id) ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr + 4)}" fill="none" stroke="#cfc8bd" stroke-width="1" opacity=".6"/>` : "";
+    const tag = t.id === hi ? `<text x="${f(x)}" y="${f(y - rr * 2.1 - 9)}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">next</text><path d="M${f(x - 3.5)} ${f(y - rr * 2.1 - 6)}h7l-3.5 4z" fill="currentColor"/>` : "";
+    if (l >= 4) { const R = rr * 2.1, w = R * .22; return `${ring}${tag}<path d="M${f(x)} ${f(y - R)}L${f(x + w)} ${f(y - w)}L${f(x + R)} ${f(y)}L${f(x + w)} ${f(y + w)}L${f(x)} ${f(y + R)}L${f(x - w)} ${f(y + w)}L${f(x - R)} ${f(y)}L${f(x - w)} ${f(y - w)}Z" fill="${c}"/>`; }
+    return `${ring}${tag}${l ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr * 2.2)}" fill="${c}" opacity=".1"/>` : ""}<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="${c}"/>`; }).join("");
   return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${dust}${lines}${stars}</svg>`;
 }
 const figHtml = p => `<span class="fig">${p}<small>%</small></span>`;
 const ringHtml = (p, sm) => `<span class="ring ${sm ? "sm" : ""}" style="--p:${p}">${sm ? `<b>${sm}</b>` : `<b>${p}<small>%</small></b>`}</span>`;
 const dotHtml = (l, extra = "") => `<i class="dot ${l ? "" : "no"}" style="${dotStyle(l)}${extra}"></i>`;
-const legend = () => `<div class="legend">${[1, 2, 3, 4, 5].map(l => `<span>${starHtml(l)}${LVN[l]}</span>`).join("")}<span>${starHtml(0)}never tested</span></div>`;
+const legend = () => `<div class="legend">${[0, 1, 2, 3, 4, 5].map(l => `<span>${starHtml(l)}${LVN[l]}</span>`).join("")}<span>${starHtml(2, "studied")}ring: 25+ min of focus</span></div>`;
 function learnLine(me) {
   if (me.n < 3) return `Afterglow learns how long you remember things from your own answers. After a few quick checks it starts spacing them for you.`;
   if (me.f > 1.05) return `You remember topics well, so checks come less often. Based on your ${me.answers} answers.`;
@@ -557,12 +569,13 @@ function phaseInfo(c) {
   const phase = left <= 0 ? "over" : dd(today, finalDay) <= 0 ? "final" : dd(today, reviewStart) <= 0 ? "review" : "learn";
   return { test, set, span, left, finalDay, reviewStart, phase };
 }
+const sec = id => /^\d+[a-z]?\.\d/.test(id) ? "§" + id : String(id);   // textbook section, not a unit number
 function nextOf(c, st) {
   const it = plan(c).items.find(i => !i.done); if (!it) return null;
   const any = c.topics.some(t => st[t.id].n);
   return { id: it.t.id, name: it.t.name, k: it.kind, label:it.kind === "new" ? (any ? "Learn next" : "Start with") : it.kind === "final" ? "Review next" : "Check next" };
 }
-const nextHtml = nx => nx ? `<span class="nx-l">${nx.label}</span><button class="nx-b" data-open="${esc(nx.id)}">${esc(nx.id + " " + nx.name)}</button>` : "";
+const nextHtml = nx => nx ? `<span class="nx-l">${nx.label}</span><button class="nx-b" data-open="${esc(nx.id)}">${esc(sec(nx.id) + " " + nx.name)}</button>` : "";
 function plan(c) {
   const morning = sod(Date.now()), { st } = compute(c, morning), today = new Date();
   const scope = c.mode === "test" && c.test ? c.topics.filter(t => c.test.groups.includes(t.group)) : c.topics;
@@ -664,22 +677,23 @@ function renderToday() {
   let list = "";
   if (inTest && P?.phase === "over") list = `<p class="empty">Your test date has passed. Set the next one, or switch to practice.</p>`;
   else if (!(inTest && (!c.test || c.editTest))) list = pl.items.length ? `<div class="todo">${pl.items.map(i => `<button data-t="${esc(i.t.id)}" data-k="${i.kind}" class="${i.done ? "dn" : ""}">${starHtml(st[i.t.id].level)}
-      <span class="tt">${mixed ? `<span class="kind">${i.kind === "new" ? "New" : i.kind === "final" ? "Final" : "Check"}</span>` : ""}${esc(i.t.id + " " + i.t.name)}</span>
+      <span class="tt">${mixed ? `<span class="kind">${i.kind === "new" ? "New" : i.kind === "final" ? "Final" : "Check"}</span>` : ""}${esc(sec(i.t.id) + " " + i.t.name)}</span>
       ${i.done ? `<span class="meta">done</span>` : i.kind === "new" ? `<span class="meta">learn it</span>` : ""}</button>`).join("")}</div>${pl.items.some(i => !i.done && i.kind !== "new") ? `<p class="small">Each check is three questions</p>` : ""}`
     : `<p class="empty">${inTest ? "Nothing due today. You're on plan." : "Nothing is due. Practise something below, or set a test date."}</p>`;
   const inPlan = new Set(pl.items.map(i => i.t.id));
   const untested = c.topics.filter(t => !st[t.id].n && !inPlan.has(t.id)).slice(0, 3);
   const weak = c.topics.filter(t => st[t.id].n && !inPlan.has(t.id)).sort((a, b) => st[a.id].level - st[b.id].level).slice(0, 3);
-  const row = (t, bare) => `<button data-t="${esc(t.id)}">${starHtml(st[t.id].level)}<span class="tt">${esc(t.id + " " + t.name)}</span>${bare ? "" : `<span class="meta">${LVN[st[t.id].level]}</span>`}</button>`;
+  const row = (t, bare) => `<button data-t="${esc(t.id)}">${starHtml(st[t.id].level)}<span class="tt">${esc(sec(t.id) + " " + t.name)}</span>${bare ? "" : `<span class="meta">${LVN[st[t.id].level]}</span>`}</button>`;
   const extra = !inTest ? `<div class="pgrp">${untested.length ? `<span class="lbl">Not tested yet</span><div class="todo sm">${untested.map(t => row(t, true)).join("")}</div>` : ""}
       ${weak.length ? `<span class="lbl">Weakest so far</span><div class="todo sm">${weak.map(t => row(t)).join("")}</div>` : ""}
       <button class="lnk" data-go="quiz">All ${c.topics.length} topics ${I.right}</button></div>` : "";
   const nDue = c.topics.filter(t => st[t.id].overdue).length, nNew = c.topics.filter(t => !st[t.id].n).length, TT = c.topics.length;
+  const nShaky = TT - holding - nDue - nNew;
   $("main").innerHTML = `<section class="stage" id="stage" style="--g:${(.07 + pct / 600).toFixed(2)}" aria-label="Topics you know right now: ${pct} percent">
       <div class="gl" id="stage-gl"></div><div class="vig"></div>
       <div class="stage-hint"><div class="nx">${nextHtml(nx)}</div>${nx ? `<button class="btn go nx-go" data-open="${esc(nx.id)}" data-k="${nx.k}">${left.length > 1 ? `Start ${left.length} topics, about ${left.reduce((a, i) => a + (i.kind === "new" ? 20 : 6), 0)} min` : "Start"}</button>` : ""}</div>
       <div class="stage-num"><span class="cap">Topics you know right now</span><b id="stage-pct">${pct}</b><i>%</i></div>
-      <ul class="stage-notes"><li><span><b>${holding}</b> of ${TT} still fresh</span></li><li><span><b>${nDue}</b> due for a check</span></li><li><span><b>${nNew}</b> not tested yet</span></li></ul>
+      <ul class="stage-notes"><li><span><b>${holding}</b> of ${TT} still fresh</span></li><li><span><b>${nDue}</b> due for a check</span></li>${nShaky > 0 ? `<li><span><b>${nShaky}</b> still shaky</span></li>` : ""}<li><span><b>${nNew}</b> not tested yet</span></li></ul>
       <div class="tip" id="orb-tip" hidden></div>
     </section>
     <div class="today">
@@ -687,7 +701,7 @@ function renderToday() {
       <h3 class="pt">${title}</h3>${list}
       ${pl.items.length && pl.items.every(i => i.done) ? `<p class="small" style="color:var(--amber)">All done for today</p>` : ""}
       <p class="learnt">${esc(learnLine(me))}</p>
-      <div class="trail"><h3 class="pt">Your trail</h3>${miniSky(c.topics, st, nx?.id, 560, 168)}<p class="small">Every topic in teaching order. The ringed star is next.</p></div>
+      <div class="trail"><h3 class="pt">Your trail</h3>${miniSky(c.topics, st, nx?.id, 560, 168)}<p class="small">Every topic in teaching order. The one marked next is where to go.</p></div>
     </section>
     <section class="tcol">
       <h3 class="pt">Your plan</h3>
@@ -730,7 +744,7 @@ function startStage(c, st, pct) {
       if (i < 0) { tip.hidden = true; return; }
       const t = cfg.topics[i], r = stage.getBoundingClientRect();
       tip.hidden = false; tip.style.left = (x - r.left) + "px"; tip.style.top = (y - r.top) + "px";
-      tip.innerHTML = `${esc(t.id + " " + t.name)}<span>${t.n ? LVN[t.level] + (t.overdue ? ", due now" : ", next check " + fmt(t.due)) : (t.id === nx?.id ? "not tested yet, start here" : "not tested yet")}</span>`;
+      tip.innerHTML = `${esc(sec(t.id) + " " + t.name)}<span>${t.n ? LVN[t.level] + (t.overdue ? ", due now" : ", next check " + fmt(t.due)) : (t.id === nx?.id ? "not tested yet, start here" : "not tested yet")}</span>`;
     }
   };
   window.__orbCfg = cfg;
@@ -744,7 +758,7 @@ function renderSky() {
   const chName = k => c.chapters?.[k] || (k ? "Part " + k : "Topics");
   const solid = ts => ts.length ? Math.round(100 * ts.filter(t => st[t.id].holding).length / ts.length) : 0;
   const tile = t => { const s = st[t.id];
-    return `<button class="tp" data-t="${esc(t.id)}">${starHtml(s.level)}<b>${esc(t.id + " " + t.name)}</b><span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : `${LVN[s.level]}, check ${fmt(s.due)}`}</span><span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
+    return `<button class="tp" data-t="${esc(t.id)}">${starHtml(s.level)}<b>${esc(sec(t.id) + " " + t.name)}</b><span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : `${LVN[s.level]}, check ${fmt(s.due)}`}</span><span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
   if (skyGroup && c.groups.some(g => g.id === skyGroup)) {
     const g = c.groups.find(x => x.id === skyGroup), ts = inG(g.id);
     $("main").innerHTML = `<div style="display:grid;gap:calc(24px * var(--k))"><div class="btns"><button class="btn" id="back">${I.left} All parts</button></div>
@@ -776,7 +790,7 @@ function startSky(c, st) {
       if (i < 0) { tip.hidden = true; return; }
       const t = cfg.topics[i], r = box.getBoundingClientRect();
       tip.hidden = false; tip.style.left = Math.min(r.width - 220, x - r.left + 14) + "px"; tip.style.top = (y - r.top + 14) + "px";
-      tip.innerHTML = `${esc(t.id + " " + t.name)}<span>${t.n ? LVN[t.level] + (t.overdue ? ", due now" : ", next check " + fmt(t.due)) : (t.id === nx?.id ? "not tested yet, start here" : "not tested yet")}</span>`;
+      tip.innerHTML = `${esc(sec(t.id) + " " + t.name)}<span>${t.n ? LVN[t.level] + (t.overdue ? ", due now" : ", next check " + fmt(t.due)) : (t.id === nx?.id ? "not tested yet, start here" : "not tested yet")}</span>`;
     }
   };
   window.__orbCfg = cfg; if (window.AGL_ORB) window.AGL_ORB.mount(cfg);
@@ -788,7 +802,7 @@ function renderQuiz() {
   if (!t) {
     const order = [...c.topics].sort((a, b) => (st[b.id].overdue - st[a.id].overdue) || st[a.id].level - st[b.id].level);
     const due = order.filter(x => st[x.id].overdue);
-    const tile = (x, bare) => { const s = st[x.id]; return `<button class="tp" data-t="${esc(x.id)}">${starHtml(s.level)}<b>${esc(x.id + " " + x.name)}</b>${bare ? "" : `<span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : LVN[s.level]}</span>`}<span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
+    const tile = (x, bare) => { const s = st[x.id]; return `<button class="tp" data-t="${esc(x.id)}">${starHtml(s.level)}<b>${esc(sec(x.id) + " " + x.name)}</b>${bare ? "" : `<span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : LVN[s.level]}</span>`}<span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
     $("main").innerHTML = `<div style="display:grid;gap:calc(24px * var(--k))"><div class="hd"><h2>Pick a topic</h2><p>Every quiz is written for your course and your level. Your score moves the star.</p></div>
       ${due.length ? `<section style="display:grid;gap:calc(12px * var(--k))"><h3 class="chap">Due for a check</h3><div class="topics">${due.map(x => tile(x, true)).join("")}</div></section>` : ""}
       ${c.groups.filter(g => c.topics.some(t => t.group === g.id)).map(g => `<section style="display:grid;gap:calc(12px * var(--k))"><h3 class="chap">${esc(g.name)}</h3><div class="topics">${c.topics.filter(t => t.group === g.id && !st[t.id].overdue).map(x => tile(x)).join("")}</div></section>`).join("")}</div>`;
@@ -801,7 +815,7 @@ function renderQuiz() {
   $("main").innerHTML = `<div class="today">
     <div class="left">
       <div class="btns"><button class="btn" id="qBack">${I.left} Back</button><button class="btn" id="qOther">Other topic</button></div>
-      <div style="display:grid;gap:calc(12px * var(--k))"><div class="th">${starHtml(s.level, "big")}<div style="display:grid;gap:calc(8px * var(--k));min-width:0"><span class="eye">${esc(t.id)}, ${esc((c.groups.find(g => g.id === t.group) || {}).name || "")}</span><h2>${esc(t.name)}</h2></div></div>
+      <div style="display:grid;gap:calc(12px * var(--k))"><div class="th">${starHtml(s.level, "big")}<div style="display:grid;gap:calc(8px * var(--k));min-width:0"><span class="eye">${esc(sec(t.id))}, ${esc((c.groups.find(g => g.id === t.group) || {}).name || "")}</span><h2>${esc(t.name)}</h2></div></div>
         <div style="display:flex;gap:calc(12px * var(--k));align-items:center"><span class="lv" id="lvNow">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span><span class="small muted" id="lvText">${s.n ? `level ${s.level} of 5, ${LVN[s.level]}` : "not started"}</span></div>
         <span class="small ${s.overdue ? "due" : "muted"}" id="dueNow">${status}</span>
         ${needs.length ? `<span class="small dim">Builds on ${needs.map(n => `${esc(n.id)} ${dotHtml(st[n.id].level, ";width:9px;height:9px")}`).join(", ")}</span>` : ""}</div>
@@ -861,10 +875,10 @@ function record(t, right, total, source, lost = 0) {
   if ($("lvNow")) { $("lvNow").querySelectorAll("i").forEach((el, i) => el.classList.toggle("on", a.level > i)); $("lvText").textContent = `level ${a.level} of 5, ${LVN[a.level]}`; $("dueNow").textContent = `Next check ${fmt(a.due)}`; $("dueNow").className = "small muted"; }
   $("result").innerHTML = `<div class="res"><span class="lbl">${right} of ${total} right</span>
     <span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${a.level >= l ? "on" : ""}"></i>`).join("")}</span>
-    <span>${esc(t.id)} ${moved}. Next check around <b class="a">${fmt(a.due)}</b>.</span>
+    <span>${esc(sec(t.id))} ${moved}. Next check around <b class="a">${fmt(a.due)}</b>.</span>
     ${lost ? `<span class="small muted">You went over time, so this counts as ${Math.max(0, right - lost)} of ${total}.</span>` : ""}${window.AG?.newPlanet?.(planets) || ""}
     <span class="small dim">${esc(learnLine(me))}</span>
-    <div class="btns">${(() => { const n2 = nextOf(c, st); return n2 && n2.id !== t.id ? `<button class="btn go" id="toNext">Next: ${esc(n2.id + " " + n2.name)}</button><button class="btn" id="toToday">Back to Today</button>` : `<button class="btn go" id="toToday">Back to Today</button>`; })()}</div></div>`;
+    <div class="btns">${(() => { const n2 = nextOf(c, st); return n2 && n2.id !== t.id ? `<button class="btn go" id="toNext">Next: ${esc(sec(n2.id) + " " + n2.name)}</button><button class="btn" id="toToday">Back to Today</button>` : `<button class="btn go" id="toToday">Back to Today</button>`; })()}</div></div>`;
   $("toToday").onclick = () => go("today");
   if ($("toNext")) { const n2 = nextOf(c, st); $("toNext").onclick = () => { quizTopic = n2.id; quizKind = n2.k; route(); }; }
   $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1086,7 +1100,7 @@ route();
 
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-const LVC = ["#a9bddb", "#7a8ca3", "#b86f3e", "#dc9d56", "#efc78d", "#fff3df"];
+const LVC = ["#6f7f99", "#c4604a", "#d98a3d", "#eccb6a", "#f8e6b0", "#fffaf0"];   // three.js cannot read CSS variables
 const HOME = { p: new THREE.Vector3(0, 3.0, 4.9), l: new THREE.Vector3(0, -.55, 0) }, TOP = { p: new THREE.Vector3(0, 4, .35), l: new THREE.Vector3(0, 0, 0) }, hp = new THREE.Vector3(), tpp = new THREE.Vector3();
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // soft haze for the Milky Way glow: big faint points with no bright core
@@ -1108,11 +1122,12 @@ const VERT = `attribute vec3 aColor; attribute float aSize, aPhase, aTopic, aDue
 const FRAG = `varying vec3 vC; varying float vA, vH, vS, vR; void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q);
   float g = (vS > 0.5 || vR > 0.0) ? 1.9 : 1.0, dg = d * g;
   float core = smoothstep(0.13, 0.0, dg), halo = pow(smoothstep(0.5, 0.0, dg), 2.4) * vH;
-  if (vS > 0.5) { core = max(core, smoothstep(0.26, 0.12, dg)); halo *= 0.8; }
-  float ring = vR > 0.0 ? (1.0 - smoothstep(0.008, 0.03, abs(d - 0.36))) * (0.25 + 0.45 * vR) : (vS > 0.5 ? (1.0 - smoothstep(0.008, 0.03, abs(d - 0.22))) * 0.4 : 0.0);
+  if (vS > 0.5) { vec2 p = abs(q) * g; core = smoothstep(0.70, 0.58, sqrt(p.x) + sqrt(p.y)); halo *= 0.6; }
+  if (vH == 0.0) { core = smoothstep(0.17, 0.12, dg); halo = 0.0; }
+  float ring = vR > 0.0 ? (1.0 - smoothstep(0.008, 0.03, abs(d - 0.36))) * (0.25 + 0.35 * vR) : 0.0;
   float a = (core + halo) * vA, t = ring * vA; if (a + t < 0.01) discard;
-  vec3 col = mix(vC, vec3(1.0, 0.97, 0.9), core * 0.75) * 1.35;
-  gl_FragColor = vec4(mix(col, vec3(0.94, 0.71, 0.35), t / (a + t)), min(1.0, (a + t) * 1.3)); }`;
+  vec3 col = vH == 0.0 ? vC : mix(vC, vec3(1.0, 0.97, 0.9), core * 0.25) * 1.12;
+  gl_FragColor = vec4(mix(col, vec3(0.81, 0.78, 0.74), t / (a + t)), min(1.0, (a + t) * 1.3)); }`;
 
 function init() {
   let renderer;
@@ -1127,9 +1142,8 @@ function init() {
   const host = document.createElement("div"); host.id = "orb-host"; host.setAttribute("aria-hidden", "true");
   Object.assign(host.style, { position: "absolute", left: "0", top: "0", width: "0", height: "0", pointerEvents: "none", zIndex: "0", opacity: "0" });
   const fade = "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 86%, transparent)";
-  host.style.maskImage = host.style.webkitMaskImage = fade; host.style.maskComposite = "intersect"; host.style.webkitMaskComposite = "source-in";
   const cv = renderer.domElement; cv.style.cssText = "display:block;width:100%;height:100%"; host.appendChild(cv); document.body.appendChild(host);
-  const s = { renderer, scene, cam, field, U, mat, hmat, haze: null, dpr, host, el: null, cfg: null, sig: "", pts: null, hl: null, tpos: [], edges: [], gc: [], names: {}, notes: {}, labels: [],
+  const s = { renderer, scene, cam, field, U, mat, hmat, haze: null, dpr, host, fade, el: null, cfg: null, sig: "", pts: null, hl: null, tpos: [], edges: [], gc: [], names: {}, notes: {}, labels: [],
     cur: null, from: null, m: 1, op: 0, lw: 0, lh: 0, wide: true, v: 0, target: 0, rot: 0, dragR: 0, hover: -1, drag: false, moved: 0, lx: 0, t0: performance.now(), last: performance.now() };
   s.raf = requestAnimationFrame(t => frame(s, t));
   return s;
@@ -1188,8 +1202,8 @@ function build(s, cfg) {
   cfg.topics.forEach((t, k) => { const i = NB + k, L = t.level;
     pos[i * 3] = tpos[k].x; pos[i * 3 + 1] = tpos[k].y; pos[i * 3 + 2] = tpos[k].z;
     c.set(LVC[L]); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-    siz[i] = L ? 1.8 + L * .85 + (L >= 4 ? 1.4 : 0) : 3.6; al[i] = 1; ph[i] = rnd(); tp[i] = k; du[i] = t.overdue ? 1 : 0; ha[i] = L ? .5 + L * .12 : .7; sh[i] = L >= 4 ? 1 : 0; rg[i] = t.study || 0;
-    if (t.id === cfg.next) { c.set("#ffe0ad"); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; siz[i] = Math.max(siz[i], 6); ha[i] = 1.1; al[i] = 1; } });
+    siz[i] = L ? 1.8 + L * .85 + (L >= 4 ? 1.4 : 0) : 2.6; al[i] = 1; ph[i] = rnd(); tp[i] = k; du[i] = t.overdue ? 1 : 0; ha[i] = L ? .5 + L * .12 : 0; sh[i] = L >= 4 ? 1 : 0; rg[i] = t.study || 0;
+  });
   const geo = new THREE.BufferGeometry(), A = (n, a, k) => geo.setAttribute(n, new THREE.BufferAttribute(a, k));
   A("position", pos, 3); A("aColor", col, 3); A("aSize", siz, 1); A("aPhase", ph, 1); A("aTopic", tp, 1); A("aDue", du, 1); A("aAlpha", al, 1); A("aHalo", ha, 1); A("aShape", sh, 1); A("aRing", rg, 1);
   s.pts = new THREE.Points(geo, s.mat); s.field.add(s.pts);
@@ -1239,13 +1253,16 @@ function bind(s, el) {
 // group names, drawn over the canvas and only visible from above
 function overlays(s, cfg) {
   s.labels.forEach(o => o.d.remove()); s.labels = [];
+  s.tag?.remove(); s.tag = null; s.nextK = cfg.topics.findIndex(t => t.id === cfg.next);
+  if (s.nextK >= 0) { s.tag = document.createElement("div"); s.tag.className = "sky-next"; s.tag.textContent = "next"; s.host.appendChild(s.tag); }
   if (cfg.groupNames) { s.names = cfg.groupNames; s.notes = cfg.groupNotes || {}; }
   s.gc.forEach(g => { const d = document.createElement("div"); d.className = "sky-lbl"; d.innerHTML = `${esc(s.names[g.id] || "")}<small>${esc(s.notes?.[g.id] || "")}</small>`; d.style.opacity = 0; s.host.appendChild(d); s.labels.push({ d, g }); });
 }
 
 function mount(cfg) {
   const el = cfg.el; if (!el || !cfg.topics.length) return;
-  if (!S) { S = init(); if (!S) return; }
+  if (!S) { S = init(); if (!S) return; document.documentElement.classList.add("gl-on");
+    const c = S.host.querySelector("canvas"), f = S.fade; c.style.maskImage = c.style.webkitMaskImage = f; c.style.maskComposite = "intersect"; c.style.webkitMaskComposite = "source-in"; }
   const s = S, sig = cfg.topics.map(t => t.id + ":" + t.level + ":" + (t.overdue ? 1 : 0) + ":" + (t.study || 0).toFixed(1)).join("|") + "|" + cfg.next;
   s.cfg = cfg; if (s.sig !== sig) { build(s, cfg); s.sig = sig; setHover(s, -1); }
   s.target = cfg.mode === "sky" ? 1 : 0; if (reduce) s.v = s.target;
@@ -1281,6 +1298,7 @@ function frame(s, t) {
   s.cam.lookAt(pw); s.cam.updateMatrixWorld(true);
   U.uBoost.value = 1.45 - .05 * e; U.uCamD.value = s.cam.position.distanceTo(pw);
   s.renderer.render(s.scene, s.cam);
+  if (s.tag && s.tpos[s.nextK]) { pv.copy(s.tpos[s.nextK]); s.field.localToWorld(pv); pv.project(s.cam); s.tag.style.left = (pv.x + 1) / 2 * W + "px"; s.tag.style.top = (1 - pv.y) / 2 * H - 12 + "px"; s.tag.style.opacity = 1 - Math.min(1, U.uDive.value * 2.5); }
   const placed = [];
   s.labels.forEach(({ d, g }) => { pv.copy(g.c); s.field.localToWorld(pv); pv.project(s.cam);
     const cx = (pv.x + 1) / 2 * W, cy = (1 - pv.y) / 2 * H;

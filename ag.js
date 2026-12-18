@@ -105,8 +105,9 @@ addEventListener("hashchange", tour);
 
 function monday() { const d = sod(Date.now()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
 AG.studyMs = id => { const c = course(); return c ? study.get(keyFor(c, id)) || 0 : 0; };
-// how complete the ring around a star is: two hours fills it
-AG.studyFrac = id => { const ms = AG.studyMs(id); return ms ? Math.min(1, .35 + .65 * ms / (2 * HOUR)) : 0; };
+// a star gets a ring after one full focus block; on the 3D sky two hours makes it brightest
+AG.ringed = id => AG.studyMs(id) >= 25 * MIN;
+AG.studyFrac = id => AG.ringed(id) ? Math.min(1, AG.studyMs(id) / (2 * HOUR)) + .01 : 0;
 
 /* ---------- the focus screen ---------- */
 let wrap = null, pill = null, pending = null;
@@ -310,33 +311,33 @@ window.renderFriends = () => {
 /* ---------- additions to the app's own pages ---------- */
 const starFor = (l, cls) => starHtml(l, cls);
 function ring(root) {
-  root.querySelectorAll("[data-t]").forEach(b => { const s = b.querySelector(".star"); if (s && AG.studyMs(b.dataset.t)) { s.classList.add("studied"); s.title = `${dur(AG.studyMs(b.dataset.t))} of focus`; } });
+  root.querySelectorAll("[data-t]").forEach(b => { const s = b.querySelector(".star"); if (s && AG.studyMs(b.dataset.t)) { s.classList.toggle("studied", AG.ringed(b.dataset.t)); s.title = `${dur(AG.studyMs(b.dataset.t))} of focus`; } });
 }
 function addToday() {
   const main = $("main"), stage = $("stage"); if (!stage) return;
   const d = document.createElement("details"); d.className = "howto";
   d.innerHTML = `<summary>How this works</summary><ul>
-    <li>${starFor(0)}<span>Each star is one topic. A dim star hasn't been tested yet.</span></li>
-    <li>${starFor(2)}<span>The brighter the star, the better your quiz results show you know it.</span></li>
-    <li>${starFor(5)}<span>A four-point star is mastered.</span></li>
-    <li>${starFor(2, "studied")}<span>A ring is time you've focused on it. Time never makes a star brighter, only results do.</span></li>
+    <li>${starFor(0)}<span>Each star is one topic. A small grey-blue dot hasn't been tested yet.</span></li>
+    <li>${starFor(2)}<span>Better quiz results take it from red through orange and gold to white.</span></li>
+    <li>${starFor(5)}<span>Four points means strong or locked in.</span></li>
+    <li>${starFor(2, "studied")}<span>A ring means 25 minutes or more of focus on it. Time never changes a star's colour, only results do.</span></li>
     <li>${starFor(3)}<span>Start the next topic, or focus on it first and check yourself after.</span></li>
   </ul><div class="btns"><button type="button" class="btn" id="f-tour">Show me around</button><button type="button" class="btn" id="f-tips">Show tips again</button></div>`;
   stage.after(d);
   $("f-tour").onclick = () => { d.open = false; startTour(); };
   $("f-tips").onclick = () => { d.open = false; window.AGHint && AGHint.replay(); renderToday(); scrollTo({ top: 0 }); };
   const c = course(), nx = nextOf(c, compute(c).st), col = main.querySelector(".today .tcol:last-child"); if (!col) return;
-  const sec = document.createElement("div"); sec.className = "pgrp";
+  const grp = document.createElement("div"); grp.className = "pgrp";
   const sk = streakNow(); streak = sk.n;
-  sec.innerHTML = `<div id="streak" class="pgrp"><span class="lbl">Streak</span>
+  grp.innerHTML = `<div id="streak" class="pgrp"><span class="lbl">Streak</span>
     <div class="figs"><div><b>${sk.n}</b><span>${sk.n === 1 ? "day" : "days"} in a row</span></div></div>
     <ol class="week">${sk.dots.map(x => `<li class="${x.on ? "on" : ""} ${x.now ? "now" : ""}"><i></i><span>${x.name}</span><em>${x.on ? "studied" : "not yet"}</em></li>`).join("")}</ol>
     <p class="small muted">${sk.doneToday ? "Today counts." : sk.n ? "Focus or quiz today to keep it." : "Focus or quiz today to start one."}</p></div>
     <span class="lbl">Your focus</span>
     <div class="figs"><div><b>${dur(today)}</b><span>focused today</span></div><div><b>${dur(week)}</b><span>this week</span></div></div>
     ${goalHtml()}
-    <div class="btns">${nx ? `<button class="btn" id="f-next">Focus on ${esc(nx.id)}</button>` : ""}<button class="lnk" id="f-free">Open the focus timer</button></div>`;
-  col.appendChild(sec);
+    <div class="btns">${nx ? `<button class="btn" id="f-next">Focus on ${esc(sec(nx.id))}</button>` : ""}<button class="lnk" id="f-free">Open the focus timer</button></div>`;
+  col.appendChild(grp);
   if (nx) $("f-next").onclick = () => AG.focusOn(nx.id);
   $("f-free").onclick = () => AG.focusOn(null);
   publish();
@@ -357,7 +358,7 @@ function addTopic() {
   d.innerHTML = `<h3 class="pt">Focus</h3><p class="small">${ms ? `${dur(ms)} focused on this topic so far.` : "No focus time on this topic yet."}</p><div class="btns"><button class="btn" id="f-topic">Focus on this topic</button></div>`;
   panel.before(d);
   $("f-topic").onclick = () => AG.focusOn(t.id);
-  if (ms) { const s = document.querySelector("#main .th .star"); if (s) s.classList.add("studied"); }
+  if (ms >= 25 * MIN) { const s = document.querySelector("#main .th .star"); if (s) s.classList.add("studied"); }
   if (!window.claude && !server()) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server in your account settings. You can still log paper practice below."; const det = document.querySelector("#main details.small"); if (det) det.open = true; }
 }
 function addCourses() {

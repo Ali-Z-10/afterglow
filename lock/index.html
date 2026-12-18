@@ -334,7 +334,7 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
 <div class="app">
   <header>
     
-    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 84L42 23C45 15 55 15 58 23" fill="none" stroke="#f2eee8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 19L73 58" stroke="#f2eee8" stroke-width="15"/><path d="M30 57H68" stroke="#f2eee8" stroke-width="9"/><path d="M67.5 63L81.3 57L83 85Z" fill="#f0b45a" stroke="#f0b45a" stroke-width="2" stroke-linejoin="round"/></svg>
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 84L42 23C45 15 55 15 58 23" fill="none" stroke="var(--fg,#f2eee8)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 19L73 58" stroke="var(--fg,#f2eee8)" stroke-width="15"/><path d="M30 57H68" stroke="var(--fg,#f2eee8)" stroke-width="9"/><path d="M67.5 63L81.3 57L83 85Z" fill="#f0b45a" stroke="#f0b45a" stroke-width="2" stroke-linejoin="round"/></svg>
     <h1>Focus</h1>
     <span class="pill" id="pill"><i></i><span>Connecting</span></span>
   </header>
@@ -1888,7 +1888,7 @@ function renderTogether(){
 }
 
 /* ---------- Wrapped: a story-sized picture of the year ---------- */
-const LVC=[null,'#6b7c91','#b0683a','#d29550','#e6bd82','#f7ecda'];
+const LVC=['#6f7f99','#c4604a','#d98a3d','#eccb6a','#f8e6b0','#fffaf0'];
 function brightest(){
   // levels come from the main app's own model, so they match the Sky exactly
   try{const P=window.parent;if(P===window||typeof P.compute!=='function')return [];const st=ls.get('afterglow.v2');const out=[];
@@ -1949,7 +1949,7 @@ async function makeWrapped(p){
   const subj=new Map();for(const s of list){const k=s.subject||(s.topic&&topicName(s.topic))||s.label||'';if(k)subj.set(k,(subj.get(k)||0)+s.focusMs)}
   const top=[...subj].sort((a,b)=>b[1]-a[1]).slice(0,3),stars=brightest(),ly=fy+370;
   const listAt=(fx,w,title,items)=>{x.fillStyle='#b9b3aa';x.font=`400 30px ${SAN}`;x.fillText(title,fx,ly);
-    items.forEach((it,i)=>{const yy=ly+64+i*58;let tx=fx;if(it.level){star4(x,fx+14,yy-12,it.level>=4?16:11,LVC[it.level]);tx=fx+42}
+    items.forEach((it,i)=>{const yy=ly+64+i*58;let tx=fx;if(it.level){if(it.level>=4)star4(x,fx+14,yy-12,16,LVC[it.level]);else{x.fillStyle=LVC[it.level];x.beginPath();x.arc(fx+14,yy-12,8,0,7);x.fill()}tx=fx+42}
       x.fillStyle='#f2eee8';const nm=fit(it.name,w-(tx-fx)-(it.ms?130:30),36,SAN,'400',1);x.fillText(nm,tx,yy);
       if(it.ms){x.fillStyle='#b9b3aa';x.font=`400 34px ${SAN}`;x.textAlign='right';x.fillText(fmtHrs(it.ms),fx+w-30,yy);x.textAlign='left'}})};
   if(top.length)listAt(L,stars.length?colW:Rt-L,'Most time on',top.map(([name,ms])=>({name,ms})));
