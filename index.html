@@ -242,6 +242,7 @@ html[data-theme=light] .star.studied:not(.big) { box-shadow:0 0 0 1px rgba(60,52
 .part .mini { height:calc(96px * var(--k)); background:none; border:0; }
 @media (max-width:700px) { .part .mini { height:auto; } }
 html[data-theme=light] .part .mini .ln { stroke:#6b5a3a; stroke-opacity:.3; }
+body:has(.tour) .ag-hint { display:none; }   /* the tour card and a tip share the bottom of a phone screen */
 .part .chs { display:grid; gap:calc(8px * var(--k)); }
 .chrow { grid-template-columns:calc(150px * var(--k)) minmax(0,1fr) auto; font-size:calc(15px * var(--k)); } .chrow em { font-style:normal; color:var(--dim); font:400 calc(15px * var(--k)) var(--mono); }
 .part .dots { gap:calc(8px * var(--k)); } .part .dot { width:calc(12px * var(--k)); height:calc(12px * var(--k)); }
@@ -401,7 +402,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .tabs.has-ind a[aria-current="page"]::after { display:none; }
 .tabs.has-ind .ind.none { opacity:0; }
 @media (prefers-reduced-motion: reduce) { .tabs .ind { transition:none; } }
-@media (max-width:720px) { .stage-notes { left:calc(16px * var(--k)); right:auto; top:auto; bottom:calc(208px * var(--k)); } .stage-notes li { justify-content:flex-start; } .stage-notes b { font-size:calc(24px * var(--k)); } .stage-num .cap { flex-basis:100%; margin-bottom:calc(8px * var(--k)); } }
+@media (max-width:720px) { .stage-notes { left:calc(16px * var(--k)); right:auto; top:auto; bottom:calc(208px * var(--k)); grid-template-columns:repeat(2,max-content); gap:calc(8px * var(--k)) calc(24px * var(--k)); } .stage { height:max(640px,76vh); } .stage-notes li { justify-content:flex-start; } .stage-notes b { font-size:calc(24px * var(--k)); } .stage-num .cap { flex-basis:100%; margin-bottom:calc(8px * var(--k)); } }
 .trail { display:grid; gap:calc(12px * var(--k)); margin-top:calc(24px * var(--k)); }
 .trail .mini { height:auto; background:none; border:0; width:100%; }
 
@@ -413,6 +414,7 @@ html[data-theme=light] .btn.go:hover { background:#000; border-color:#000; }
 html[data-theme=light] :is(.stage, .sky, #orb-host) { --l0:#6f7f99; --l1:#c4604a; --l2:#d98a3d; --l3:#eccb6a; --l4:#f8e6b0; --l5:#fffaf0; --bg:#141312; --panel:#1e1c1b; --panel2:#262321; --line:#34312e; --line2:#4a4642; --fg:#f2eee8; --muted:#b9b3aa; --dim:#968f86; --amber:#f0b45a; --amber2:#ffd28a; --deep:#d98a34; --slate:#7d8ea3; --bad:#e2735f; --s1:#1c1a18; --s2:#262421; --hair:rgba(239,233,222,.08); --hair2:rgba(239,233,222,.15); color:var(--fg); color-scheme:dark; border-radius:12px; margin-inline:0; }
 html[data-theme=light] #orb-host { background:#141312; border-radius:12px; }
 html[data-theme=light]:not(.gl-on) :is(.stage, .sky) { background:#141312; }
+@media (max-width:380px) { header.app .brand { font-size:25px; gap:6px; } header.app .brand svg { width:30px; height:30px; } header.app .bar1 { column-gap:8px; } header.app .bar1 > button { padding-inline:8px; font-size:14px; } }
 </style>
 <link rel="stylesheet" href="ag.css">
 <link rel="stylesheet" href="music.css">
