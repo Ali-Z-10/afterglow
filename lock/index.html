@@ -95,6 +95,8 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .recent{display:flex;gap:8px;flex-wrap:wrap}
 .recent .chip{font-size:14px;padding:6px 12px;min-height:36px}
 .acts{display:flex;gap:10px;margin-top:22px}
+/* Start, Pause and End stay on screen above the tab bar */
+#acts{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 68px + var(--dock,0px));z-index:4;background:var(--bg);margin-top:12px;padding:10px 0}
 .btn{flex:1;min-height:56px;border-radius:16px;font-weight:700;font-size:18px;background:var(--s2);color:var(--ink)}
 .btn.p{background:var(--acc);color:#000}
 .btn.s{font-size:16px;min-height:48px}
@@ -1972,7 +1974,7 @@ $('#tipsBtn').onclick=()=>{window.AGHint&&AGHint.replay();toast('Tips will show 
 // first-run tips on this page, one at a time
 function focusTips(v){
   const H=window.AGHint;if(!H||!$('#scrim').hidden||!$('#pre').hidden)return;
-  if(v==='focus'&&!S){if(H.show('f-start',$('#subjRow'),'Pick a subject, then tap Start.','above'))return;
+  if(v==='focus'&&!S){if(H.show('f-start',$('#startBtn'),'Pick a subject, then tap Start.','above'))return;
     if(Store.sessions.size)H.show('f-together',$('nav.tb a[data-v=together]'),'Put your hours toward your school, or start a weekly challenge with friends.');return}
   if(v==='stats'&&Store.sessions.size)H.show('f-wrap',$('#wrapBtn'),'Your year as one picture you can save or share.');
 }

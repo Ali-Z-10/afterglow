@@ -26,6 +26,7 @@ function place() {
     el.style.left = el.style.right = "12px"; el.style.maxWidth = "none";
     el.style.top = "auto"; el.style.bottom = (nav ? nav.offsetHeight + 8 : 12) + "px";
     document.body.style.paddingBottom = el.offsetHeight + 24 + "px";
+    document.documentElement.style.setProperty("--dock", el.offsetHeight + 8 + "px");   // sticky buttons sit above the tip
     return;
   }
   const r = target.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
@@ -37,7 +38,7 @@ function place() {
   el.style.left = left + "px";
   el.style.setProperty("--x", Math.max(16, Math.min(w - 16, r.left + r.width / 2 - left)) + "px");
 }
-function hide() { if (el?.dataset.side === "dock") document.body.style.paddingBottom = ""; el?.remove(); el = null; id = null; target = null; prefer = ""; }
+function hide() { if (el?.dataset.side === "dock") { document.body.style.paddingBottom = ""; document.documentElement.style.removeProperty("--dock"); } el?.remove(); el = null; id = null; target = null; prefer = ""; }
 function done(which) { const s = seen(); s[which || id] = 1; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} if (!which || which === id) hide(); }
 function show(which, t, text, side) {
   if (seen()[which]) return false;
