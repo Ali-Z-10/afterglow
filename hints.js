@@ -29,6 +29,7 @@ function place() {
     document.documentElement.style.setProperty("--dock", el.offsetHeight + 8 + "px");   // sticky buttons sit above the tip
     return;
   }
+  if (el.dataset.side === "dock") { document.body.style.paddingBottom = ""; document.documentElement.style.removeProperty("--dock"); el.style.right = el.style.maxWidth = el.style.bottom = ""; }   // the window grew past phone width
   const r = target.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
   const fitsBelow = r.bottom + h + 14 < innerHeight, fitsAbove = r.top - h - 14 >= 0;
   const below = prefer === "above" ? !fitsAbove : fitsBelow || !fitsAbove;
