@@ -310,6 +310,14 @@ html.in-ag .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .today .bar,.prog,.goalbar{height:4px}
 .heat{flex:1}
 h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;margin:32px 0 10px}
+
+/* stats and settings: plain figures and divided lines, not stacked boxes */
+#cards.cards{gap:0 16px}
+#cards .card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 16px}
+#cards .card span{font-size:15px}
+#v-prefs .prefs{gap:0}
+#v-prefs .row{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;min-height:64px}
+#v-prefs .row small{font-size:15px}
 </style>
 </head>
 <body>
@@ -1444,7 +1452,7 @@ function renderStats(){
   $('#statTitle').textContent=cur?`${cur} day streak`:'Stats';
   $('#cards').innerHTML=[
     [cur+(cur===1?' day':' days'),'Current streak','a'],[best+(best===1?' day':' days'),'Best streak',''],
-    [fmtDur(dt.get(dayKey(Date.now()))||0),'Today',''],[fmtHrs(week),'This week',''],
+    [fmtHrs(dt.get(dayKey(Date.now()))||0),'Today',''],[fmtHrs(week),'This week',''],
     [fmtHrs(total),'All time',''],[String(all.length),all.length===1?'Session':'Sessions','']
   ].map(([v,l,c])=>`<div class="card"><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   // bars
