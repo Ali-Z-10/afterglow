@@ -235,7 +235,7 @@ function draw() {
         const up = cfg.upgradeUrl;
         dlg.innerHTML = `<h2>Your plan</h2>
           <div class="plans"><div class="plan now"><b>Free</b><span class="small">Your current plan</span><p class="small">Courses, quizzes, focus time and the friends board.</p></div>
-          <div class="plan"><b>Plus</b><span class="small">${up ? "Available now" : "Coming soon"}</span><p class="small">More room for videos and more quizzes. We'll say here when it opens.</p>
+          <div class="plan"><b>Plus</b><span class="small">${up ? "Available now" : "Coming soon"}</span><p class="small">More room for videos and more quizzes. We'll post it here when it opens.</p>
           ${up ? `<a class="btn go" href="${up.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">Upgrade</a>` : ""}</div></div>
           <div class="btns"><button class="btn" type="button" data-a="back">Back</button></div>`;
       } else {

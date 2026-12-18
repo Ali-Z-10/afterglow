@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Focus · Afterglow</title>
 <meta name="description" content="Afterglow Focus: a study timer that records you while you work, with breaks and a daily goal.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-12%20-12%20124%20124%22%3E%3Crect%20x%3D%22-12%22%20y%3D%22-12%22%20width%3D%22124%22%20height%3D%22124%22%20rx%3D%2228%22%20fill%3D%22%23141312%22/%3E%3Cpath%20d%3D%22M30%2070A20%2020%200%200%201%2070%2070Z%22%20fill%3D%22%23f0b45a%22/%3E%3Cpath%20d%3D%22M18%2070A32%2032%200%200%201%2082%2070%22%20fill%3D%22none%22%20stroke%3D%22%23f0b45a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M6%2070A44%2044%200%200%201%2094%2070%22%20fill%3D%22none%22%20stroke%3D%22%23f0b45a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.28%22/%3E%3Cpath%20d%3D%22M4%2076H96%22%20stroke%3D%22%23f0b45a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-12%20-12%20124%20124%22%3E%3Crect%20x%3D%22-12%22%20y%3D%22-12%22%20width%3D%22124%22%20height%3D%22124%22%20rx%3D%2228%22%20fill%3D%22%23141312%22/%3E%3Cpath%20d%3D%22M15%2084L42%2023C45%2015%2055%2015%2058%2023%22%20fill%3D%22none%22%20stroke%3D%22%23f2eee8%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M56%2019L73%2058%22%20stroke%3D%22%23f2eee8%22%20stroke-width%3D%2215%22/%3E%3Cpath%20d%3D%22M30%2057H68%22%20stroke%3D%22%23f2eee8%22%20stroke-width%3D%229%22/%3E%3Cpath%20d%3D%22M67.5%2063L81.3%2057L83%2085Z%22%20fill%3D%22%23f0b45a%22%20stroke%3D%22%23f0b45a%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#141312">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -316,7 +316,7 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
 <div class="app">
   <header>
     
-    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 70A20 20 0 0 1 70 70Z" fill="#f0b45a"/><path d="M18 70A32 32 0 0 1 82 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M6 70A44 44 0 0 1 94 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".28"/><path d="M4 76H96" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 84L42 23C45 15 55 15 58 23" fill="none" stroke="#f2eee8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 19L73 58" stroke="#f2eee8" stroke-width="15"/><path d="M30 57H68" stroke="#f2eee8" stroke-width="9"/><path d="M67.5 63L81.3 57L83 85Z" fill="#f0b45a" stroke="#f0b45a" stroke-width="2" stroke-linejoin="round"/></svg>
     <h1>Focus</h1>
     <span class="pill" id="pill"><i></i><span>Connecting</span></span>
   </header>
@@ -374,7 +374,7 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
 
   <section id="v-history" hidden>
     <h2>History</h2>
-    <div class="acts" style="margin:0 0 14px"><button class="btn s p" id="watchBtn" hidden>Watch timelapses</button><button class="btn s" id="impBtn" hidden>Import from camera copy</button></div>
+    <div class="acts" style="margin:0 0 14px"><button class="btn s p" id="watchBtn" hidden>Watch timelapses</button><button class="btn s" id="impBtn" hidden>Import sessions</button></div>
     <span id="impRow" hidden></span>
     <div id="hist"></div>
   </section>
@@ -422,13 +422,13 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
       <div class="row"><label for="sndT">Sounds<small>A chime when a goal or Pomodoro round ends</small></label><span class="sw"><input type="checkbox" id="sndT"><i></i></span></div>
       <div class="row"><label for="darkT">Dark screen<small>During a session the screen goes black after 15 seconds untouched, to save battery. The timer and camera keep going. Tap to wake.</small></label><span class="sw"><input type="checkbox" id="darkT"><i></i></span></div>
       <div class="row"><label for="clT">Checklist before a session<small>Water and the rest, with an optional 5 minutes to clear your mind</small></label><span class="sw"><input type="checkbox" id="clT"><i></i></span></div>
-      <div class="row"><label for="actT">Activity check<small>After each filmed session, Claude looks at 16 frames and tells studying, phone, eating, goofing off and away apart.</small></label><span class="sw"><input type="checkbox" id="actT"><i></i></span></div>
+      <div class="row"><label for="actT">Activity check<small>After each filmed session, Claude looks at 16 frames and sorts your time into studying, phone, eating, goofing off or away.</small></label><span class="sw"><input type="checkbox" id="actT"><i></i></span></div>
       <div class="row"><label>Subjects<small>Pick one when you start a session or edit one in History, and Stats shows your time for each. Tap a subject here to remove it.</small></label></div>
       <div class="subj" id="subjPrefs" role="group" aria-label="Subjects" style="margin:-4px 0 12px"></div>
       <div class="row"><label>Tips<small>The short notes that point at what to do next</small></label><button class="chip" id="tipsBtn">Show again</button></div>
       <div class="row"><label>Sync<small id="syncInfo">Checking…</small></label></div>
       <div class="row" id="ghRow" hidden><label>GitHub sync<small id="ghInfo"></small></label><span class="chips2"><button class="chip" id="ghEdit" hidden>Key</button><button class="chip" id="ghBtn">Set up</button></span></div>
-      <div class="row" id="sendAllRow" hidden><label>Export<small id="sendAllInfo">Saves your unsent sessions and their videos into one file. In your other copy of Afterglow, go to History and tap Import.</small></label><button class="chip" id="sendAllBtn">Send</button></div>
+      <div class="row" id="sendAllRow" hidden><label>Export<small id="sendAllInfo">Saves your unsent sessions and their videos into one file. Open Afterglow wherever you want them, go to History and tap Import.</small></label><button class="chip" id="sendAllBtn">Send</button></div>
       <div class="row"><label>Video storage<small id="storeInfo">Videos sync with your sessions.</small></label></div>
       <div class="row" id="instRow" hidden><label>Computer app<small>Open Afterglow in its own window with its own icon.</small></label><button class="chip" id="instBtn">Install</button></div>
     </div>
@@ -1169,7 +1169,7 @@ async function makeSticker(s){
   let lab=s.label||'Locked in';while(x.measureText(lab).width>W-180&&lab.length>3)lab=lab.slice(0,-2);if(lab!==(s.label||'Locked in'))lab+='…';
   x.fillText(lab,W/2,y);y+=74;
   x.fillStyle='#8f8b85';x.font='500 40px "Schibsted Grotesk",system-ui,sans-serif';
-  x.fillText(new Date(s.start).toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})+' · Afterglow',W/2,y);
+  x.fillText(new Date(s.start).toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})+', Afterglow',W/2,y);
   return await new Promise(r=>c.toBlob(r,'image/png'));
 }
 
@@ -1202,7 +1202,7 @@ function openSheet(s,opt={}){
   if(s.mode==='pomo'&&s.pomo)bits.push(`${s.pomo.done} of ${s.pomo.rounds} rounds`);
   if(s.mode==='goal'&&s.goalMin)bits.push(`${s.goalMin} min goal${s.completed?' reached':''}`);
   bits.push(s.device==='phone'?'on phone':s.device==='tablet'?'on tablet':'on laptop');
-  $('#shMeta').textContent=bits.join(' · ');
+  $('#shMeta').textContent=bits.join(', ');
   $('#shLabel').value=s.label||'';drawSubj($('#shSubj'),s.subject||'');
   $('#shPlace').value=s.place||'';const pl=new Set();for(const x of Store.sessions.values())if(x.place)pl.add(x.place);$('#placeList').innerHTML=[...pl].slice(0,30).map(p=>`<option value="${esc(p)}">`).join('');
   renderAct(s);
@@ -1301,12 +1301,12 @@ function drawClock(){
   const f=focusMs();
   if(S.phase==='break'){
     el.textContent=fmtClock(Math.max(0,S.paused?S.breakLeft:S.breakEnd-Date.now()));
-    sub.textContent=S.breakKind==='sched'?`${S.breakName} break`:S.mode==='pomo'?`Break · next is round ${S.round+1} of ${S.pomo.rounds}`:'Short break';
+    sub.textContent=S.breakKind==='sched'?`${S.breakName} break`:S.mode==='pomo'?`Break, next is round ${S.round+1} of ${S.pomo.rounds}`:'Short break';
   }
   else if(S.mode==='goal'){el.textContent=fmtClock(S.goalMs-f);sub.textContent=`${fmtDur(f)} of ${Math.round(S.goalMs/MIN)} min`}
-  else if(S.mode==='pomo'){el.textContent=fmtClock(S.pomo.focus*MIN-(f-S.roundBase));sub.textContent=`Round ${S.round} of ${S.pomo.rounds} · ${fmtDur(f)} total`}
+  else if(S.mode==='pomo'){el.textContent=fmtClock(S.pomo.focus*MIN-(f-S.roundBase));sub.textContent=`Round ${S.round} of ${S.pomo.rounds}, ${fmtDur(f)} total`}
   else{el.textContent=fmtClock(f);sub.textContent=S.label?S.label:'Focus'}
-  if(S.paused)sub.textContent='Paused · '+sub.textContent;
+  if(S.paused)sub.textContent='Paused. '+sub.textContent;
   const rec=$('#rec');
   if(S.live){rec.style.display='flex';const going=!S.paused&&S.phase==='focus'&&Cam.live();rec.classList.toggle('paused',!going);$('#recTxt').textContent=going?'REC':S.phase==='break'?'Break':!Cam.live()?'Camera paused':'Paused'}
   else rec.style.display='none';
@@ -1363,7 +1363,7 @@ function drawBreaks(){
   $('#shortRow').hidden=pomo;$('#optShort').hidden=pomo||!st.shortBreak;
   setVal('#se',st.shortEvery);setVal('#sl',st.shortLen);
   $('#brkSum').textContent=[pomo?'Pomodoro sets the short ones':st.shortBreak?`${st.shortLen} min every ${st.shortEvery}`:'Short breaks off',sc.length?`${sc.length} set time${sc.length>1?'s':''}`:''].filter(Boolean).join(', ');
-  $('#schedList').innerHTML=sc.map(b=>`<div class="sc"><span>${esc(b.at)} · ${esc(b.name)} · ${Math.min(30,+b.min||0)} min</span><button data-sc="${esc(b.id)}" aria-label="Remove ${esc(b.name)}">×</button></div>`).join('');
+  $('#schedList').innerHTML=sc.map(b=>`<div class="sc"><span>${esc(b.at)}, ${esc(b.name)}, ${Math.min(30,+b.min||0)} min</span><button data-sc="${esc(b.id)}" aria-label="Remove ${esc(b.name)}">×</button></div>`).join('');
 }
 $('#scAdd').onclick=()=>{
   const name=$('#scName').value.trim(),at=$('#scAt').value,min=Math.round(+$('#scMin').value);
@@ -1463,7 +1463,7 @@ function renderStats(){
   const hm=Array.from({length:7},()=>Array(24).fill(0));
   for(const s of all)for(let [a,b] of segsOf(s)){while(a<b){const d=new Date(a);const nh=new Date(a);nh.setMinutes(60,0,0);const e=Math.min(b,nh.getTime());hm[(d.getDay()+6)%7][d.getHours()]+=e-a;a=e}}
   const hmax=Math.max(1,...hm.flat());const dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  let h='';for(let r=0;r<7;r++)for(let c=0;c<24;c++)h+=`<i title="${dn[r]} ${c}:00 · ${esc(fmtDur(hm[r][c]))}" style="background:${heatColor(hm[r][c],hmax)}"></i>`;
+  let h='';for(let r=0;r<7;r++)for(let c=0;c<24;c++)h+=`<i title="${dn[r]} ${c}:00, ${esc(fmtDur(hm[r][c]))}" style="background:${heatColor(hm[r][c],hmax)}"></i>`;
   $('#hrs').innerHTML=h;
   $('#hlab').innerHTML=Array.from({length:24},(_,i)=>`<span>${i%6===0?(i===0?'12a':i===12?'12p':i<12?i+'a':(i-12)+'p'):''}</span>`).join('');
   renderActStats(all);
@@ -1475,7 +1475,7 @@ function renderStats(){
     if(!k&&s.label){const m=subs.find(t=>t.toLowerCase()===s.label.trim().toLowerCase());if(m)k=m}
     k=k||'No subject';lm.set(k,(lm.get(k)||0)+s.focusMs);stot+=s.focusMs}
   const top=[...lm].sort((a,b)=>(a[0]==='No subject')-(b[0]==='No subject')||b[1]-a[1]).slice(0,12);const lmax=Math.max(1,...top.map(t=>t[1]));
-  $('#lbls').innerHTML=top.length&&!(top.length===1&&top[0][0]==='No subject')?top.map(([k,v])=>`<div><span title="${esc(k)}">${esc(k)}</span><i style="width:${Math.max(3,v/lmax*100)}%"></i><em>${esc(fmtHrs(v))}${stot?' · '+Math.round(v/stot*100)+'%':''}</em></div>`).join(''):`<p class="small">${top.length?'None of these sessions has a subject yet. ':''}Pick a subject when you start a session, or tap a session in History to set one.</p>`;
+  $('#lbls').innerHTML=top.length&&!(top.length===1&&top[0][0]==='No subject')?top.map(([k,v])=>`<div><span title="${esc(k)}">${esc(k)}</span><i style="width:${Math.max(3,v/lmax*100)}%"></i><em>${esc(fmtHrs(v))}${stot?', '+Math.round(v/stot*100)+'%':''}</em></div>`).join(''):`<p class="small">${top.length?'None of these sessions has a subject yet. ':''}Pick a subject when you start a session, or tap a session in History to set one.</p>`;
 }
 let sRange='all';
 $('#subjTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sRange=b.dataset.sr;for(const x of $$('#subjTabs button'))x.setAttribute('aria-pressed',x===b);renderStats()};
@@ -1519,7 +1519,7 @@ const Feed={urls:[],active:null,raf:0,
     const list=Store.list().filter(s=>s.clip);if(!list.length){toast('No timelapses yet.');return}
     const sv=$('#shVid');if(sv&&!sv.paused)sv.pause();
     const f=$('#feed');
-    f.innerHTML=list.map(s=>`<div class="fi" data-sid="${esc(s.id)}"><video playsinline muted loop preload="none"></video><div class="cap"><b>${esc(s.label||'Focus session')}</b><span>${esc([s.subject,fmtDay(s.start)+' '+fmtTime(s.start),fmtDur(s.focusMs)].filter(Boolean).join(' · '))}</span></div><p class="fmsg" hidden></p><span class="fpz" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>`).join('');
+    f.innerHTML=list.map(s=>`<div class="fi" data-sid="${esc(s.id)}"><video playsinline muted loop preload="none"></video><div class="cap"><b>${esc(s.label||'Focus session')}</b><span>${esc([s.subject,fmtDay(s.start)+' '+fmtTime(s.start),fmtDur(s.focusMs)].filter(Boolean).join(', '))}</span></div><p class="fmsg" hidden></p><span class="fpz" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>`).join('');
     f.hidden=false;$('#feedX').hidden=false;$('#feedHint').hidden=list.length<2;document.documentElement.style.overflow='hidden';
     const startEl=startId&&/^[a-z0-9]{6,40}$/i.test(startId)?f.querySelector(`[data-sid="${startId}"]`):null;
     this.active=null;f.scrollTop=startEl?startEl.offsetTop:0;
@@ -1580,7 +1580,7 @@ function renderHistory(){
     const k=dayKey(s.start);
     if(k!==lastDay){if(lastDay)out+='</div>';out+=`<div class="day"><h4><span>${esc(fmtDay(s.start))}</span><span>${esc(fmtDur(dt.get(k)||0))}</span></h4>`;lastDay=k}
     const th=s.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s.thumb)?`<img class="th" alt="" src="${s.thumb}">`:`<span class="th">${s.camera?ICON_CAM:ICON_CAMOFF}</span>`;
-    out+=`<button class="item" data-sid="${esc(s.id)}">${th}<span class="m"><b>${esc(s.label||'Focus session')}</b><small>${s.subject?esc(s.subject)+' · ':''}${actMost(s)?esc(MOST[actMost(s)].toLowerCase())+' · ':''}${esc(fmtTime(s.start))} · ${esc(MODES[s.mode]||'Focus')}${s.clip?' · video':''}${s._local||(GH.on()&&(s._dirty||s._ghr!==GH.cfg.repo))?' · not synced yet':''}</small></span><span class="d">${esc(fmtDur(s.focusMs))}</span></button>`;
+    out+=`<button class="item" data-sid="${esc(s.id)}">${th}<span class="m"><b>${esc(s.label||'Focus session')}</b><small>${s.subject?esc(s.subject)+', ':''}${actMost(s)?esc(MOST[actMost(s)].toLowerCase())+', ':''}${esc(fmtTime(s.start))}, ${esc(MODES[s.mode]||'Focus')}${s.clip?' · video':''}${s._local||(GH.on()&&(s._dirty||s._ghr!==GH.cfg.repo))?' · not synced yet':''}</small></span><span class="d">${esc(fmtDur(s.focusMs))}</span></button>`;
   }
   $('#hist').innerHTML=out+'</div>';
 }
@@ -1704,9 +1704,9 @@ function renderActStats(all){
   const tot={};let n=0;
   for(const s of all){const seq=s.activity&&Array.isArray(s.activity.seq)?s.activity.seq.filter(k=>ACTK[k]):[];if(!seq.length)continue;n++;for(const [k,,,f] of actShares(seq))tot[k]=(tot[k]||0)+s.focusMs*f}
   const el=$('#actStats');
-  if(!n){el.innerHTML='<p class="small">Film a session and Claude will tell how much of it was studying, phone, eating, goofing off or away.</p>';return}
+  if(!n){el.innerHTML='<p class="small">Film a session and Claude will tell you how much of it was studying, phone, eating, goofing off or away.</p>';return}
   const sum=Object.values(tot).reduce((a,b)=>a+b,0)||1;
-  el.innerHTML=`<div class="act">${ACT.filter(a=>tot[a[0]]).map(([k,l,col])=>`<i style="background:${col};flex:${(tot[k]/sum).toFixed(4)}" title="${esc(l)}"></i>`).join('')}</div><div class="actk">${ACT.filter(a=>tot[a[0]]).map(([k,l,col])=>`<span><b style="background:${col}"></b>${esc(l)} ${Math.round(tot[k]/sum*100)}% · ${esc(tot[k]<HOUR?fmtDur(tot[k]):fmtHrs(tot[k]))}</span>`).join('')}</div><p class="small">From ${n} filmed session${n===1?'':'s'}.</p>`;
+  el.innerHTML=`<div class="act">${ACT.filter(a=>tot[a[0]]).map(([k,l,col])=>`<i style="background:${col};flex:${(tot[k]/sum).toFixed(4)}" title="${esc(l)}"></i>`).join('')}</div><div class="actk">${ACT.filter(a=>tot[a[0]]).map(([k,l,col])=>`<span><b style="background:${col}"></b>${esc(l)} ${Math.round(tot[k]/sum*100)}%, ${esc(tot[k]<HOUR?fmtDur(tot[k]):fmtHrs(tot[k]))}</span>`).join('')}</div><p class="small">From ${n} filmed session${n===1?'':'s'}.</p>`;
 }
 setTimeout(()=>{getSample().then(()=>{if(cur)sheetButtons()})},1500);
 /* desktop app icon (only inside the installed Lockin window) */
@@ -1741,7 +1741,7 @@ async function exportSessions(list){
   const blob=new Blob([JSON.stringify({app:'lockin',v:1,made:Date.now(),items})],{type:'application/json'});
   const d=new Date();await saveFile(blob,`afterglow-sessions-${dayKey(d)}-${pad(d.getHours())}${pad(d.getMinutes())}.json`);
   for(const s of list){s.sent=Date.now();await Store.save(s)}
-  toast(list.length===1?'Saved. Now import it from History in your other copy of Afterglow.':`Saved ${list.length} sessions. Now import them from History in your other copy of Afterglow.`);
+  toast(list.length===1?'Saved. Now open Afterglow where you want it and import it from History.':`Saved ${list.length} sessions. Now open Afterglow where you want them and import from History.`);
 }
 $('#shSend').onclick=async()=>{const s=cur;if(!s)return;$('#shSend').disabled=true;try{await exportSessions([s])}catch(e){toast("Couldn't make the file.")}$('#shSend').disabled=false;sheetButtons()};
 $('#sendAllBtn').onclick=async()=>{const list=[...Store.sessions.values()].filter(x=>!x.sent);if(!list.length)return;$('#sendAllBtn').disabled=true;try{await exportSessions(list)}catch(e){toast("Couldn't make the file.")}renderPrefs()};
@@ -1971,7 +1971,7 @@ function render(){
   const p=$('#pill'),gon=GH.on();p.className='pill '+(Store.mode==='cloud'||(gon&&GH.state!=='error')?'ok':(Store.mode==='local'&&Store.inClaude())||(gon&&GH.state==='error')?'warn':'');
   p.lastElementChild.textContent=Store.mode==='cloud'?'Synced':Store.mode==='connecting'?'Connecting':Store.inClaude()?'Offline':gon?(GH.state==='error'?'Sync problem':GH.state==='syncing'?'Syncing':'Synced'):'This device';
   if(!$('#v-focus').hidden){if(!S)renderFocus();else drawClock();checkRecover();const t=todayMs(),g=Store.settings.dailyGoal*MIN;$('#todayBar').style.width=Math.min(100,g?t/g*100:0)+'%';$('#todayTxt').textContent=`Today ${fmtDur(t)}`}
-  $('#impRow').hidden=false;$('#impBtn').hidden=false;$('#impBtn').textContent=Store.inClaude()?'Import from camera copy':'Import from file';
+  $('#impRow').hidden=false;$('#impBtn').hidden=false;$('#impBtn').textContent=Store.inClaude()?'Import sessions':'Import from file';
   if(!$('#v-history').hidden)renderHistory();
   if(!$('#v-stats').hidden)renderStats();
   if(!$('#v-prefs').hidden)renderPrefs();
