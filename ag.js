@@ -318,7 +318,7 @@ function addToday() {
   const d = document.createElement("details"); d.className = "howto";
   d.innerHTML = `<summary>How this works</summary><ul>
     <li>${starFor(0)}<span>Each star is one topic. A small grey-blue dot hasn't been tested yet.</span></li>
-    <li>${starFor(2)}<span>Better quiz results take it from red through orange and gold to white.</span></li>
+    <li>${starFor(2)}<span>Better quiz results move it up: shaky, getting there, solid, strong, locked in.</span></li>
     <li>${starFor(5)}<span>Four points means strong or locked in.</span></li>
     <li>${starFor(2, "studied")}<span>A ring means 25 minutes or more of focus on it. Time never changes a star's colour, only results do.</span></li>
     <li>${starFor(3)}<span>Start the next topic, or focus on it first and check yourself after.</span></li>
