@@ -186,6 +186,35 @@ function draw() {
           <span class="err" role="alert"></span><p class="small" role="status"></p>
           <div class="btns"><button class="btn go" type="submit">Save password</button><button class="btn" type="button" data-a="back">Back</button></div></form>`;
         const form = q("form"); form.onsubmit = changePassword; form.password.oninput = rules; rules(); setTimeout(() => form.password.focus(), 0);
+      } else if (pane === "settings") {
+        const th = jget("ag.theme") || "dark", gl = jget("ag.goal") ?? 60;
+        dlg.innerHTML = `<h2>Look and daily goal</h2>
+          <fieldset class="seg"><legend>Appearance</legend>${[["dark", "Dark"], ["light", "Light"], ["auto", "Match my device"]].map(([v, n]) => `<label><input type="radio" name="theme" value="${v}"${th === v ? " checked" : ""}><span>${n}</span></label>`).join("")}</fieldset>
+          <label class="f">Daily focus goal<select name="goal">${[[0, "No goal"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [90, "1.5 hours"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"]].map(([v, n]) => `<option value="${v}"${gl === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+          <p class="small">The goal shows as a bar next to your focus time.</p>
+          <div class="btns"><button class="btn go" type="button" data-a="back">Done</button></div>`;
+        dlg.querySelectorAll("[name=theme]").forEach(r => r.onchange = () => { jset("ag.theme", r.value); window.AG_THEME?.(); });
+        q("[name=goal]").onchange = e => { jset("ag.goal", +e.target.value); try { route(); } catch (x) {} };
+      } else if (pane === "feedback") {
+        dlg.innerHTML = `<h2>Send feedback</h2>
+          <form class="fbform"><label class="f">What's working, what isn't, what's missing?<textarea name="m" rows="5" maxlength="2000" required></textarea></label>
+          <span class="err" role="alert"></span><p class="small" role="status"></p>
+          <div class="btns"><button class="btn go" type="submit">Send</button><button class="btn" type="button" data-a="back">Back</button></div></form>`;
+        q("form").onsubmit = sendFeedback;
+      } else if (pane === "del") {
+        dlg.innerHTML = `<h2>Delete my account</h2>
+          <p class="small">This permanently removes your account and everything synced to it: courses, focus sessions and friend details. It can't be undone. Videos and textbooks on this device are not touched. Download your data first if you want a copy.</p>
+          <form class="delform"><label class="f">Type your email to confirm<input name="e" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+          <span class="err" role="alert"></span>
+          <div class="btns"><button class="btn danger" type="submit" disabled>Delete forever</button><button class="btn" type="button" data-a="back">Keep my account</button></div></form>`;
+        const f = q("form"); f.e.oninput = () => { q("[type=submit]").disabled = f.e.value.trim().toLowerCase() !== auth.email.toLowerCase(); };
+        f.onsubmit = deleteMe;
+      } else if (pane === "email") {
+        dlg.innerHTML = `<h2>Change email</h2>
+          <form class="emform"><label class="f">New email<input name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
+          <span class="err" role="alert"></span><p class="small" role="status">We'll send a confirmation link to the new address.</p>
+          <div class="btns"><button class="btn go" type="submit">Send link</button><button class="btn" type="button" data-a="back">Back</button></div></form>`;
+        q("form").onsubmit = changeEmail;
       } else if (pane === "plan") {
         const up = cfg.upgradeUrl;
         dlg.innerHTML = `<h2>Your plan</h2>
@@ -196,7 +225,7 @@ function draw() {
       } else {
         dlg.innerHTML = `<h2>Your account</h2><p class="who"></p><p class="small" role="status"></p>
           <p class="small">Courses and focus time follow your account. Videos and textbooks stay on this device.</p>
-          <div class="rows"><button class="btn" data-a="pw">Change password</button><button class="btn" data-a="plan">Upgrade your plan</button><button class="btn" data-a="tour">Take the tour again</button></div>
+          <div class="rows"><button class="btn" data-a="settings">Look and daily goal</button><button class="btn" data-a="pw">Change password</button><button class="btn" data-a="email">Change email</button><button class="btn" data-a="plan">Upgrade your plan</button><button class="btn" data-a="export">Download my data</button><button class="btn" data-a="tour">Take the tour again</button><button class="btn" data-a="feedback">Send feedback</button><button class="btn" data-a="outall">Sign out everywhere</button><a class="btn" href="privacy.html" target="_blank" rel="noopener">Privacy</a><button class="btn danger" data-a="del">Delete my account</button></div>
           <div class="btns"><button class="btn go" data-a="close">Done</button><button class="btn" data-a="sync">Sync now</button><button class="btn" data-a="out">Sign out</button></div>`;
         q(".who").textContent = auth.email;
       }
@@ -217,6 +246,7 @@ function draw() {
       <div class="bot"></div>
       <span class="err" role="alert"></span>
       <button class="btn go" type="submit">${up ? "Create account" : "Sign in"}</button>
+      ${up ? "" : `<p class="swap"><button class="lnk" type="button" data-a="forgot">Forgot your password?</button></p>`}
       <p class="swap">${up ? "Already have an account?" : "New here?"} <button class="lnk" type="button" data-a="swap">${up ? "Sign in" : "Create an account"}</button></p>
       <div class="safe">${LOCK}<p>Sent over an encrypted connection. Your password is stored scrambled, never as text. We don't sell your email. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></div></form></div>`;
     const form = q("form");
@@ -261,16 +291,70 @@ async function changePassword(e) {
   } catch (x) { err.textContent = x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; }
   finally { rules(); }
 }
+async function changeEmail(e) {
+  e.preventDefault();
+  const form = e.target, go = q("[type=submit]"), err = q(".err"), st = q("[role=status]");
+  go.disabled = true; err.textContent = "";
+  try { await call("/auth/v1/user", { method: "PUT", token: await token(), body: { email: form.email.value.trim() } }); st.textContent = "Check the new address for a confirmation link."; }
+  catch (x) { err.textContent = x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; }
+  finally { go.disabled = false; }
+}
+async function sendFeedback(e) {
+  e.preventDefault();
+  const form = e.target, go = q("[type=submit]"), err = q(".err"), st = q("[role=status]");
+  go.disabled = true; err.textContent = "";
+  try { await call("/rest/v1/ag_feedback", { method: "POST", token: await token(), prefer: "return=minimal", body: { message: form.m.value.trim() } }); form.m.value = ""; st.textContent = "Sent. Thank you."; }
+  catch (x) { err.textContent = x.status === 404 ? "Feedback isn't switched on yet." : x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; }
+  finally { go.disabled = false; }
+}
+async function deleteMe(e) {
+  e.preventDefault();
+  const go = q("[type=submit]"), err = q(".err"); go.disabled = true; err.textContent = "";
+  try {
+    await call("/rest/v1/rpc/ag_delete_me", { method: "POST", token: await token(), body: {} });
+    for (const k of ["ag.sync", "ag.hadAccount"]) localStorage.removeItem(k);
+    signedOut();
+  } catch (x) { err.textContent = x.status === 404 ? "Account deletion isn't switched on yet." : x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; go.disabled = false; }
+}
+async function forgot() {
+  const err = q(".err"), email = q("[name=email]").value.trim();
+  if (!email) { err.textContent = "Type your email above first, then press Forgot your password."; return; }
+  if (cfg.turnstileSiteKey && !proof) { err.textContent = "Finish the security check first."; return; }
+  try {
+    await call("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", body: { email, ...(proof && { gotrue_meta_security: { captcha_token: proof } }) } });
+    err.textContent = "If that email has an account, a reset link is on its way.";
+  } catch (x) { err.textContent = x instanceof TypeError ? "Couldn't reach the server. Check your internet." : x.message; }
+  finally { if (widget !== null) { proof = ""; window.turnstile.reset(widget); } }
+}
+async function exportData() {
+  const db = await openDB(), items = await localItems(db); db.close();
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), email: auth.email, items: Object.fromEntries(items) }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "afterglow-my-data.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// arriving from a password-reset email: the link carries a one-time session in the address
+(async () => {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("type") !== "recovery" || !h.get("access_token")) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const user = await call("/auth/v1/user", { token: h.get("access_token") });
+    keep({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_in: +h.get("expires_in") || 3600, user });
+    jset("ag.hadAccount", 1); pane = "pw"; dlg.dataset.view = ""; if (dlg.open) dlg.close(); dlg.showModal(); draw(); sync();
+  } catch (x) { console.warn("recovery", x); }
+})();
 dlg.onclick = async e => {
   const a = e.target.dataset.a;
   if (a === "close" || (e.target === dlg && auth)) { if (auth) dlg.close(); }
-  else if (a === "pw" || a === "plan" || a === "back") { pane = a === "back" ? "me" : a; draw(); }
+  else if (["pw", "email", "plan", "settings", "feedback", "del"].includes(a) || a === "back") { pane = a === "back" ? "me" : a; dlg.dataset.view = ""; draw(); }
   else if (a === "tour") { dlg.close(); window.AG?.startTour?.(); }
   else if (a === "eye") {
     const i = q("[name=password]"), show = i.type === "password";
     i.type = show ? "text" : "password"; e.target.textContent = show ? "Hide" : "Show"; e.target.setAttribute("aria-pressed", show);
   }
   else if (a === "swap") { mode = mode === "in" ? "up" : "in"; draw(); }
+  else if (a === "forgot") forgot();
+  else if (a === "export") exportData();
+  else if (a === "outall") { const t = auth && auth.access; await sync().catch(() => {}); signedOut(); if (t) call("/auth/v1/logout?scope=global", { method: "POST", token: t }).catch(() => {}); }
   else if (a === "sync") sync();
   else if (a === "out") {
     await sync().catch(() => {});
@@ -281,7 +365,7 @@ dlg.onclick = async e => {
 opener.onclick = () => { dlg.dataset.view = ""; pane = "me"; if (!dlg.open) dlg.showModal(); draw(); if (auth) sync(); };
 // nothing works until you're signed in, so the sign-in screen can't be closed
 dlg.addEventListener("cancel", e => { if (!auth) e.preventDefault(); });
-function gate() { if (auth || dlg.open) return; dlg.dataset.view = ""; mode = jget("ag.hadAccount") ? "in" : "up"; dlg.showModal(); draw(); }
+function gate() { if (auth || dlg.open) return; dlg.dataset.view = ""; mode = /[?&]join=/.test(location.search) ? "up" : /[?&]in=/.test(location.search) ? "in" : jget("ag.hadAccount") ? "in" : "up"; dlg.showModal(); draw(); }
 gate();
 draw();
 if (auth) sync();

@@ -186,6 +186,11 @@ async function rpc(name, body) {
   if (!r.ok) throw new Error(r.status);
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
+function goalHtml() {
+  const g = jget("ag.goal") ?? 60; if (!g) return "";
+  const pct = Math.min(100, Math.round(today / (g * MIN) * 100));
+  return `<p class="small muted">${pct >= 100 ? "Daily goal reached" : `${pct}% of your ${g >= 60 ? (g / 60) + (g === 60 ? " hour" : " hours") : g + " minute"} goal`}</p><div class="goalbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
+}
 // together.js sends this week's time and streak in one call
 async function publish() { if (boardOn && me() && window.AGT) await AGT.publish(lastList, { week, streak }).catch(() => {}); }
 async function drawBoard() {
@@ -241,6 +246,7 @@ function addToday() {
     ${planetsHtml()}</div>
     <span class="lbl">Your focus</span>
     <div class="figs"><div><b>${dur(today)}</b><span>focused today</span></div><div><b>${dur(week)}</b><span>this week</span></div></div>
+    ${goalHtml()}
     <div class="btns">${nx ? `<button class="btn go" id="f-next">Focus on ${esc(nx.id)}</button>` : ""}<button class="btn" id="f-free">Open the focus timer</button></div>
     <span class="lbl">Friends</span><div class="pgrp" id="friends"></div>`;
   col.appendChild(sec);
