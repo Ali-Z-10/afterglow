@@ -404,7 +404,7 @@ html[data-theme=light] .btn.go:hover { background:#000; border-color:#000; }
   <header class="app">
     <div class="bar1"><span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 70A20 20 0 0 1 70 70Z" fill="#f0b45a"/><path d="M18 70A32 32 0 0 1 82 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M6 70A44 44 0 0 1 94 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".28"/><path d="M4 76H96" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" fill="none"/></svg>Afterglow</span><a class="switch" id="switch" href="#courses">Courses</a></div>
     <nav class="tabs" id="tabs" aria-label="Sections">
-      <a href="#today" id="nav-today">Today</a><a href="#sky" id="nav-sky">Sky</a><a href="#quiz" id="nav-quiz">Quiz</a><a href="#focus" id="nav-focus">Focus</a><a href="#log" id="nav-log">Log</a>
+      <a href="#today" id="nav-today">Today</a><a href="#sky" id="nav-sky">Sky</a><a href="#quiz" id="nav-quiz">Quiz</a><a href="#focus" id="nav-focus">Focus</a><a href="#friends" id="nav-friends">Friends</a><a href="#log" id="nav-log">Log</a>
     </nav>
   </header>
   <main id="main"></main>
@@ -600,11 +600,11 @@ function route() {
   if (window.AG && AG.route(r)) return;
   if (r === "focus") return;
   if (!course() && r !== "courses") r = "courses";
-  if (!["today", "sky", "quiz", "log", "courses"].includes(r)) { if (r) { ["today", "sky", "quiz", "log"].forEach(n => $("nav-" + n).setAttribute("aria-current", "false")); $("main").innerHTML = `<section class="setupwrap"><div class="panel"><h2>That page isn’t here</h2><p class="muted">The link may be old or mistyped.</p><div class="btns"><a class="btn go" href="#today">Back to Today</a></div></div></section>`; $("tabs").hidden = !course(); return; } r = "today"; }
-  ["today", "sky", "quiz", "log"].forEach(n => $("nav-" + n).setAttribute("aria-current", n === r ? "page" : "false"));
+  if (!["today", "sky", "quiz", "log", "friends", "courses"].includes(r)) { if (r) { ["today", "sky", "quiz", "log", "friends"].forEach(n => $("nav-" + n).setAttribute("aria-current", "false")); $("main").innerHTML = `<section class="setupwrap"><div class="panel"><h2>That page isn’t here</h2><p class="muted">The link may be old or mistyped.</p><div class="btns"><a class="btn go" href="#today">Back to Today</a></div></div></section>`; $("tabs").hidden = !course(); return; } r = "today"; }
+  ["today", "sky", "quiz", "log", "friends"].forEach(n => $("nav-" + n).setAttribute("aria-current", n === r ? "page" : "false"));
   $("tabs").hidden = !course();
   $("switch").innerHTML = course() ? `<span style="overflow:hidden;text-overflow:ellipsis">${esc(course().title)}</span>${I.down}` : "Courses";
-  const m = $("main"), draw = () => ({ today: renderToday, sky: renderSky, quiz: renderQuiz, log: renderLog, courses: renderCourses })[r]();
+  const m = $("main"), draw = () => ({ today: renderToday, sky: renderSky, quiz: renderQuiz, log: renderLog, friends: () => renderFriends(), courses: renderCourses })[r]();
   clearTimeout(routeT); m.classList.remove("leaving", "diving");
   if (r !== lastRoute) {
     const prevRoute = lastRoute, swap = (lastRoute === "today" && r === "sky") || (lastRoute === "sky" && r === "today"); lastRoute = r; m.classList.remove("enter", "swap"); void m.offsetWidth;
@@ -829,7 +829,7 @@ function renderQuiz() {
   $("phGo").onclick = () => photoCheck(c, t);
   getSample().then(async smp => {
     if (!$("aiPanel")) return;
-    if (!smp) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server under Courses. You can still log paper practice below."; ["aiCheck", "aiStd", "aiHard", "aiLearn"].forEach(i => $(i).disabled = true); return; }
+    if (!smp) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server in your account settings. You can still log paper practice below."; ["aiCheck", "aiStd", "aiHard", "aiLearn"].forEach(i => $(i).disabled = true); return; }
     const lim = await smp.limits().catch(() => null); if (lim?.images && $("phPanel")) $("phPanel").hidden = false;
     if (auto) auto === "check" && s.n ? aiQuiz(c, t, 3, false, "quick check") : aiQuiz(c, t, 5, false, "practice quiz");
   });
@@ -965,7 +965,7 @@ function renderCourses() {
       <label class="f" for="f-level" style="max-width:calc(320px * var(--k))">Level<select id="f-level"><option>Grade 9 or 10</option><option>Grade 11 or 12</option><option selected>University, first year</option><option>University, upper year</option><option>Other</option></select></label>
       <details><summary>No files? Paste text instead</summary><textarea id="f-paste" placeholder="Topics, chapters, test dates, practice problems..."></textarea></details>
       <div class="btns">${window.claude || (window.AG && AG.server()) ? `<button class="btn go" id="build">Build my course</button><button class="btn" id="example">Try the example</button>` : `<button class="btn go" id="example">Try the example</button><button class="btn" id="build">Build my course</button>`}<span class="small dim" id="buildStatus"></span></div>
-      ${window.claude || (window.AG && AG.server()) ? "" : `<p class="small muted">Building from files needs your own Claude server, set up below. The example and "from a list" work right away.</p>`}
+      ${window.claude || (window.AG && AG.server()) ? "" : `<p class="small muted">Building from files needs your own Claude server, set up in account settings. The example and "from a list" work right away.</p>`}
       <span class="err" id="buildErr"></span>
       <p class="small dim">Everything stays in this browser on this device. If you connect your own server, your files go through it to Claude only to build courses and mark work, and a textbook chapter goes with each quiz that uses it. Clearing your browser data erases your progress.</p></section></div>`;
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { store.current = b.dataset.open; save(); skyGroup = null; go("today"); });
@@ -1026,7 +1026,7 @@ async function buildCourse() {
   const toc = window.AGB ? AGB.toc() : "";
   if (!good.length && !pasted && !toc) { $("buildErr").textContent = "Upload at least one file first, like your syllabus or course outline."; return; }
   const sample = await getSample();
-  if (!sample) { $("buildErr").textContent = "Building from files needs your own Claude server, set up below. You can still make a course from a list."; return; }
+  if (!sample) { $("buildErr").textContent = "Building from files needs your own Claude server, set up in account settings. You can still make a course from a list."; return; }
   let images = good.flatMap(u => u.images), dropped = 0;
   if (images.length) { const lim = await sample.limits().catch(() => null), max = lim?.images ? lim.images.maxCount : 0; dropped = Math.max(0, images.length - max); images = images.slice(0, max); }
   let budget = TOTAL, material = "";

@@ -48,25 +48,31 @@ function streakNow() {
 
 /* ---------- planets: earned by covering topics (each one quizzed or practised at least once) ---------- */
 const disc = (fill, extra) => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="pc${fill.slice(1)}"><circle cx="32" cy="32" r="20"/></clipPath></defs><circle cx="32" cy="32" r="20" fill="${fill}"/><g clip-path="url(#pc${fill.slice(1)})">${extra}</g></svg>`;
+const ringed = (fill, shade) => disc(fill, shade).replace("</svg>", '<ellipse cx="32" cy="32" rx="30" ry="8" fill="none" stroke="' + fill + '" stroke-width="2.5"/></svg>');
+const band = (c, y, h) => '<rect x="0" y="' + y + '" width="64" height="' + h + '" fill="' + c + '"/>';
 const PLANETS = [
-  { name: "Mars", need: 3, art: disc("#c1603c", '<ellipse cx="25" cy="27" rx="9" ry="6" fill="#9a472c"/><ellipse cx="40" cy="40" rx="11" ry="5" fill="#a24f31"/><ellipse cx="34" cy="13" rx="9" ry="4" fill="#f0e2d2"/>') },
-  { name: "Jupiter", need: 10, art: disc("#d9b98f", '<path d="M8 20h48v5H8zM8 31h48v7H8zM8 45h48v4H8z" fill="#a97e55"/><ellipse cx="41" cy="41" rx="6" ry="3.6" fill="#b4533a"/>') },
-  { name: "Saturn", need: 25, art: disc("#e3cb94", '<path d="M8 25h48v4H8zM8 38h48v3H8z" fill="#c2a467"/>').replace("</svg>", '<ellipse cx="32" cy="34" rx="30" ry="8" fill="none" stroke="#efe0b8" stroke-width="2.5" transform="rotate(-18 32 32)"/></svg>') }
+  { name: "Mercury", need: 1, art: disc("#9b938a", '<circle cx="25" cy="26" r="4" fill="#857d74"/><circle cx="39" cy="38" r="3" fill="#857d74"/>') },
+  { name: "Venus", need: 3, art: disc("#d8b36c", band("#c9a05a", 26, 4) + band("#e4c583", 36, 4)) },
+  { name: "Earth", need: 6, art: disc("#4f7fa8", '<path d="M18 22c8-4 14 0 12 6s6 6 4 12-10 4-9-3-9-5-7-15z" fill="#6f9a62"/>') },
+  { name: "Mars", need: 10, art: disc("#c1603c", '<ellipse cx="25" cy="27" rx="9" ry="6" fill="#9a472c"/><ellipse cx="40" cy="40" rx="11" ry="5" fill="#a24f31"/><ellipse cx="34" cy="13" rx="9" ry="4" fill="#f0e2d2"/>') },
+  { name: "Jupiter", need: 15, art: disc("#d9b98f", '<path d="M8 20h48v5H8zM8 31h48v7H8zM8 45h48v4H8z" fill="#a97e55"/><ellipse cx="41" cy="41" rx="6" ry="3.6" fill="#b4533a"/>') },
+  { name: "Saturn", need: 25, art: disc("#e3cb94", '<path d="M8 25h48v4H8zM8 38h48v3H8z" fill="#c2a467"/>').replace("</svg>", '<ellipse cx="32" cy="34" rx="30" ry="8" fill="none" stroke="#efe0b8" stroke-width="2.5" transform="rotate(-18 32 32)"/></svg>') },
+  { name: "Uranus", need: 40, art: disc("#8fc4c6", band("#a3d0d1", 28, 5)) },
+  { name: "Neptune", need: 60, art: disc("#4b6cb0", band("#5c7dbf", 34, 4)) },
 ];
 const covered = () => realCourses().reduce((n, c) => { const ids = new Set(c.topics.map(t => t.id)); return n + new Set((c.events || []).map(e => e.topic).filter(t => ids.has(t))).size; }, 0);
 AG.planetCount = () => PLANETS.filter(p => covered() >= p.need).length;
 AG.newPlanet = was => { const now = AG.planetCount(); return was !== undefined && now > was ? `<span class="earned">${PLANETS[now - 1].art}You reached ${PLANETS[now - 1].name}.</span>` : ""; };
-function planetsHtml() {
-  const n = covered(), next = PLANETS.find(p => n < p.need);
-  return `<span class="lbl">Planets</span><ul class="planets">${PLANETS.map(p => `<li class="${n >= p.need ? "won" : ""}">${p.art}<span>${p.name}</span></li>`).join("")}</ul>
-    <p class="small muted">${next ? `${next.need - n} more ${next.need - n === 1 ? "topic" : "topics"} to reach ${next.name}. A topic counts once you've quizzed it.` : "Every planet reached."}</p>`;
+function planetsHtml(won) {
+  return `<ul class="planets">${PLANETS.map((p, i) => `<li class="${i < won ? "won" : ""}">${p.art}<span>${p.name}</span></li>`).join("")}</ul>`;
 }
 
 /* ---------- a short tour of Today ---------- */
 const STEPS = [
   ["#stage", "Your sky", "Each star is a topic. The brighter it is, the better your quiz results show you know it."],
   [".nx-go, #stage", "Start here", "This quizzes you on what's due, a few questions at a time."],
-  ["#streak", "Streak and planets", "Study or quiz once a day to keep the streak. Cover more topics to reach new planets."],
+  ["#streak", "Streak", "Study or quiz once a day to keep it going."],
+  ["#nav-friends", "Friends", "Your planets and hours studied, and your friends' too. Cover more topics to reach new planets."],
   ["#nav-focus", "Focus", "Time yourself while you study. It puts a ring around that topic's star."]
 ];
 const FIRST_STEPS = [
@@ -103,7 +109,7 @@ AG.studyMs = id => { const c = course(); return c ? study.get(keyFor(c, id)) || 
 AG.studyFrac = id => { const ms = AG.studyMs(id); return ms ? Math.min(1, .35 + .65 * ms / (2 * HOUR)) : 0; };
 
 /* ---------- the focus screen ---------- */
-let wrap = null, pill = null, pending = null, backTo = "today";
+let wrap = null, pill = null, pending = null;
 const lock = () => wrap && wrap.firstChild.contentWindow;
 const busy = () => { try { return !!lock().agBusy(); } catch (e) { return false; } };
 function giveTopic() { if (pending === null) return; const w = lock(); if (w && w.agSetTopic) { w.agSetTopic(pending); pending = null; } }
@@ -139,7 +145,6 @@ AG.route = r => {
     try { lock().agShow(); } catch (e) {}  // coming back shouldn't land on the dark screen
     placeFocus(); giveTopic(); running(); return true;
   }
-  backTo = r || "today";
   document.documentElement.style.overflow = "";
   try { lock().agLeave(); } catch (e) {}  // close any box in the focus screen; a running session is untouched
   if (wrap) { if (busy()) { wrap.classList.add("away"); wrap.inert = true; } else { wrap.remove(); wrap = null; } }  // removing it turns the camera off
@@ -153,7 +158,6 @@ AG.focusOn = id => {
 addEventListener("message", e => {
   if (e.origin !== location.origin || !wrap || e.source !== lock() || !e.data) return;
   if (e.data.type === "ag:dark") wrap.classList.toggle("full", !!e.data.on);  // the dark screen takes the whole window
-  if (e.data.type === "ag:back") go(backTo === "focus" ? "today" : backTo);
   if (e.data.type === "ag:saved") { loadStudy(); running(); }
   if (e.data.type === "ag:check") {
     const i = String(e.data.topic).lastIndexOf("|"), title = String(e.data.topic).slice(0, i), id = String(e.data.topic).slice(i + 1);
@@ -191,7 +195,7 @@ const sample = async (prompt, o = {}) => { const text = await ask(prompt, o.imag
 sample.json = async (prompt, o = {}) => parseJson(await ask(prompt, o.images, o.signal));
 sample.limits = async () => ({ images: { maxCount: 8 } });
 AG.sample = () => server() ? sample : null;
-Object.assign(ERR, { bad_code: "Your server didn't accept the access code. Check it under Courses.", unreachable: "Couldn't reach your server. Check the address under Courses.", server: "Your server had a problem. Try again in a moment.", slow_down: "Too many requests in a short time. Wait a minute and try again." });
+Object.assign(ERR, { bad_code: "Your server didn't accept the access code. Check it in your account settings.", unreachable: "Couldn't reach your server. Check the address in your account settings.", server: "Your server had a problem. Try again in a moment.", slow_down: "Too many requests in a short time. Wait a minute and try again." });
 
 /* ---------- friends board (needs the free backend in config.js) ---------- */
 const cfg = window.AG_CONFIG || {}, boardOn = !!(cfg.supabaseUrl && cfg.supabaseKey);
@@ -208,31 +212,78 @@ function goalHtml() {
   return `<p class="small muted">${pct >= 100 ? "Daily goal reached" : `${pct}% of your ${g >= 60 ? (g / 60) + (g === 60 ? " hour" : " hours") : g + " minute"} goal`}</p><div class="goalbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
 }
 // together.js sends this week's time and streak in one call
-async function publish() { if (boardOn && me() && window.AGT) await AGT.publish(lastList, { week, streak }).catch(() => {}); }
+async function publish() { if (boardOn && me() && window.AGT) { await AGT.publish(lastList, { week, streak }).catch(() => {}); await pushProfile(); } }
+const hours = ms => { const h = ms / 3600000; return h < 1 ? Math.round(ms / 60000) + " min" : (h < 10 ? Math.round(h * 10) / 10 : Math.round(h)) + " h"; };
+const totals = () => window.AGT ? AGT.tally(lastList) : { total: 0 };
+async function pushProfile() {
+  const m = me(); if (!boardOn || !m) return;
+  await rpc("ag_profile_set", { p_code: m.code, p_secret: m.secret, p_planets: AG.planetCount(), p_total_ms: Math.round(totals().total) }).catch(() => {});
+}
+function profileHtml(title, p, note) {
+  return `<h2>${esc(title)}</h2>
+    <div class="figs">${p.total === null ? "" : `<div><b>${hours(p.total)}</b><span>studied in total</span></div>`}<div><b>${hours(p.week)}</b><span>this week</span></div><div><b>${p.streak}</b><span>day streak</span></div></div>
+    ${p.won === null ? "" : `<span class="lbl">Planets</span>${planetsHtml(p.won)}`}
+    ${note ? `<p class="small muted">${note}</p>` : ""}`;
+}
+function myProfile() {
+  const n = covered(), next = PLANETS.find(p => n < p.need), sk = streakNow(), m = me();
+  streak = sk.n;
+  return profileHtml(m ? m.name : "Your profile", { total: totals().total, week, streak, won: AG.planetCount() },
+    next ? `${next.need - n} more ${next.need - n === 1 ? "topic" : "topics"} to reach ${next.name}. A topic counts once you've quizzed it.` : "Every planet reached.");
+}
+let drawn = 0;
 async function drawBoard() {
   const box = $("friends"); if (!box) return;
   if (!boardOn) { box.innerHTML = `<p class="small">The friends board isn't switched on yet.</p>`; return; }
   const m = me();
   if (!m) {
-    box.innerHTML = `<p class="small">Friends who have your code see your name, focus hours this week and streak. Never marks or videos.</p>
+    box.innerHTML = `<p class="small">Pick a name to get a friend code. Friends who have it see your name, hours studied, streak and planets. Never marks or videos.</p>
       <div class="inline"><input id="fr-name" maxlength="24" placeholder="Your name" aria-label="Your name"><button class="btn" id="fr-join">Join</button></div>`;
-    $("fr-join").onclick = async () => { const name = $("fr-name").value.trim(); if (!name) return;
-      jset("ag.friend", { name, code: rand(10, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), secret: rand(32, "abcdefghijklmnopqrstuvwxyz0123456789"), friends: [] }); await publish(); drawBoard(); };
+    $("fr-join").onclick = async () => {
+      const name = $("fr-name").value.trim(); if (!name) return;
+      jset("ag.friend", { name, code: rand(10, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), secret: rand(32, "abcdefghijklmnopqrstuvwxyz0123456789"), friends: [] });
+      await publish(); renderFriends();
+    };
     return;
   }
-  box.innerHTML = `<p class="small">Your friend code: <span class="code">${esc(m.code)}</span></p><div class="board" id="fr-list"><p class="small">Loading...</p></div>
+  box.innerHTML = `<p class="small">Your friend code: <span class="code">${esc(m.code)}</span></p>
+    <div class="board" id="fr-list"><p class="small">Loading...</p></div>
     <div class="inline"><input id="fr-code" maxlength="10" placeholder="A friend's code" aria-label="A friend's code" autocapitalize="characters"><button class="btn" id="fr-add">Add</button></div><span class="err" id="fr-err"></span>`;
-  $("fr-add").onclick = () => { const code = $("fr-code").value.trim().toUpperCase();
+  $("fr-add").onclick = () => {
+    const code = $("fr-code").value.trim().toUpperCase();
     if (!/^[A-Z0-9]{10}$/.test(code) || code === m.code) { $("fr-err").textContent = "That isn't a friend's code"; return; }
-    if (!m.friends.includes(code)) m.friends.push(code); jset("ag.friend", m); drawBoard(); };
+    if (!m.friends.includes(code)) m.friends.push(code);
+    jset("ag.friend", m); drawBoard();
+  };
+  const turn = ++drawn;
   try {
     await publish();
-    const rows = await rpc("ag_board", { p_codes: [m.code, ...m.friends] }), wk = ymd(monday());
-    if (!$("fr-list")) return;
-    $("fr-list").innerHTML = rows.map(r => ({ ...r, ms: r.week === wk ? +r.week_ms : 0 })).sort((a, b) => b.ms - a.ms)
-      .map(r => `<div><b>${esc(r.name)}${r.code === m.code ? " (you)" : ""}</b><span>${dur(r.ms)} this week</span><span>${r.week === wk ? +r.streak : 0} day streak</span></div>`).join("");
-  } catch (e) { if ($("fr-list")) $("fr-list").innerHTML = `<p class="small">Couldn't load the board just now.</p>`; }
+    let rows, old = false;
+    const codes = { p_codes: [m.code, ...m.friends] };
+    try { rows = await rpc("ag_profiles", codes); } catch { rows = await rpc("ag_board", codes); old = true; }
+    const list = $("fr-list"); if (!list || turn !== drawn) return;
+    const wk = ymd(monday());
+    const people = rows.map(r => ({ code: r.code, name: r.name, week: r.week === wk ? +r.week_ms : 0, streak: r.week === wk ? +r.streak : 0, total: old ? null : +r.total_ms, won: old ? null : +r.planets }))
+      .sort((a, b) => b.week - a.week);
+    list.innerHTML = people.map((p, i) => `<button type="button" data-i="${i}" aria-expanded="false"><b>${esc(p.name)}${p.code === m.code ? " (you)" : ""}</b><span>${dur(p.week)} this week</span><span>${p.streak} day streak</span></button>`).join("")
+      + (m.friends.length ? `<p class="small muted">Pick a name to see their profile.</p>` : `<p class="small muted">Send your code to a friend, or add theirs below.</p>`);
+    list.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      list.querySelectorAll(".prof").forEach(e => e.remove());
+      list.querySelectorAll("button").forEach(e => e.setAttribute("aria-expanded", "false"));
+      if (open) return;
+      const p = people[btn.dataset.i], el = document.createElement("section");
+      el.className = "prof";
+      el.innerHTML = profileHtml(p.name, p, old ? "Their total hours and planets will show once the friends database is updated." : "");
+      btn.setAttribute("aria-expanded", "true");
+      btn.after(el);
+    });
+  } catch { const list = $("fr-list"); if (list) list.innerHTML = `<p class="small">Couldn't load the board just now.</p>`; }
 }
+window.renderFriends = () => {
+  $("main").innerHTML = `<div class="friendspage"><section class="pgrp">${myProfile()}</section><section class="pgrp"><h2>Friends</h2><div class="pgrp" id="friends"></div></section></div>`;
+  drawBoard();
+};
 
 /* ---------- additions to the app's own pages ---------- */
 const starFor = (l, cls) => starHtml(l, cls);
@@ -258,17 +309,15 @@ function addToday() {
   sec.innerHTML = `<div id="streak" class="pgrp"><span class="lbl">Streak</span>
     <div class="figs"><div><b>${sk.n}</b><span>${sk.n === 1 ? "day" : "days"} in a row</span></div></div>
     <ol class="week">${sk.dots.map(x => `<li class="${x.on ? "on" : ""} ${x.now ? "now" : ""}"><i></i><span>${x.name}</span><em>${x.on ? "studied" : "not yet"}</em></li>`).join("")}</ol>
-    <p class="small muted">${sk.doneToday ? "Today counts." : sk.n ? "Focus or quiz today to keep it." : "Focus or quiz today to start one."}</p>
-    ${planetsHtml()}</div>
+    <p class="small muted">${sk.doneToday ? "Today counts." : sk.n ? "Focus or quiz today to keep it." : "Focus or quiz today to start one."}</p></div>
     <span class="lbl">Your focus</span>
     <div class="figs"><div><b>${dur(today)}</b><span>focused today</span></div><div><b>${dur(week)}</b><span>this week</span></div></div>
     ${goalHtml()}
-    <div class="btns">${nx ? `<button class="btn go" id="f-next">Focus on ${esc(nx.id)}</button>` : ""}<button class="btn" id="f-free">Open the focus timer</button></div>
-    <span class="lbl">Friends</span><div class="pgrp" id="friends"></div>`;
+    <div class="btns">${nx ? `<button class="btn go" id="f-next">Focus on ${esc(nx.id)}</button>` : ""}<button class="btn" id="f-free">Open the focus timer</button></div>`;
   col.appendChild(sec);
   if (nx) $("f-next").onclick = () => AG.focusOn(nx.id);
   $("f-free").onclick = () => AG.focusOn(null);
-  drawBoard();
+  publish();
   if (step >= 0) setTimeout(tour, 0);
   else setTimeout(() => firstTip(c), 600);   // after the sky settles
 }
@@ -278,7 +327,7 @@ function firstTip(c) {
   const tried = (c.events || []).some(e => e.source !== "sample");
   if (!tried && H.show("start", document.querySelector(".nx-go"), "Start asks three quick questions on the next topic. Each result makes its star brighter.")) return;
   if (c.example && H.show("own", $("switch"), "This is a sample course with made-up results. Make your own under Courses when you're ready.")) return;
-  if (!lastList.length) H.show("focus", $("nav-focus"), "Focus times a study session. Your hours go toward your streak and your friends' challenge.");
+  if (!lastList.length) H.show("focus", $("nav-focus"), "Focus times a study session. Your hours go toward your streak and your profile.");
 }
 function addTopic() {
   const panel = $("aiPanel"), c = course(), t = c && c.topics.find(x => x.id === quizTopic); if (!panel || !t) return;
@@ -287,7 +336,7 @@ function addTopic() {
   panel.before(d);
   $("f-topic").onclick = () => AG.focusOn(t.id);
   if (ms) { const s = document.querySelector("#main .th .star"); if (s) s.classList.add("studied"); }
-  if (!window.claude && !server()) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server under Courses. You can still log paper practice below."; const det = document.querySelector("#main details.small"); if (det) det.open = true; }
+  if (!window.claude && !server()) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server in your account settings. You can still log paper practice below."; const det = document.querySelector("#main details.small"); if (det) det.open = true; }
 }
 function addCourses() {
   const wrapEl = document.querySelector("#main .setupwrap"); if (!wrapEl) return;
@@ -313,19 +362,7 @@ function addCourses() {
     store.current = id; save(); go("today");
   };
   if (!Object.keys(store.courses).length && window.AGHint) setTimeout(() => AGHint.show("example", $("example"), "New here? Open the example to see how it works. You can make your own course after."), 400);
-  const s = server(), p = document.createElement("section"); p.className = "panel";
-  p.innerHTML = `<h2>Claude on this site</h2><p class="small">Quizzes, photo marking and building a course from files use your own small server. It holds your API key, so the key is never in this page.</p>
-    <label class="f" for="sv-url">Server address<input id="sv-url" type="url" placeholder="https://your-worker.workers.dev" value="${esc(s ? s.url : "")}"></label>
-    <label class="f" for="sv-code">Access code<input id="sv-code" type="password" autocomplete="off" value="${esc(s ? s.code : "")}"></label>
-    <div class="btns"><button class="btn" id="sv-save">Save</button><span class="small" id="sv-msg">${s ? "Connected on this device" : ""}</span></div><span class="err" id="sv-err"></span>`;
-  wrapEl.appendChild(p);
-  $("sv-save").onclick = () => {
-    const url = $("sv-url").value.trim(), code = $("sv-code").value.trim();
-    if (!url && !code) { localStorage.removeItem("ag.server"); }
-    else if (!/^https:\/\/[^\s]+$/.test(url) || !code) { $("sv-err").textContent = "Enter an https address and your access code"; return; }
-    else jset("ag.server", { url, code });
-    samplePromise = null; renderCourses();
-  };
+
 }
 function decorate(add) { return () => { add.base(); add.more(); ring($("main")); }; }
 const baseToday = renderToday, baseSky = renderSky, baseQuiz = renderQuiz, baseCourses = renderCourses;
@@ -337,7 +374,7 @@ function redraw() {
   const r = location.hash.slice(1) || "today";
   if (r === "focus" || !course() || document.querySelector("#quizBox .q")) return;   // never wipe a quiz in progress
   if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  ({ today: renderToday, sky: renderSky, quiz: renderQuiz })[r]?.();
+  ({ today: renderToday, sky: renderSky, quiz: renderQuiz, friends: renderFriends })[r]?.();
 }
 addEventListener("visibilitychange", () => { if (!document.hidden) loadStudy(); });
 // reloading or closing mid-session would lose the video, so ask first

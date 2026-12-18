@@ -14,130 +14,55 @@
 <style>
 :root{--bg:#141312;--s1:#1e1c1b;--s2:#262321;--line:#34312e;--fg:#f2eee8;--muted:#b9b3aa;--dim:#968f86;--amber:#f0b45a;--amber2:#ffd28a;--slate:#7d8ea3;--bad:#e2735f;
 --sans:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;--display:"Instrument Serif",Georgia,serif;--ease:cubic-bezier(.23,1,.32,1)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
-.bar{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--amber);transform-origin:0 50%;transform:scaleX(0);z-index:20}
-.wrap{width:min(1080px,100% - 48px);margin:0 auto}
-
-nav{position:absolute;top:0;left:0;right:0;z-index:10}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:80px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:400 28px/1 var(--display)}
-.brand svg{width:34px;height:34px}
-.signin{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--muted);text-decoration:none;font-weight:500;transition:color .2s var(--ease)}
-.signin:hover{color:var(--fg)}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 32px;border-radius:12px;background:var(--fg);color:#1c1b1a;font:600 18px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:transform .16s var(--ease),background .2s var(--ease)}
-.btn:hover{background:#fff}
-.btn:active{transform:scale(.97)}
-.btn.small{min-height:44px;padding:0 20px;font-size:16px;background:var(--s2);color:var(--fg);border:1px solid var(--line)}
-.btn.small:hover{background:#2e2a27}
-
-h1,h2{font-family:var(--display);font-weight:400;margin:0;letter-spacing:-.01em;text-wrap:balance}
-h1{font-size:clamp(52px,9vw,112px);line-height:.98}
-h2{font-size:clamp(38px,5.4vw,64px);line-height:1.04}
-p{margin:0;text-wrap:pretty}
-.lead{font-size:clamp(19px,2.2vw,22px);color:var(--muted);max-width:34em}
-
-/* hero */
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:112px 0 0;position:relative;overflow:hidden}
-.hero .wrap{display:grid;gap:56px}
-.hero .copy{display:grid;gap:28px;justify-items:start;max-width:760px}
-.hero .go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
-.hero .free{color:var(--dim);font-size:16px}
-.sky{height:min(34vh,360px);min-height:150px;pointer-events:none;flex:none}
-.sky svg{width:100%;height:100%;display:block;overflow:visible}
-#sun{transition:none;will-change:transform}
-
-/* sections */
-section.s{padding:clamp(88px,14vw,168px) 0;border-top:1px solid var(--line)}
-section.s.alt{background:#191716}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(40px,7vw,96px);align-items:center}
-.two .txt{display:grid;gap:24px;justify-items:start}
-@media(max-width:820px){.two{grid-template-columns:1fr}
-  .sky{overflow:hidden}.sky svg{width:200%;margin-left:-50%}}
-
-/* subjects */
-.subjects{font:400 clamp(36px,6.2vw,78px)/1.12 var(--display);color:var(--dim);display:flex;flex-wrap:wrap;gap:0 .45em}
-.subjects span{transition:color .3s var(--ease)}
-.subjects span:hover,.subjects span.on{color:var(--fg)}
-.subjects-note{margin-top:32px;max-width:34em}
-
-/* sky demo */
-.demo{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:16px}
-.map{position:relative;aspect-ratio:5/4;background:#100f0e;border-radius:10px;overflow:hidden}
-.map svg{width:100%;height:100%;display:block}
-.dot{transition:opacity .5s var(--ease),r .5s var(--ease);cursor:pointer}
-.tip{min-height:3.2em;color:var(--muted);font-size:17px}
-.tip b{color:var(--fg);font-weight:600}
-.legend{display:flex;justify-content:space-between;color:var(--dim);font-size:15px}
-
-/* quiz demo */
-.q{font:400 30px/1.2 var(--display)}
-.opts{display:grid;gap:10px}
-.opt{display:flex;align-items:center;min-height:52px;padding:0 18px;border-radius:10px;background:var(--s2);border:1px solid var(--line);color:var(--fg);font:500 18px var(--sans);text-align:left;cursor:pointer;transition:transform .16s var(--ease),border-color .2s var(--ease),background .2s var(--ease)}
-.opt:hover{border-color:var(--dim)}
-.opt:active{transform:scale(.98)}
-.opt.right{border-color:var(--amber);background:#2b241a}
-.opt.wrong{border-color:var(--bad)}
-.opt[disabled]{cursor:default}
-.quizrow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
-.quizrow svg{width:72px;height:72px}
-#qstar-c{transition:r .6s var(--ease),opacity .6s var(--ease)}
-#qstar-r{transition:r .6s var(--ease),opacity .6s var(--ease)}
-.reply{color:var(--muted);font-size:17px;min-height:3.2em}
-.again{justify-self:start;background:none;border:0;color:var(--amber);font:600 16px var(--sans);min-height:44px;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-
-/* focus demo */
-.time{font:400 clamp(76px,12vw,128px)/1 var(--display);font-variant-numeric:tabular-nums}
-.subj{color:var(--muted)}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.ring{width:100%;height:6px;border-radius:3px;background:var(--s2);overflow:hidden}
-.ring i{display:block;height:100%;width:0;background:var(--amber);transition:width 1s linear}
-.board{display:grid;gap:0}
-.board div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
-.board div:last-child{border:0}
-.board b{font-weight:500}
-.board span{color:var(--muted);font-variant-numeric:tabular-nums}
-.board .me b,.board .me span{color:var(--amber2)}
-.cap{color:var(--dim);font-size:15px}
-
-/* closing */
-.end{padding:clamp(96px,16vw,200px) 0 72px;text-align:center}
-.end .wrap{display:grid;gap:32px;justify-items:center}
-.end h2{font-size:clamp(48px,8vw,104px)}
-.end .lead{max-width:28em}
-footer{padding:32px 0 48px;color:var(--dim);font-size:15px;border-top:1px solid var(--line)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
-footer a{color:var(--muted)}
-
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--fg); font:400 18px/1.6 var(--sans); }
+a { color:inherit; }
+:focus-visible { outline:2px solid var(--amber); outline-offset:3px; }
+.wrap { width:min(1040px, 100% - 48px); margin:0 auto; }
+nav { display:flex; justify-content:space-between; align-items:center; padding:20px 0; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:600; text-decoration:none; }
+.brand svg { width:28px; height:28px; }
+.signin, footer a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; }
+h1, h2 { font-family:var(--display); font-weight:400; line-height:1.02; letter-spacing:-.01em; }
+h1 { font-size:clamp(52px, 8vw, 96px); max-width:11ch; }
+h2 { font-size:clamp(34px, 4.4vw, 48px); margin-bottom:16px; }
+p { max-width:34em; color:var(--muted); }
+.hero { padding:clamp(40px, 9vh, 96px) 0 0; }
+.hero p { margin:24px 0 32px; font-size:20px; }
+.btn { display:inline-flex; align-items:center; min-height:52px; padding:0 28px; border-radius:12px; background:var(--fg); color:#1c1b1a; font-weight:600; text-decoration:none; transition:transform .15s var(--ease); }
+.btn:active { transform:scale(.97); }
+.free { display:block; margin-top:12px; font-size:16px; color:var(--dim); }
+.sky { margin:40px 0 0; border-bottom:1px solid var(--line); }
+.sky svg { display:block; width:100%; max-width:560px; margin:0 auto; }
+@media (min-width:900px) { .hero .wrap { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:end; } .sky { margin:0; border:0; } .hero { border-bottom:1px solid var(--line); } .hero .wrap > div:first-child { padding-bottom:48px; } }
+.try { display:grid; grid-template-columns:1fr 1.2fr; gap:48px; align-items:center; padding:clamp(48px, 7vw, 80px) 0; }
+.map svg { display:block; width:100%; height:auto; overflow:visible; }
+.dot { cursor:pointer; }
+.tip { min-height:3.2em; margin-top:8px; }
+.tip b { color:var(--fg); }
+.rest { border-top:1px solid var(--line); padding:clamp(56px, 8vw, 88px) 0; display:grid; grid-template-columns:repeat(3, 1fr); gap:40px; }
+.rest h2 { font-size:32px; }
+footer { border-top:1px solid var(--line); padding:24px 0 40px; display:flex; gap:24px; align-items:center; font-size:16px; color:var(--muted); }
+footer span { margin-right:auto; }
+@media (max-width:820px) { .try, .rest { grid-template-columns:1fr; gap:32px; } }
 </style>
 </head>
 <body>
-<div class="bar" id="bar"></div>
-
-<nav><div class="wrap">
-  <a class="brand" href="welcome.html" aria-label="Afterglow home">
-    <svg viewBox="-12 -12 124 124" aria-hidden="true"><path d="M30 70A20 20 0 0 1 70 70Z" fill="#f0b45a"/><path d="M18 70A32 32 0 0 1 82 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M6 70A44 44 0 0 1 94 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".28"/><path d="M4 76H96" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
-    <span>Afterglow</span>
-  </a>
+<nav class="wrap">
+  <a class="brand" href="welcome.html"><svg viewBox="-12 -12 124 124" aria-hidden="true"><path d="M30 70A20 20 0 0 1 70 70Z" fill="#f0b45a"/><path d="M18 70A32 32 0 0 1 82 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M6 70A44 44 0 0 1 94 70" fill="none" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" opacity=".28"/><path d="M4 76H96" stroke="#f0b45a" stroke-width="5" stroke-linecap="round" fill="none"/></svg><span>Afterglow</span></a>
   <a class="signin" href="index.html?in=1">Sign in</a>
-</div></nav>
+</nav>
 
+<main>
 <header class="hero">
-  <div class="wrap"><div class="copy">
+  <div class="wrap">
+    <div>
     <h1>Know what you actually know.</h1>
-    <p class="lead">Afterglow is a study map. Every topic is a star, and it shines only as brightly as your own answers have proven. Anything fading, it tells you to check today.</p>
-    <div class="go">
-      <a class="btn" href="index.html?join=1">Create account, it's free</a>
-      <span class="free">Takes a minute. Works for any subject.</span>
+    <p>Afterglow is a study map. Every topic is a star, and your own answers decide how brightly it shines. When one starts to fade, it shows up on today's list.</p>
+    <a class="btn" href="index.html?join=1">Create a free account</a>
+    <span class="free">Takes a minute. Works for any subject.</span>
     </div>
-  </div></div>
-  <div class="sky" aria-hidden="true">
-    <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax meet">
+    <div class="sky"><svg viewBox="260 -24 680 348" preserveAspectRatio="xMidYMax meet">
       <g id="sun" fill="none" stroke="#f0b45a" stroke-linecap="round">
         <path d="M500 300A100 100 0 0 1 700 300Z" fill="#f0b45a" stroke="none"/>
         <path d="M430 300A170 170 0 0 1 770 300" stroke-width="9" opacity=".55"/>
@@ -146,153 +71,68 @@ footer a{color:var(--muted)}
       </g>
       <rect x="-3000" y="300" width="7200" height="400" fill="#141312"/>
       <path d="M-3000 300H4200" stroke="#f0b45a" stroke-width="9"/>
-    </svg>
+    </svg></div>
   </div>
 </header>
 
-<section class="s">
-  <div class="wrap">
-    <div class="subjects" id="subjects" aria-label="Subjects you can study">
-      <span>Calculus.</span><span>Organic chemistry.</span><span>Spanish verbs.</span><span>Contract law.</span><span>Anatomy.</span><span>Python.</span><span>Linear algebra.</span><span>The causes of the First World War.</span>
+<section class="wrap try">
+  <div>
+    <h2>Your sky shows what is solid</h2>
+    <p>A bright star means you answered that topic correctly and recently. A dim one is slipping. Nothing is predicted; it only reads your results.</p>
+  </div>
+  <div>
+    <div class="map">
+      <svg viewBox="0 0 500 370" role="group" aria-label="Example sky with five topics. Choose a star to read about it.">
+        <path d="M90 270L190 190L300 230L390 120M300 230L360 320" stroke="#f2eee8" stroke-opacity=".12" fill="none"/>
+        <g id="dots"></g>
+      </svg>
     </div>
-    <p class="lead subjects-note">You name the course and add the topics, or pick chapters from a textbook you upload. Afterglow doesn't care what the subject is. It cares whether you can still answer.</p>
+    <p class="tip" id="tip" aria-live="polite">Example: tap a star to see how solid that topic is.</p>
   </div>
 </section>
 
-<section class="s alt">
-  <div class="wrap two">
-    <div class="txt">
-      <h2>Your sky shows what is solid.</h2>
-      <p class="lead">A bright star means you've answered that topic correctly and recently. A dim one is slipping, so it lands on your list for today. Nothing is guessed or predicted. It only reads your results.</p>
-      <p class="lead">Try it. Tap a star.</p>
-    </div>
-    <div class="demo">
-      <div class="map">
-        <svg viewBox="0 0 500 400" role="img" aria-label="Example sky with five topics of different brightness">
-          <g fill="#f2eee8" opacity=".35"><circle cx="40" cy="50" r="1.5"/><circle cx="130" cy="20" r="1"/><circle cx="260" cy="60" r="1.5"/><circle cx="420" cy="30" r="1"/><circle cx="470" cy="150" r="1.5"/><circle cx="20" cy="210" r="1"/><circle cx="90" cy="360" r="1.5"/><circle cx="330" cy="380" r="1"/><circle cx="450" cy="330" r="1.5"/><circle cx="200" cy="370" r="1"/></g>
-          <path d="M90 270L190 190L300 230L390 120M300 230L360 320" stroke="#f2eee8" stroke-opacity=".12" fill="none"/>
-          <g id="dots"></g>
-        </svg>
-      </div>
-      <p class="tip" id="tip" aria-live="polite">Tap a star to see how solid that topic is.</p>
-      <div class="legend"><span>Fading</span><span>Solid</span></div>
-    </div>
+<section class="wrap rest">
+  <div>
+    <h2>Quizzes</h2>
+    <p>Questions are made for the topic you are on, at the level you ask for, with worked solutions after. A right answer brightens the star. A miss tells you what to look at again.</p>
+  </div>
+  <div>
+    <h2>Focus</h2>
+    <p>Pick a subject and start the clock. Breaks are built in, and your study time adds up day by day.</p>
+  </div>
+  <div>
+    <h2>Friends</h2>
+    <p>Add friends to see their hours studied and the planets they have earned. Your answers stay yours.</p>
   </div>
 </section>
+</main>
 
-<section class="s">
-  <div class="wrap two">
-    <div class="demo">
-      <div class="quizrow">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><circle id="qstar-r" cx="36" cy="36" r="12" fill="none" stroke="#f0b45a" stroke-width="1.5" opacity=".25"/><circle id="qstar-c" cx="36" cy="36" r="6" fill="#f0b45a" opacity=".35"/></svg>
-        <div><div class="cap">Derivatives</div><div class="q">What is the derivative of x²?</div></div>
-      </div>
-      <div class="opts" id="opts">
-        <button class="opt" data-ok="0">x</button>
-        <button class="opt" data-ok="1">2x</button>
-        <button class="opt" data-ok="0">x² + 1</button>
-      </div>
-      <p class="reply" id="reply" aria-live="polite">Pick an answer.</p>
-      <button class="again" id="again" hidden>Try again</button>
-    </div>
-    <div class="txt">
-      <h2>Answer, and the star answers back.</h2>
-      <p class="lead">Quizzes are made for the topic you're on, at the level you ask for, with worked solutions after. Get one right and the star brightens. Miss one and it tells you exactly what to look at again.</p>
-    </div>
-  </div>
-</section>
-
-<section class="s alt">
-  <div class="wrap two">
-    <div class="txt">
-      <h2>Focus when you sit down to work.</h2>
-      <p class="lead">Start a session, pick the subject, and the clock runs. Breaks are built in, and your time adds up day by day. It's the part that gets you to open the book.</p>
-      <p class="lead">Add friends and you'll see each other's focus hours, with a weekly challenge to beat. You can't peek at anyone's answers, only their time.</p>
-    </div>
-    <div class="demo">
-      <div class="subj">Linear algebra</div>
-      <div class="time" id="time" aria-live="off">25:00</div>
-      <div class="ring" aria-hidden="true"><i id="fill"></i></div>
-      <div class="row"><button class="btn small" id="start">Start the demo timer</button></div>
-      <div class="board" aria-label="Example friends board">
-        <div class="me"><b>You</b><span>6 h 10 min</span></div>
-        <div><b>A friend</b><span>5 h 35 min</span></div>
-        <div><b>Another friend</b><span>3 h 50 min</span></div>
-      </div>
-      <p class="cap">Example numbers for show.</p>
-    </div>
-  </div>
-</section>
-
-<section class="end">
-  <div class="wrap">
-    <h2>Light up your first topic.</h2>
-    <p class="lead">Free to join. Your courses and focus time follow you to every device, and we don't sell your email.</p>
-    <a class="btn" href="index.html?join=1">Create account, it's free</a>
-  </div>
-</section>
-
-<footer><div class="wrap">
+<footer class="wrap">
   <span>Afterglow</span>
-  <span><a href="privacy.html">Privacy</a> &nbsp;&nbsp; <a href="index.html?in=1">Sign in</a></span>
-</div></footer>
+  <a href="privacy.html">Privacy</a>
+  <a href="index.html?in=1">Sign in</a>
+</footer>
 
 <script>
 (function(){
-  // progress bar and the setting sun
-  var bar=document.getElementById("bar"),sun=document.getElementById("sun"),tick=false;
-  function onScroll(){tick=false;
-    var h=document.documentElement.scrollHeight-innerHeight,y=scrollY;
-    bar.style.transform="scaleX("+(h>0?Math.min(1,y/h):0)+")";
-    var p=Math.min(1,y/(innerHeight*.9));
-    sun.style.transform="translateY("+(p*130)+"px)";
-  }
-  addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
-  onScroll();
-
-  // subjects light up one by one
-  var sp=[].slice.call(document.querySelectorAll("#subjects span")),si=0;
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-    setInterval(function(){sp.forEach(function(s){s.classList.remove("on")});sp[si%sp.length].classList.add("on");si++},1400);
-  }
-
-  // sky demo
   var topics=[
-   {x:90,y:270,n:"Limits",v:.95,t:"Holding. You answered it right three times this week."},
+   {x:90,y:270,n:"Limits",v:.95,t:"Holding. Answered right three times this week."},
    {x:190,y:190,n:"Derivatives",v:.8,t:"Holding. Checked two days ago."},
-   {x:300,y:230,n:"Integrals",v:.5,t:"Slipping. Last right a while ago, so it's on today's list."},
+   {x:300,y:230,n:"Integrals",v:.5,t:"Slipping, so it is on today's list."},
    {x:390,y:120,n:"Series",v:.25,t:"Fading. Missed twice and not seen for a week."},
    {x:360,y:320,n:"Vectors",v:.65,t:"Holding, but not for long."}];
   var g=document.getElementById("dots"),tip=document.getElementById("tip"),NS="http://www.w3.org/2000/svg";
+  function el(tag,a){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);return e}
   topics.forEach(function(t){
-    var c=document.createElementNS(NS,"circle");c.setAttribute("cx",t.x);c.setAttribute("cy",t.y);c.setAttribute("r",4+t.v*8);c.setAttribute("fill","#f0b45a");c.setAttribute("opacity",.2+t.v*.8);c.setAttribute("class","dot");c.setAttribute("tabindex","0");c.setAttribute("role","button");c.setAttribute("aria-label",t.n);
-    var ring=document.createElementNS(NS,"circle");ring.setAttribute("cx",t.x);ring.setAttribute("cy",t.y);ring.setAttribute("r",10+t.v*14);ring.setAttribute("fill","none");ring.setAttribute("stroke","#f0b45a");ring.setAttribute("opacity",t.v*.35);ring.setAttribute("pointer-events","none");
-    var lab=document.createElementNS(NS,"text");lab.setAttribute("x",t.x);lab.setAttribute("y",t.y+34);lab.setAttribute("text-anchor","middle");lab.setAttribute("fill","#b9b3aa");lab.setAttribute("font-size","14");lab.setAttribute("font-family","Schibsted Grotesk,sans-serif");lab.textContent=t.n;
-    function show(){tip.innerHTML="<b>"+t.n+"</b>. "+t.t}
-    c.addEventListener("click",show);c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}});
-    g.appendChild(ring);g.appendChild(c);g.appendChild(lab);
-  });
-
-  // quiz demo
-  var opts=[].slice.call(document.querySelectorAll(".opt")),reply=document.getElementById("reply"),again=document.getElementById("again"),sc=document.getElementById("qstar-c"),sr=document.getElementById("qstar-r");
-  function lit(on){sc.setAttribute("r",on?14:6);sc.setAttribute("opacity",on?1:.35);sr.setAttribute("r",on?26:12);sr.setAttribute("opacity",on?.55:.25)}
-  opts.forEach(function(b){b.addEventListener("click",function(){
-    var ok=b.dataset.ok==="1";opts.forEach(function(o){o.disabled=true;if(o.dataset.ok==="1")o.classList.add("right")});
-    if(!ok)b.classList.add("wrong");
-    lit(ok);
-    reply.textContent=ok?"Right. Derivatives just got brighter.":"Not quite. The power comes down and drops by one, so x² becomes 2x. That topic stays dim until you get it.";
-    again.hidden=false;
-  })});
-  again.addEventListener("click",function(){opts.forEach(function(o){o.disabled=false;o.className="opt"});lit(false);reply.textContent="Pick an answer.";again.hidden=true});
-
-  // focus demo timer (counts down fast so it is visible; a real session runs at normal speed)
-  var left=1500,run=null,tm=document.getElementById("time"),fl=document.getElementById("fill"),sb=document.getElementById("start");
-  function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
-  sb.addEventListener("click",function(){
-    if(run){clearInterval(run);run=null;sb.textContent="Start the demo timer";return}
-    if(left<=0)left=1500;
-    sb.textContent="Pause";
-    run=setInterval(function(){left--;tm.textContent=fmt(left);fl.style.width=((1500-left)/15)+"%";if(left<=0){clearInterval(run);run=null;sb.textContent="Start the demo timer"}},1000);
+    var c=el("g",{"class":"dot",tabindex:"0",role:"button","aria-label":t.n});
+    c.appendChild(el("circle",{cx:t.x,cy:t.y,r:30,fill:"transparent"}));
+    c.appendChild(el("circle",{cx:t.x,cy:t.y,r:4+t.v*8,fill:"#f0b45a",opacity:.2+t.v*.8}));
+    var lab=el("text",{x:t.x,y:t.y+36,"text-anchor":"middle",fill:"#b9b3aa","font-size":"18","font-family":"Schibsted Grotesk,sans-serif"});
+    lab.textContent=t.n;c.appendChild(lab);
+    function show(){tip.innerHTML="<b>"+t.n+".</b> "+t.t}
+    c.addEventListener("click",show);
+    c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}});
+    g.appendChild(c);
   });
 })();
 </script>

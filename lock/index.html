@@ -289,7 +289,7 @@ html.in-ag nav.tb{position:static;background:none;border:0;padding:0;margin:0 0 
 html.in-ag nav.tb div{display:flex;gap:6px;max-width:none;margin:0}
 html.in-ag nav.tb a{flex:1 0 auto;flex-direction:row;justify-content:center;min-height:40px;padding:0 12px;border-radius:8px;font-size:15px}
 html.in-ag nav.tb a svg{display:none}
-html.in-ag nav.tb a[aria-current=page]{color:var(--fg);background:var(--s1)}
+html.in-ag nav.tb a[aria-current=page]{color:var(--ink);background:var(--s1)}
 @media(max-width:480px){html.in-ag nav.tb div{gap:0}html.in-ag nav.tb a{padding:0 6px;font-size:14px}}
 html.in-ag .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
 @media(min-width:700px){.sheet{border-radius:16px}}
@@ -537,6 +537,8 @@ const UA=navigator.userAgent;
 const DEVICE=/iPhone|iPod|Android.+Mobile/.test(UA)?'phone':(/iPad/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1))?'tablet':'laptop';
 const MIN=60000, HOUR=3600000, DAY=86400000;
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+/* one daily goal for the whole app: ag.goal, also set from the account page */
+if(ls.get('ag.goal')==null){const d=(ls.get('lockin.settings')||{}).dailyGoal;if(d!=null)ls.set('ag.goal',d)}
 const DEVICE_ID=ls.get('lockin.dev')||(()=>{const d=rid();ls.set('lockin.dev',d);return d})();
 
 const fmtClock=ms=>{ms=Math.max(0,ms);const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`};
@@ -567,7 +569,7 @@ const IDB={p:null,
 };
 
 /* ---------- Store: Claude sync when available, this device otherwise ---------- */
-const DEF={subjects:['Math','Science','Writing'],subject:'',pomoFocus:25,pomoBreak:5,pomoRounds:4,goalMin:60,camera:true,sound:true,dailyGoal:120,mode:'stopwatch',lapseSec:10,mirror:true,darkAuto:true,actCheck:true,
+const DEF={subjects:['Math','Science','Writing'],subject:'',pomoFocus:25,pomoBreak:5,pomoRounds:4,goalMin:60,camera:true,sound:true,dailyGoal:60,mode:'stopwatch',lapseSec:10,mirror:true,darkAuto:true,actCheck:true,
   checklist:true,checkItems:['Water bottle','Phone on silent, out of reach','Washroom','Snack if you need one','Books and notes open'],shortBreak:true,shortEvery:45,shortLen:5,sched:[]};
 function cleanSubjects(v){
   if(!Array.isArray(v))return null;const out=[];
@@ -659,7 +661,7 @@ const Store={
     }
   },
   setSettings(p){
-    Object.assign(this.settings,p);ls.set('lockin.settings',this.settings);this.emit();
+    Object.assign(this.settings,p);ls.set('lockin.settings',this.settings);if('dailyGoal' in p)ls.set('ag.goal',p.dailyGoal);this.emit();
     if(GH.on()&&Object.keys(p).some(k=>GH.SET.includes(k)))GH.saveSettings();
     if(this.col){this.dirtySettings=true;clearTimeout(this._st);this._st=setTimeout(()=>{this.write('settings',()=>this.col.doc('settings').set({...this.settings})).finally(()=>{this.dirtySettings=false})},700)}
   },
@@ -667,6 +669,9 @@ const Store={
 };
 
 /* ---------- GitHub sync (camera copy only): sessions and videos in your own private repo ---------- */
+const useGoal=()=>{const g=ls.get('ag.goal');if(g!=null)Store.settings.dailyGoal=g};
+useGoal();
+addEventListener('storage',e=>{if(e.key==='ag.goal'){useGoal();Store.emit()}});
 const GH={cfg:ls.get('lockin.gh')||null,state:'off',msg:'',q:Promise.resolve(),n:0,err:null,shas:new Map(),last:0,setT:0,pulling:false,
   SET:['pomoFocus','pomoBreak','pomoRounds','goalMin','dailyGoal','mode','lapseSec','sound','actCheck','subjects','checklist','checkItems','shortBreak','shortEvery','shortLen','sched'],
   on(){return !Store.inClaude()&&!!(this.cfg&&this.cfg.token&&this.cfg.repo&&this.cfg.branch)},

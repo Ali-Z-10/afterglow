@@ -190,10 +190,26 @@ function draw() {
         const th = jget("ag.theme") || "dark", gl = jget("ag.goal") ?? 60;
         dlg.innerHTML = `<h2>Look and daily goal</h2>
           <fieldset class="seg"><legend>Appearance</legend>${[["dark", "Dark"], ["light", "Light"], ["auto", "Match my device"]].map(([v, n]) => `<label><input type="radio" name="theme" value="${v}"${th === v ? " checked" : ""}><span>${n}</span></label>`).join("")}</fieldset>
-          <label class="f">Daily focus goal<select name="goal">${[[0, "No goal"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [90, "1.5 hours"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"]].map(([v, n]) => `<option value="${v}"${gl === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+          <label class="f">Daily focus goal<select name="goal">${[...([0,15,30,60,90,120,180,240].includes(gl) ? [] : [[gl, gl + " minutes"]]), [0, "No goal"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [90, "1.5 hours"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"]].map(([v, n]) => `<option value="${v}"${gl === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>
           <p class="small">The goal shows as a bar next to your focus time.</p>
+          <details class="own"><summary>Your own Claude server</summary>
+          <p class="small">Turns on quizzes, photo marking and building a course from files. The server holds your API key.</p>
+          <label class="f">Server address<input name="svurl" type="url" placeholder="https://your-worker.workers.dev"></label>
+          <label class="f">Access code<input name="svcode" type="password" autocomplete="off"></label>
+          <div class="btns"><button class="btn" type="button" data-a="sv">Save</button><span class="small" role="status"></span></div></details>
           <div class="btns"><button class="btn go" type="button" data-a="back">Done</button></div>`;
         dlg.querySelectorAll("[name=theme]").forEach(r => r.onchange = () => { jset("ag.theme", r.value); window.AG_THEME?.(); });
+        const sv = jget("ag.server") || {}, say = q(".own [role=status]");
+        q("[name=svurl]").value = sv.url || ""; q("[name=svcode]").value = sv.code || "";
+        if (sv.url) say.textContent = "Connected on this device";
+        q("[data-a=sv]").onclick = () => {
+          const url = q("[name=svurl]").value.trim(), code = q("[name=svcode]").value.trim();
+          if (!url && !code) localStorage.removeItem("ag.server");
+          else if (!/^https:\/\/\S+$/.test(url) || !code) { say.textContent = "Enter an https address and your access code"; return; }
+          else jset("ag.server", { url, code });
+          say.textContent = url ? "Saved" : "Removed";
+          try { samplePromise = null; route(); } catch (x) {}
+        };
         q("[name=goal]").onchange = e => { jset("ag.goal", +e.target.value); try { route(); } catch (x) {} };
       } else if (pane === "feedback") {
         dlg.innerHTML = `<h2>Send feedback</h2>
@@ -223,15 +239,21 @@ function draw() {
           ${up ? `<a class="btn go" href="${up.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">Upgrade</a>` : ""}</div></div>
           <div class="btns"><button class="btn" type="button" data-a="back">Back</button></div>`;
       } else {
-        dlg.innerHTML = `<h2>Your account</h2><p class="who"></p><p class="small" role="status"></p>
-          <p class="small">Courses and focus time follow your account. Videos and textbooks stay on this device.</p>
-          <div class="rows"><button class="btn" data-a="settings">Look and daily goal</button><button class="btn" data-a="pw">Change password</button><button class="btn" data-a="email">Change email</button><button class="btn" data-a="plan">Upgrade your plan</button><button class="btn" data-a="export">Download my data</button><button class="btn" data-a="tour">Take the tour again</button><button class="btn" data-a="feedback">Send feedback</button><button class="btn" data-a="outall">Sign out everywhere</button><a class="btn" href="privacy.html" target="_blank" rel="noopener">Privacy</a><button class="btn danger" data-a="del">Delete my account</button></div>
-          <div class="btns"><button class="btn go" data-a="close">Done</button><button class="btn" data-a="sync">Sync now</button><button class="btn" data-a="out">Sign out</button></div>`;
-        q(".who").textContent = auth.email;
+        const row = (a, t) => `<button type="button" data-a="${a}">${t}</button>`;
+        const head = (t, sub) => `<h2>${t}</h2>${sub}<p class="small" role="status"></p>`;
+        const done = `<div class="btns"><button class="btn go" data-a="back">Done</button></div>`;
+        if (pane === "login") dlg.innerHTML = head("Email and password", `<p class="who"></p>`) +
+          `<div class="list">${row("email", "Change email")}${row("pw", "Change password")}${row("outall", "Sign out on every device")}</div>` + done;
+        else if (pane === "data") dlg.innerHTML = head("Your data", `<p class="small">Courses and focus time follow your account. Videos and textbooks stay on this device.</p>`) +
+          `<div class="list">${row("sync", "Sync now")}${row("export", "Download my data")}<a href="privacy.html" target="_blank" rel="noopener">Privacy</a>${row("del", "Delete my account")}</div>` + done;
+        else dlg.innerHTML = head("Your account", `<p class="who"></p>`) +
+          `<div class="list">${row("settings", "Look and daily goal")}${row("login", "Email and password")}${row("data", "Your data")}${row("plan", "Plan")}${row("tour", "Take the tour")}${row("feedback", "Send feedback")}</div>
+          <div class="btns"><button class="btn go" data-a="close">Done</button><button class="btn" data-a="out">Sign out</button></div>`;
+        if (q(".who")) q(".who").textContent = auth.email;
       }
     }
     const st = q("[role=status]");
-    if (st && pane === "me") st.textContent = running ? "Syncing..." : problem || (lastSync ? "Saved to your account" : "");
+    if (st && (pane === "me" || pane === "data")) st.textContent = running ? "Syncing..." : problem || (lastSync ? "Saved to your account" : "");
   } else if (dlg.dataset.view !== mode) {
     dlg.dataset.view = mode;
     const up = mode === "up";
@@ -345,7 +367,7 @@ async function exportData() {
 dlg.onclick = async e => {
   const a = e.target.dataset.a;
   if (a === "close" || (e.target === dlg && auth)) { if (auth) dlg.close(); }
-  else if (["pw", "email", "plan", "settings", "feedback", "del"].includes(a) || a === "back") { pane = a === "back" ? "me" : a; dlg.dataset.view = ""; draw(); }
+  else if (["pw", "email", "plan", "settings", "feedback", "del", "login", "data"].includes(a) || a === "back") { pane = a === "back" ? "me" : a; dlg.dataset.view = ""; draw(); }
   else if (a === "tour") { dlg.close(); window.AG?.startTour?.(); }
   else if (a === "eye") {
     const i = q("[name=password]"), show = i.type === "password";

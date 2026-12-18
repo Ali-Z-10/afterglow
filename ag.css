@@ -29,7 +29,7 @@
 .week .on i { background:var(--amber); border-color:var(--amber); }
 .week .now span { color:var(--fg); text-decoration:underline; text-underline-offset:4px; }
 .week em { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.planets { list-style:none; margin:0; padding:0; display:flex; gap:calc(24px * var(--k)); }
+.planets { flex-wrap:wrap; list-style:none; margin:0; padding:0; display:flex; gap:calc(24px * var(--k)); }
 .planets li { display:grid; justify-items:center; gap:4px; color:var(--dim); font-size:calc(16px * var(--k)); }
 .planets svg { width:calc(64px * var(--k)); height:calc(64px * var(--k)); filter:grayscale(1); opacity:.28; }
 .planets .won { color:var(--fg); } .planets .won svg { filter:none; opacity:1; }
@@ -70,7 +70,7 @@
 .acct-open { flex:none; }
 dialog.acct { width:min(440px, calc(100vw - 32px)); box-sizing:border-box; background:var(--s1); color:var(--fg); border:1px solid var(--hair2); border-radius:12px; padding:24px; }
 dialog.acct::backdrop { background:rgba(0,0,0,.6); }
-dialog.acct[open][data-view=me], dialog.acct[open][data-view=pw], dialog.acct[open][data-view=plan], dialog.acct[open][data-view=email] { display:grid; gap:16px; }
+dialog.acct[open][data-view=me], dialog.acct[open][data-view=login], dialog.acct[open][data-view=data], dialog.acct[open][data-view=pw], dialog.acct[open][data-view=plan], dialog.acct[open][data-view=email] { display:grid; gap:16px; }
 dialog.acct h2 { margin:0; }
 dialog.acct p { margin:0; overflow-wrap:anywhere; }
 /* signing in gets the whole screen */
@@ -108,8 +108,10 @@ dialog.acct.full { width:100%; height:100%; max-width:none; max-height:none; mar
   .bar1 .switch { order:1; flex:1 0 100%; max-width:100%; justify-content:space-between; overflow:hidden; white-space:nowrap; }
 }
 /* account box: options, password form, plans */
-.acct .rows { display:grid; gap:8px; }
-.acct .rows .btn { justify-content:flex-start; text-align:left; }
+.acct .list { display:grid; border-top:1px solid var(--hair); }
+.acct .list > * { display:flex; align-items:center; min-height:48px; padding:0; background:none; border:0; border-bottom:1px solid var(--hair); color:var(--fg); font:500 17px var(--sans); text-align:left; text-decoration:none; cursor:pointer; }
+.acct .list > *:hover { text-decoration:underline; text-underline-offset:4px; }
+.acct .list [data-a=del] { color:var(--bad); }
 .acct .pwform { display:grid; gap:16px; }
 .acct .plans { display:grid; gap:12px; }
 .acct .plan { display:grid; gap:4px; justify-items:start; padding:16px; border:1px solid var(--hair2); border-radius:12px; }
@@ -119,7 +121,7 @@ dialog.acct.full { width:100%; height:100%; max-width:none; max-height:none; mar
 
 dialog.acct[open][data-view=settings], dialog.acct[open][data-view=feedback], dialog.acct[open][data-view=del] { display:grid; gap:16px; }
 dialog.acct { max-height:calc(100vh - 32px); overflow:auto; }
-.acct .rows .danger, .acct .danger { color:var(--bad); border-color:var(--bad); }
+.acct .danger { color:var(--bad); border-color:var(--bad); }
 .acct textarea, .acct select { width:100%; background:var(--bg); color:var(--fg); border:1px solid var(--hair2); border-radius:8px; padding:12px; font:inherit; }
 .acct select { min-height:48px; }
 .acct .seg { border:0; margin:0; padding:0; display:grid; gap:8px; }
@@ -137,3 +139,15 @@ dialog.acct { max-height:calc(100vh - 32px); overflow:auto; }
 /* sky page: the key and the unit rows get room to breathe */
 .sky ~ .legend, div:has(> .sky) ~ .legend { padding:0 calc(12px * var(--k)) calc(24px * var(--k)); border-bottom:1px solid var(--hair); margin-bottom:calc(16px * var(--k)); }
 .legend + .parts .part { padding-block:calc(32px * var(--k)); }
+/* Friends page: your profile, then everyone else's */
+.friendspage { display:grid; gap:calc(48px * var(--k)); max-width:calc(720px * var(--k)); }
+.friendspage h2 { margin:0; }
+.board button { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:calc(16px * var(--k)); align-items:baseline; width:100%; min-height:48px; padding:calc(10px * var(--k)) 0; border:0; border-bottom:1px solid var(--line); background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
+.board button:hover b, .board button[aria-expanded=true] b { color:var(--amber); }
+.board .prof { display:grid; grid-template-columns:none; gap:calc(16px * var(--k)); padding:calc(16px * var(--k)); background:var(--panel); border-radius:12px; }
+.board .prof div { display:flex; }
+.board .prof .figs div { display:grid; }
+@media (max-width:480px) { .planets { display:grid; grid-template-columns:repeat(4,1fr); gap:calc(12px * var(--k)); } .planets svg { width:52px; height:52px; } .board button { grid-template-columns:minmax(0,1fr) auto; } .board button span:last-child { display:none; } }
+
+dialog.acct:focus, dialog.acct:focus-visible { outline:none; }
+@media (max-width:480px) { #tabs { gap:6px; justify-content:space-between; } #tabs a { font-size:20px; } }
