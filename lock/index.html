@@ -263,7 +263,8 @@ header h1{font-size:32px}
 .pill{border-radius:8px;font-size:15px;padding:4px 12px}
 .rec,.phase{border-radius:6px;font-size:15px}
 .off .retry,.fx{border-radius:8px}
-.off .retry{background:var(--ink);color:#1c1b1a;font-weight:500}
+.off .retry{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+#v-stats.none>:not(h2,.nostats),#v-stats:not(.none)>.nostats{display:none}
 .clock{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;font-size:clamp(88px,24vw,152px)}
 .csub,.today p,.small,.flab,.card span,.meta,.note,.item .m small,.actk,.actnote,.brk summary span,.row small,.brkh small,.toast,.dlg .ghs,.fld{font-size:15px}
 .legend,.bars em,.bars small,.dlab,.hlab{font-size:12px}
@@ -389,6 +390,7 @@ h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;m
 
   <section id="v-stats" hidden>
     <h2 id="statTitle">Stats</h2>
+    <p class="lead nostats">Your charts and streaks appear here after your first focus session.</p>
     <button class="wrapbtn" id="wrapBtn"><span><b id="wrapName">Your year, wrapped</b><small>Hours, best streak and brightest stars as one picture to share</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <div class="cards" id="cards"></div>
     <h3>Focus time</h3>
@@ -1449,6 +1451,7 @@ function renderStats(){
   const total=all.reduce((a,s)=>a+s.focusMs,0);
   const ws=(()=>{const d=new Date(dayStart(Date.now()));const off=(d.getDay()+6)%7;return addDays(d.getTime(),-off)})();
   let week=0;for(let i=0;i<7;i++)week+=dt.get(dayKey(addDays(ws,i)))||0;
+  $('#v-stats').classList.toggle('none',!all.length);
   $('#statTitle').textContent=cur?`${cur} day streak`:'Stats';
   $('#cards').innerHTML=[
     [cur+(cur===1?' day':' days'),'Current streak','a'],[best+(best===1?' day':' days'),'Best streak',''],

@@ -252,7 +252,7 @@ function draw() {
     if (!own) return body.replaceChildren(...say, el("p", "agm-text", "Loading..."));
     const parts = [...say];
     if (!SERVICES[st.service].id()) {
-      parts.push(el("p", "agm-text", `${name} sign-in isn't set up on this site yet.`));
+      parts.push(el("p", "agm-text", `${name} sign-in isn't available yet.`));
       if (LOCAL) parts.push(button("btn", "Try it with sample songs", () => useSample(st.service)));
     } else if (busy) parts.push(el("p", "agm-text", "Reading your playlists..."));
     else {
