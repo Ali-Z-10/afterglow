@@ -970,7 +970,7 @@ function renderCourses() {
       <div class="btns">${window.claude || (window.AG && AG.server()) ? `<button class="btn${Object.keys(store.courses).length ? "" : " go"}" id="build">Build my course</button><button class="btn" id="example">Try the example</button>` : `<button class="btn" id="example">Try the example</button><button class="btn" id="build">Build my course</button>`}<span class="small dim" id="buildStatus"></span></div>
       ${window.claude || (window.AG && AG.server()) ? "" : `<p class="small muted">Building from files needs your own Claude server, set up in account settings. The example and "from a list" work right away.</p>`}
       <span class="err" id="buildErr"></span>
-      <p class="small dim">Everything stays in this browser on this device. If you connect your own server, your files go through it to Claude only to build courses and mark work, and a textbook chapter goes with each quiz that uses it. Clearing your browser data erases your progress.</p></section></div>`;
+      <p class="small dim">Your courses are saved in this browser, so clearing its data erases them unless you have an account. <a href="privacy.html">What gets sent where</a></p></section></div>`;
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { store.current = b.dataset.open; save(); skyGroup = null; go("today"); });
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { $("confirm-" + b.dataset.del).hidden = false; });
   document.querySelectorAll("[data-yes]").forEach(b => b.onclick = () => { const bk = store.courses[b.dataset.yes]?.book; delete store.courses[b.dataset.yes]; window.AGB?.dropUnused(bk); if (store.current === b.dataset.yes) store.current = null; save(); route(); });
@@ -1276,9 +1276,14 @@ function frame(s, t) {
   s.cam.lookAt(pw); s.cam.updateMatrixWorld(true);
   U.uBoost.value = 1.45 - .05 * e; U.uCamD.value = s.cam.position.distanceTo(pw);
   s.renderer.render(s.scene, s.cam);
+  const placed = [];
   s.labels.forEach(({ d, g }) => { pv.copy(g.c); s.field.localToWorld(pv); pv.project(s.cam);
     const cx = (pv.x + 1) / 2 * W, cy = (1 - pv.y) / 2 * H;
-    d.style.left = cx + "px"; d.style.top = Math.min(H - 52, cy + 62) + "px"; d.style.opacity = Math.max(0, (e - .6) / .4) * (1 - Math.min(1, U.uDive.value * 2.5)); });
+    d.style.left = cx + "px"; d.style.top = Math.min(H - 52, cy + 62) + "px"; d.style.opacity = Math.max(0, (e - .6) / .4) * (1 - Math.min(1, U.uDive.value * 2.5));
+    // names that would run into an earlier one drop below it
+    const w = d.offsetWidth, h = d.offsetHeight; let y = parseFloat(d.style.top);
+    for (const p of placed) if (Math.abs(cx - p.x) < (w + p.w) / 2 + 8 && Math.abs(y - p.y) < Math.max(h, p.h)) y = p.y + p.h + 8;
+    d.style.top = y + "px"; placed.push({ x: cx, y, w, h }); });
 }
 window.AGL_ORB = { mount, dive: h => S && dive(S, h), returning: () => !!(S && S.lastId) };
 addEventListener("scroll", () => { const t = document.getElementById("orb-tip"); if (t) t.hidden = true; }, { passive: true });
