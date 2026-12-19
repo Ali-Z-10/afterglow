@@ -340,7 +340,7 @@ function addToday() {
     <span class="lbl">Your focus</span>
     <div class="figs"><div><b>${dur(today)}</b><span>focused today</span></div><div><b>${dur(week)}</b><span>this week</span></div></div>
     ${goalHtml()}
-    <div class="btns">${nx ? `<button class="btn" id="f-next">Focus on ${esc(sec(nx.id) || nx.name)}</button>` : ""}<button class="lnk" id="f-free">Open the focus timer</button></div>`;
+    <div class="btns">${nx ? `<button class="btn" id="f-next">Focus on ${esc(nx.name)}</button>` : ""}<button class="lnk" id="f-free">Open the focus timer</button></div>`;
   col.appendChild(grp);
   if (nx) $("f-next").onclick = () => AG.focusOn(nx.id);
   $("f-free").onclick = () => AG.focusOn(null);
