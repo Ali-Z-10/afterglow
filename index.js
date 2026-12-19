@@ -109,7 +109,9 @@ function miniSky(ts, st, hi, W = 360, H = 132) {
   const lines = ts.flatMap((t, i) => (t.needs || []).filter(x => ix.has(x)).map(x => { const a = P[ix.get(x)], b = P[i]; return `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="ln" stroke="#f0c88c" stroke-opacity=".2" stroke-width="1"/>`; })).join("");
   const stars = ts.map((t, i) => { const l = st[t.id].level, c = LV[l], rr = l ? 1.9 + l * .55 : 1.7, [x, y] = P[i];
     const ring = window.AG && AG.ringed(t.id) ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr + 4)}" fill="none" stroke="#cfc8bd" stroke-width="1" opacity=".6"/>` : "";
-    const tag = t.id === hi ? `<text x="${f(x)}" y="${f(y - rr * 2.1 - 9)}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">next</text><path d="M${f(x - 3.5)} ${f(y - rr * 2.1 - 6)}h7l-3.5 4z" fill="currentColor"/>` : "";
+    // the "next" marker sits above its star, or below when the star is near the top edge
+    const up = y - rr * 2.1 - 20 > 0 ? 1 : -1, ay = d => f(y - up * (rr * 2.1 + d));
+    const tag = t.id === hi ? `<text x="${f(x)}" y="${up > 0 ? ay(9) : f(y + rr * 2.1 + 17)}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">next</text><path d="M${f(x - 3.5)} ${ay(6)}h7L${f(x)} ${ay(2)}z" fill="currentColor"/>` : "";
     if (l >= 4) { const R = rr * 2.1, w = R * .22; return `${ring}${tag}<path d="M${f(x)} ${f(y - R)}L${f(x + w)} ${f(y - w)}L${f(x + R)} ${f(y)}L${f(x + w)} ${f(y + w)}L${f(x)} ${f(y + R)}L${f(x - w)} ${f(y + w)}L${f(x - R)} ${f(y)}L${f(x - w)} ${f(y - w)}Z" fill="${c}"/>`; }
     return `${ring}${tag}${l ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr * 2.2)}" fill="${c}" opacity=".1"/>` : ""}<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="${c}"/>`; }).join("");
   return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${dust}${lines}${stars}</svg>`;
@@ -340,7 +342,7 @@ function renderSky() {
   } else {
     $("main").innerHTML = `<div style="display:grid;gap:calc(16px * var(--k))"><div class="sky" id="sky"><div class="nx sky-nx">${nextHtml(nx)}</div><div class="tip" id="sky-tip" hidden></div></div>${legend()}<div class="parts">${c.groups.filter(g => inG(g.id).length).map(g => { const ts = inG(g.id), p = solid(ts); return `
       <button class="part" data-g="${esc(g.id)}"><div class="meta"><h2>${esc(g.name)}</h2><span><b>${p}%</b> known right now</span>${g.note ? `<span class="cnote">${esc(g.note)}</span>` : ""}</div>
-        ${miniSky(ts, st, nx?.id, 520, 96)}
+        ${miniSky(ts, st, nx?.id, 320, 96).replace("slice", "meet")}
         <div class="chs">${(chs(g.id).length > 1 ? chs(g.id) : []).map(ch => { const cts = inG(g.id).filter(t => t.chapter === ch); return `<div class="chrow"><span>${esc(chName(ch))}</span><span class="dots">${cts.map(t => dotHtml(st[t.id].level)).join("")}</span><em>${cts.filter(t => st[t.id].holding).length}/${cts.length}</em></div>`; }).join("")}</div></button>`; }).join("")}</div></div>`;
     document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { skyGroup = b.dataset.g; renderSky(); });
     document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openTopic(b.dataset.open, "start"));
