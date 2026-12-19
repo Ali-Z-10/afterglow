@@ -903,10 +903,10 @@ function renderStats(){
   const ws=(()=>{const d=new Date(dayStart(Date.now()));const off=(d.getDay()+6)%7;return addDays(d.getTime(),-off)})();
   let week=0;for(let i=0;i<7;i++)week+=dt.get(dayKey(addDays(ws,i)))||0;
   $('#v-stats').classList.toggle('none',!all.length);
-  $('#statTitle').textContent=cur?`${cur} day streak`:'Stats';
+  $('#statTitle').textContent='Stats';
   $('#cards').innerHTML=[
     [cur+(cur===1?' day':' days'),'Current streak','a'],[best+(best===1?' day':' days'),'Best streak',''],
-    [fmtHrs(dt.get(dayKey(Date.now()))||0),'Today',''],[fmtHrs(week),'This week',''],
+    [fmtDur(dt.get(dayKey(Date.now()))||0),'Today',''],[fmtDur(week),'This week',''],
     [fmtHrs(total),'All time',''],[String(all.length),all.length===1?'Session':'Sessions','']
   ].map(([v,l,c])=>`<div class="card"><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   // bars
@@ -981,7 +981,7 @@ const Feed={urls:[],active:null,raf:0,
     const list=Store.list().filter(s=>s.clip);if(!list.length){toast('No timelapses yet.');return}
     const sv=$('#shVid');if(sv&&!sv.paused)sv.pause();
     const f=$('#feed');
-    f.innerHTML=list.map(s=>`<div class="fi" data-sid="${esc(s.id)}"><video playsinline muted loop preload="none"></video><div class="cap"><b>${esc(s.label||'Focus session')}</b><span>${esc([s.subject,fmtDay(s.start)+' '+fmtTime(s.start),fmtDur(s.focusMs)].filter(Boolean).join(', '))}</span></div><p class="fmsg" hidden></p><span class="fpz" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>`).join('');
+    f.innerHTML=list.map(s=>`<div class="fi" data-sid="${esc(s.id)}"><video playsinline muted loop preload="none"></video><div class="cap"><b>${esc(s.label||s.subject||'Focus session')}</b><span>${esc([s.label&&s.subject,fmtDay(s.start)+' '+fmtTime(s.start),fmtDur(s.focusMs)].filter(Boolean).join(', '))}</span></div><p class="fmsg" hidden></p><span class="fpz" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>`).join('');
     f.hidden=false;$('#feedX').hidden=false;$('#feedHint').hidden=list.length<2;document.documentElement.style.overflow='hidden';
     const startEl=startId&&/^[a-z0-9]{6,40}$/i.test(startId)?f.querySelector(`[data-sid="${startId}"]`):null;
     this.active=null;f.scrollTop=startEl?startEl.offsetTop:0;
@@ -1040,9 +1040,9 @@ function renderHistory(){
   const dt=dayTotals();let out='',lastDay='';
   for(const s of list){
     const k=dayKey(s.start);
-    if(k!==lastDay){if(lastDay)out+='</div>';out+=`<div class="day"><h4><span>${esc(fmtDay(s.start))}</span><span>${esc(fmtDur(dt.get(k)||0))}</span></h4>`;lastDay=k}
+    if(k!==lastDay){if(lastDay)out+='</div>';out+=`<div class="day"><h4><span>${esc(fmtDay(s.start))}</span><span>${list.filter(x=>dayKey(x.start)===k).length>1?esc(fmtDur(dt.get(k)||0)):''}</span></h4>`;lastDay=k}
     const th=s.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s.thumb)?`<img class="th" alt="" src="${s.thumb}">`:`<span class="th">${s.camera?ICON_CAM:ICON_CAMOFF}</span>`;
-    out+=`<button class="item" data-sid="${esc(s.id)}">${th}<span class="m"><b>${esc(s.label||'Focus session')}</b><small>${s.subject?esc(s.subject)+', ':''}${actMost(s)?esc(MOST[actMost(s)].toLowerCase())+', ':''}${esc(fmtTime(s.start))}, ${esc(MODES[s.mode]||'Focus')}${s.clip?' · video':''}${s._local||(GH.on()&&(s._dirty||s._ghr!==GH.cfg.repo))?' · not synced yet':''}</small></span><span class="d">${esc(fmtDur(s.focusMs))}</span></button>`;
+    out+=`<button class="item" data-sid="${esc(s.id)}">${th}<span class="m"><b>${esc(s.label||s.subject||'Focus session')}</b><small>${s.label&&s.subject?esc(s.subject)+', ':''}${actMost(s)?esc(MOST[actMost(s)].toLowerCase())+', ':''}${esc(fmtTime(s.start))}, ${esc(MODES[s.mode]||'Focus')}${s.clip?' · video':''}${s._local||(GH.on()&&(s._dirty||s._ghr!==GH.cfg.repo))?' · not synced yet':''}</small></span><span class="d">${esc(fmtDur(s.focusMs))}</span></button>`;
   }
   $('#hist').innerHTML=out+'</div>';
 }
@@ -1060,7 +1060,7 @@ async function renderPrefs(){
     else if(GH.state==='syncing'){t='Syncing with '+GH.cfg.repo+'…';b.textContent='Sync now'}
     else{t='On. Sessions and videos save to '+GH.cfg.repo+(GH.last?'. Last synced '+fmtTime(GH.last)+'.':'.');b.textContent='Sync now'}
     $('#ghInfo').textContent=t}
-  $('#syncInfo').textContent=!Store.inClaude()&&GH.on()?'GitHub sync keeps your sessions, stats and videos the same on every device you set it up on.':Store.mode==='cloud'?'On. Sessions, stats and settings sync through your Claude account to every device you open this on.':Store.mode==='connecting'?'Connecting…':Store.inClaude()?'Not connected right now, so new sessions are kept on this device and will sync when it reconnects.':'Sessions stay on this device until you turn on GitHub sync below.';
+  $('#syncInfo').textContent=!Store.inClaude()&&GH.on()?'GitHub sync keeps your sessions, stats and videos the same on every device you set it up on.':Store.mode==='cloud'?'On. Sessions, stats and settings sync through your Claude account to every device you open this on.':Store.mode==='connecting'?'Connecting…':Store.inClaude()?'Not connected right now, so new sessions are kept on this device and will sync when it reconnects.':'Sessions stay on this device for now.';
   if(Store.assets){try{const {usage:u}=await Store.assets.list();$('#storeInfo').textContent=`${u.files} video${u.files===1?'':'s'}, ${(u.bytes/1048576).toFixed(1)} MB of ${(u.maxBytes/1048576/1024).toFixed(u.maxBytes>=1073741824?1:2)} GB used.`}catch(e){}}
   else $('#storeInfo').textContent=!Store.inClaude()&&GH.on()?'Videos save to your GitHub repo. Each one downloads the first time you open it on another device.':Store.mode==='cloud'?'Videos sync when the storage connects.':'Videos are kept on this device.';
   if(Store.inClaude()&&DEVICE==='laptop'){try{const dk=await window.claude.use('desktop');const st=dk&&dk.install?await dk.install.state():null;
@@ -1288,7 +1288,7 @@ function groupsHtml(){
       <p class="rule">Fewest focus hours by Sunday night ${esc(g.forfeit)}.</p>${rankRows(rows,ppl.findIndex(p=>p.me))}${last}
       <div class="foot"><span>${ppl.length} ${ppl.length===1?'person so far. Send friends the code.':'people'}</span><button class="lnk" data-leave="${esc(g.code)}">Leave</button></div></div>`;
   }
-  if(!by.size&&tg.groups)out+=`<p class="small">Start one and send the code to friends, or join theirs. Each week, whoever studies least pays the forfeit you pick.</p>`;
+  if(!by.size&&tg.groups)out+=`<p class="small">Start one or join a friend's. Each week, whoever studies least pays the forfeit you pick.</p>`;
   if(!tg.groups&&tg.busy)out+='<p class="small">Loading…</p>';
   return out+`<div class="tgform"><div class="ckadd"><input class="txt" id="gCode" maxlength="8" placeholder="A friend's challenge code" aria-label="A friend's challenge code" autocapitalize="characters" autocomplete="off"><button class="btn s" id="gJoin" style="flex:none;padding:0 22px">Join</button></div>
     <details class="brk" id="gNew"${tg.openNew?' open':''}><summary><b>Start a new challenge</b><span>You get a code to send</span></summary>
