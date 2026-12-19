@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 read = lambda p: (ROOT / p).read_text(encoding="utf-8")
 
-sources = {n: read(n) for n in ("ag.js", "account.js", "config.js")}
+sources = {n: read(n) for n in ("ag.js", "account.js", "config.js", "index.js", "lock/mp4-muxer.js", "lock/lock.js")}
 for i, m in enumerate(re.finditer(r"<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>", read("index.html"), re.S)):
     if not re.search(r"type=[\"'](?!text/javascript)", m.group(1)):
         sources[f"index.html inline {i}"] = m.group(2)
