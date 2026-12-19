@@ -103,7 +103,7 @@ dialog.acct.full { width:100%; height:100%; max-width:none; max-height:none; mar
 .acct .safe svg { flex:none; margin-top:2px; }
 .acct .safe a, .small a { color:var(--fg); }
 /* phones: the course name gets its own full row, so it is never cut to a few letters */
-@media (max-width:520px) {
+@media (max-width:680px) {
   .bar1 { flex-wrap:wrap; gap:8px; }
   .bar1 .brand { margin-right:auto; font-size:28px; gap:8px; }
   .bar1 .brand svg { width:34px; height:34px; }
