@@ -212,7 +212,7 @@ function draw() {
           <label class="f">Server address<input name="svurl" type="url" placeholder="https://your-worker.workers.dev"></label>
           <label class="f">Access code<input name="svcode" type="password" autocomplete="off"></label>
           <div class="btns"><button class="btn" type="button" data-a="sv">Save</button><span class="small" role="status"></span></div></details>
-          <div class="btns"><button class="btn go" type="button" data-a="back">Done</button></div>`;
+          <div class="btns"><button class="btn" type="button" data-a="back">Back</button></div>`;
         dlg.querySelectorAll("[name=theme]").forEach(r => r.onchange = () => { jset("ag.theme", r.value); window.AG_THEME?.(); });
         const sv = jget("ag.server") || {}, say = q(".own [role=status]");
         if (cfg.sharedClaude && auth) { showCredits(); loadCredits(); }
@@ -251,13 +251,13 @@ function draw() {
         const up = cfg.upgradeUrl;
         dlg.innerHTML = `<h2>Your plan</h2>
           <div class="plans"><div class="plan now"><b>Free</b><span class="small">Your current plan</span><p class="small">Courses, quizzes, focus time and the friends board.</p></div>
-          <div class="plan"><b>Plus</b><span class="small">${up ? "Available now" : "Coming soon"}</span><p class="small">More room for videos and more quizzes. We'll post it here when it opens.</p>
+          <div class="plan"><b>Plus</b><span class="small">${up ? "Available now" : "Coming soon"}</span><p class="small">More room for videos and more quizzes.${up ? "" : " We'll post it here when it opens."}</p>
           ${up ? `<a class="btn go" href="${up.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">Upgrade</a>` : ""}</div></div>
           <div class="btns"><button class="btn" type="button" data-a="back">Back</button></div>`;
       } else {
         const row = (a, t) => `<button type="button" data-a="${a}">${t}</button>`;
         const head = (t, sub) => `<h2>${t}</h2>${sub}<p class="small" role="status"></p>`;
-        const done = `<div class="btns"><button class="btn go" data-a="back">Done</button></div>`;
+        const done = `<div class="btns"><button class="btn" type="button" data-a="back">Back</button></div>`;
         if (pane === "login") dlg.innerHTML = head("Email and password", `<p class="who"></p>`) +
           `<div class="list">${row("email", "Change email")}${row("pw", "Change password")}${row("outall", "Sign out on every device")}</div>` + done;
         else if (pane === "data") dlg.innerHTML = head("Your data", `<p class="small">Courses and focus time follow your account. Videos and textbooks stay on this device.</p>`) +
