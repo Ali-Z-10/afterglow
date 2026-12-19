@@ -71,7 +71,6 @@ input[type=checkbox] { width:auto; accent-color:var(--amber); }
 .dot { width:calc(15px * var(--k)); height:calc(15px * var(--k)); border-radius:50%; display:inline-block; flex:none; }
 .dot.no { background:#6f7f99; transform:scale(.6); }
 .lv { display:flex; gap:calc(4px * var(--k)); } .lv i { width:calc(28px * var(--k)); height:calc(8px * var(--k)); border-radius:2px; background:var(--line); } .lv i.on { background:var(--amber); }
-.legend { display:flex; flex-wrap:wrap; gap:calc(8px * var(--k)) calc(20px * var(--k)); font:500 calc(15px * var(--k)) var(--sans); color:var(--muted); } .legend span { display:inline-flex; gap:calc(8px * var(--k)); align-items:center; }
 
 .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(calc(330px * var(--k)),100%),1fr)); gap:calc(20px * var(--k)); }
 .card { background:var(--panel); border:1.5px solid transparent; border-radius:calc(16px * var(--k)); padding:calc(24px * var(--k)); display:grid; gap:calc(16px * var(--k)); text-align:left; color:inherit; font:inherit; cursor:pointer; }
@@ -209,7 +208,6 @@ html[data-theme=light] .star.studied:not(.big) { box-shadow:0 0 0 1px rgba(60,52
 .sky-next { position:absolute; transform:translate(-50%,-100%); font:600 12px/1 var(--sans); color:#f2eee8; pointer-events:none; text-align:center; }
 .sky-next::after { content:""; display:block; width:0; margin:3px auto 0; border:4px solid transparent; border-top-color:currentColor; }
 .star.big { --s:calc(88px * var(--k)); margin:-16px -12px -16px -20px; }
-.legend { gap:calc(8px * var(--k)) calc(20px * var(--k)); } .legend .star { --s:calc(20px * var(--k)); margin:-2px -2px; }
 
 .parts { display:grid; border-top:1px solid var(--hair); }
 .part { all:unset; box-sizing:border-box; display:grid; grid-template-columns:minmax(calc(220px * var(--k)),1fr) minmax(0,1.5fr) minmax(calc(240px * var(--k)),1fr); gap:calc(32px * var(--k)); align-items:center; padding:calc(24px * var(--k)) calc(12px * var(--k)); border-bottom:1px solid var(--hair); cursor:pointer; border-radius:0; transition:background-color .16s cubic-bezier(.22,1,.36,1); }
@@ -300,8 +298,6 @@ body:has(.tour) .ag-hint { display:none; }   /* the tour card and a tip share th
 .mode { background:var(--s2); border-radius:calc(10px * var(--k)); } .mode button { border-radius:calc(6px * var(--k)); }
 @media (max-width:720px) { .lr { grid-template-columns:calc(40px * var(--k)) minmax(0,1fr) calc(28px * var(--k)) calc(44px * var(--k)); gap:calc(10px * var(--k)); } .star.big { --s:calc(72px * var(--k)); margin-left:-10px; } .stats > div + div { border-left:0; padding-left:0; } }
 
-.legend { font:400 calc(15px * var(--k))/1 var(--mono); color:var(--muted); gap:calc(8px * var(--k)) calc(24px * var(--k)); }
-.legend span { gap:calc(8px * var(--k)); }
 .nx-l { font:400 calc(15px * var(--k))/1 var(--mono); color:var(--muted); }
 .part .meta span { font:400 calc(15px * var(--k))/1.5 var(--mono); color:var(--muted); }
 .part .meta b { font-weight:500; color:var(--fg); }
@@ -383,8 +379,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .tabs.has-ind .ind.none { opacity:0; }
 @media (prefers-reduced-motion: reduce) { .tabs .ind { transition:none; } }
 @media (max-width:720px) { .stage-notes { left:calc(16px * var(--k)); right:auto; top:auto; bottom:calc(208px * var(--k)); grid-template-columns:repeat(2,max-content); gap:calc(8px * var(--k)) calc(24px * var(--k)); } .stage { height:max(640px,76vh); } .stage-notes li { justify-content:flex-start; } .stage-notes b { font-size:calc(24px * var(--k)); } .stage-num .cap { flex-basis:100%; margin-bottom:calc(8px * var(--k)); } }
-.trail { display:grid; gap:calc(12px * var(--k)); margin-top:calc(24px * var(--k)); }
-.trail .mini { height:auto; background:none; border:0; width:100%; }
 
 @media (min-width:900px) { :root { --k:.8; } }
 html[data-theme=light] { --bg:#f6f3ee; --panel:#ffffff; --panel2:#efebe4; --line:#d9d3c9; --line2:#bdb5a8; --fg:#1f1c19; --muted:#5b554d; --dim:#6f685f; --amber:#9a5707; --amber2:#7f4705; --deep:#a35d08; --slate:#4d6179; --bad:#b43f2a; --s1:#ffffff; --s2:#f3efe8; --hair:rgba(0,0,0,.08); --hair2:rgba(0,0,0,.18); color-scheme:light; }

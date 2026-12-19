@@ -320,23 +320,16 @@ window.renderFriends = () => {
 };
 
 /* ---------- additions to the app's own pages ---------- */
-const starFor = (l, cls) => starHtml(l, cls);
 function ring(root) {
   root.querySelectorAll("[data-t]").forEach(b => { const s = b.querySelector(".star"); if (s && AG.studyMs(b.dataset.t)) { s.classList.toggle("studied", AG.ringed(b.dataset.t)); s.title = `${dur(AG.studyMs(b.dataset.t))} of focus`; } });
 }
 function addToday() {
   const main = $("main"), stage = $("stage"); if (!stage) return;
-  const d = document.createElement("details"); d.className = "howto";
-  d.innerHTML = `<summary>How this works</summary><ul>
-    <li>${starFor(0)}<span>Each star is one topic. A small grey-blue dot hasn't been tested yet.</span></li>
-    <li>${starFor(2)}<span>Better quiz results move it up: shaky, getting there, solid, strong, locked in.</span></li>
-    <li>${starFor(5)}<span>Four points means strong or locked in.</span></li>
-    <li>${starFor(2, "studied")}<span>A ring means 25 minutes or more of focus on it. Time never changes a star's colour, only results do.</span></li>
-    <li>${starFor(3)}<span>Start the next topic, or focus on it first and check yourself after.</span></li>
-  </ul><div class="btns"><button type="button" class="btn" id="f-tour">Show me around</button><button type="button" class="btn" id="f-tips">Show tips again</button></div>`;
-  stage.after(d);
-  $("f-tour").onclick = () => { d.open = false; startTour(); };
-  $("f-tips").onclick = () => { d.open = false; window.AGHint && AGHint.replay(); renderToday(); scrollTo({ top: 0 }); };
+  stage.insertAdjacentHTML("afterend", legend());
+  const key = stage.nextElementSibling;
+  key.insertAdjacentHTML("beforeend", `<div class="key-acts"><button type="button" id="f-tour">Show me around</button><button type="button" id="f-tips">Show tips again</button></div>`);
+  $("f-tour").onclick = () => startTour();
+  $("f-tips").onclick = () => { window.AGHint && AGHint.replay(); renderToday(); scrollTo({ top: 0 }); };
   const c = course(), nx = nextOf(c, compute(c).st), col = main.querySelector(".today .tcol:last-child"); if (!col) return;
   const grp = document.createElement("div"); grp.className = "pgrp";
   const sk = streakNow(); streak = sk.n;

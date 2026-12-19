@@ -117,7 +117,7 @@ function miniSky(ts, st, hi, W = 360, H = 132) {
 const figHtml = p => `<span class="fig">${p}<small>%</small></span>`;
 const ringHtml = (p, sm) => `<span class="ring ${sm ? "sm" : ""}" style="--p:${p}">${sm ? `<b>${sm}</b>` : `<b>${p}<small>%</small></b>`}</span>`;
 const dotHtml = (l, extra = "") => `<i class="dot ${l ? "" : "no"}" style="${dotStyle(l)}${extra}"></i>`;
-const legend = () => `<div class="legend">${[0, 1, 2, 3, 4, 5].map(l => `<span>${starHtml(l)}${LVN[l]}</span>`).join("")}<span>${starHtml(2, "studied")}ring: 25+ min of focus</span></div>`;
+const legend = () => `<div class="legend"><ol>${LVN.map((n, l) => `<li>${starHtml(l)}<span>${n}</span></li>`).join("")}</ol><p>${starHtml(2, "studied")}<span>A ring means 25+ min of focus. Only results change the colour.</span></p></div>`;
 function learnLine(me) {
   if (me.n < 3) return `Afterglow learns how long you remember things from your own answers. After a few quick checks it starts spacing them for you.`;
   if (me.f > 1.05) return `You remember topics well, so checks come less often. Based on your ${me.answers} answers.`;
@@ -139,7 +139,7 @@ function phaseInfo(c) {
   const phase = left <= 0 ? "over" : dd(today, finalDay) <= 0 ? "final" : dd(today, reviewStart) <= 0 ? "review" : "learn";
   return { test, set, span, left, finalDay, reviewStart, phase };
 }
-const sec = id => /^\d+[a-z]?\.\d/.test(id) ? "§" + id : /^T\d+$/.test(id) ? "" : String(id);   // textbook section, not a unit number; T1, T2... are made-up ids from a pasted list, so they stay hidden
+const sec = id => /^T\d+$/.test(id) ? "" : String(id);   // T1, T2... are made-up ids from a pasted list, so they stay hidden
 const lab = t => (sec(t.id) + " " + t.name).trim();
 function nextOf(c, st) {
   const it = plan(c).items.find(i => !i.done); if (!it) return null;
@@ -250,11 +250,11 @@ function renderToday() {
   if (inTest && P?.phase === "over") list = `<p class="empty">Your test date has passed. Set the next one, or switch to practice.</p>`;
   else if (!(inTest && (!c.test || c.editTest))) list = pl.items.length ? `<div class="todo">${pl.items.map(i => `<button data-t="${esc(i.t.id)}" data-k="${i.kind}" class="${i.done ? "dn" : ""}">${starHtml(st[i.t.id].level)}
       <span class="tt">${mixed ? `<span class="kind">${i.kind === "new" ? "New" : i.kind === "final" ? "Final" : "Check"}</span>` : ""}${esc(lab(i.t))}</span>
-      ${i.done ? `<span class="meta">done</span>` : i.kind === "new" ? `<span class="meta">learn it</span>` : ""}</button>`).join("")}</div>${pl.items.some(i => !i.done && i.kind !== "new") ? `<p class="small">Each check is three questions</p>` : ""}`
+      ${i.done ? `<span class="meta">done</span>` : i.kind === "new" ? `<span class="meta">learn it</span>` : ""}</button>`).join("")}</div>${pl.items.some(i => !i.done && i.kind !== "new") ? `<p class="small">Three questions each</p>` : ""}`
     : `<p class="empty">${inTest ? "Nothing due today. You're on plan." : "Nothing is due. Practise something below, or set a test date."}</p>`;
   const inPlan = new Set(pl.items.map(i => i.t.id));
   const untested = c.topics.filter(t => !st[t.id].n && !inPlan.has(t.id)).slice(0, 3);
-  const weak = c.topics.filter(t => st[t.id].n && !inPlan.has(t.id)).sort((a, b) => st[a.id].level - st[b.id].level).slice(0, 3);
+  const weak = c.topics.filter(t => st[t.id].n && !st[t.id].holding && !inPlan.has(t.id)).sort((a, b) => st[a.id].level - st[b.id].level).slice(0, 3);
   const row = (t, bare) => `<button data-t="${esc(t.id)}">${starHtml(st[t.id].level)}<span class="tt">${esc(lab(t))}</span>${bare ? "" : `<span class="meta">${LVN[st[t.id].level]}</span>`}</button>`;
   const extra = !inTest ? `<div class="pgrp">${untested.length ? `<span class="lbl">Not tested yet</span><div class="todo sm">${untested.map(t => row(t, true)).join("")}</div>` : ""}
       ${weak.length ? `<span class="lbl">Weakest so far</span><div class="todo sm">${weak.map(t => row(t)).join("")}</div>` : ""}
@@ -265,7 +265,7 @@ function renderToday() {
       <div class="gl" id="stage-gl"></div><div class="vig"></div>
       <div class="stage-hint"><div class="nx">${nextHtml(nx)}</div>${nx ? `<button class="btn go nx-go" data-open="${esc(nx.id)}" data-k="${nx.k}">${left.length > 1 ? `Start ${left.length} topics, about ${left.reduce((a, i) => a + (i.kind === "new" ? 20 : 6), 0)} min` : "Start"}</button>` : ""}</div>
       <div class="stage-num"><span class="cap">Topics you know right now</span><b id="stage-pct">${pct}</b><i>%</i></div>
-      <ul class="stage-notes"><li><span><b>${holding}</b> of ${TT} still fresh</span></li><li><span><b>${nDue}</b> due for a check</span></li>${nShaky > 0 ? `<li><span><b>${nShaky}</b> still shaky</span></li>` : ""}<li><span><b>${nNew}</b> not tested yet</span></li></ul>
+      <ul class="stage-notes">${[[holding, `of ${TT} still fresh`], [nDue, "due for a check"], [nShaky, "still shaky"], [nNew, "not tested yet"]].filter(([n], i) => !i || n > 0).map(([n, l]) => `<li><span><b>${n}</b> ${l}</span></li>`).join("")}</ul>
       <div class="tip" id="orb-tip" hidden></div>
     </section>
     <div class="today">
@@ -273,7 +273,6 @@ function renderToday() {
       <h3 class="pt">${title}</h3>${list}
       ${pl.items.length && pl.items.every(i => i.done) ? `<p class="small" style="color:var(--amber)">All done for today</p>` : ""}
       <p class="learnt">${esc(learnLine(me))}</p>
-      <div class="trail"><h3 class="pt">Your trail</h3>${miniSky(c.topics, st, nx?.id, 560, 168)}<p class="small">Every topic in teaching order. The one marked next is where to go.</p></div>
     </section>
     <section class="tcol">
       <h3 class="pt">Your plan</h3>
@@ -340,9 +339,9 @@ function renderSky() {
     $("back").onclick = () => { skyGroup = null; renderSky(); };
   } else {
     $("main").innerHTML = `<div style="display:grid;gap:calc(16px * var(--k))"><div class="sky" id="sky"><div class="nx sky-nx">${nextHtml(nx)}</div><div class="tip" id="sky-tip" hidden></div></div>${legend()}<div class="parts">${c.groups.filter(g => inG(g.id).length).map(g => { const ts = inG(g.id), p = solid(ts); return `
-      <button class="part" data-g="${esc(g.id)}"><div class="meta"><h2>${esc(g.name)}</h2><span><b>${p}%</b> known right now, ${ts.filter(t => st[t.id].holding).length} of ${ts.length} topics</span>${g.note ? `<span class="cnote">${esc(g.note)}</span>` : ""}</div>
+      <button class="part" data-g="${esc(g.id)}"><div class="meta"><h2>${esc(g.name)}</h2><span><b>${p}%</b> known right now</span>${g.note ? `<span class="cnote">${esc(g.note)}</span>` : ""}</div>
         ${miniSky(ts, st, nx?.id, 520, 96)}
-        <div class="chs">${chs(g.id).map(ch => { const cts = inG(g.id).filter(t => t.chapter === ch); return `<div class="chrow"><span>${esc(chName(ch))}</span><span class="dots">${cts.map(t => dotHtml(st[t.id].level)).join("")}</span><em>${cts.filter(t => st[t.id].holding).length}/${cts.length}</em></div>`; }).join("")}</div></button>`; }).join("")}</div></div>`;
+        <div class="chs">${(chs(g.id).length > 1 ? chs(g.id) : []).map(ch => { const cts = inG(g.id).filter(t => t.chapter === ch); return `<div class="chrow"><span>${esc(chName(ch))}</span><span class="dots">${cts.map(t => dotHtml(st[t.id].level)).join("")}</span><em>${cts.filter(t => st[t.id].holding).length}/${cts.length}</em></div>`; }).join("")}</div></button>`; }).join("")}</div></div>`;
     document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { skyGroup = b.dataset.g; renderSky(); });
     document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openTopic(b.dataset.open, "start"));
     startSky(c, st);
@@ -355,7 +354,7 @@ function startSky(c, st) {
   const nx = nextOf(c, st);
   const box = $("sky"), tip = $("sky-tip"); if (!box) return;
   const cfg = {
-    el: box, mode: "sky", next: nx ? nx.id : null, groupNotes: Object.fromEntries(c.groups.map(g => { const ts = c.topics.filter(t => t.group === g.id); return [g.id, ts.some(t => st[t.id].n) ? `${ts.filter(t => st[t.id].holding).length} of ${ts.length} known` : "not started"]; })), groupNames: Object.fromEntries(c.groups.map(g => [g.id, g.name])),
+    el: box, mode: "sky", next: nx ? nx.id : null, groupNames: c.groups.length > 1 ? Object.fromEntries(c.groups.map(g => [g.id, g.name])) : null,
     topics: c.topics.map(t => ({ id: t.id, name: t.name, needs: t.needs || [], group: t.group, level: st[t.id].level, overdue: st[t.id].overdue, n: st[t.id].n, due: st[t.id].due, study: window.AG ? AG.studyFrac(t.id) : 0 })),
     onPick: id => openTopic(id, "check"),
     onHover: (i, x, y) => {
@@ -375,7 +374,7 @@ function renderQuiz() {
     const order = [...c.topics].sort((a, b) => (st[b.id].overdue - st[a.id].overdue) || st[a.id].level - st[b.id].level);
     const due = order.filter(x => st[x.id].overdue);
     const tile = (x, bare) => { const s = st[x.id]; return `<button class="tp" data-t="${esc(x.id)}">${starHtml(s.level)}<b>${esc(lab(x))}</b>${bare ? "" : `<span class="${s.overdue ? "due" : ""}">${!s.n ? "never tested" : s.overdue ? "due for a check" : LVN[s.level]}</span>`}<span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span></button>`; };
-    $("main").innerHTML = `<div style="display:grid;gap:calc(24px * var(--k))"><div class="hd"><h2>Pick a topic</h2><p>Every quiz is written for your course and your level. Your score moves the star.</p></div>
+    $("main").innerHTML = `<div style="display:grid;gap:calc(24px * var(--k))"><div class="hd"><h2>Pick a topic</h2><p>Your score moves the star.</p></div>
       ${due.length ? `<section style="display:grid;gap:calc(12px * var(--k))"><h3 class="chap">Due for a check</h3><div class="topics">${due.map(x => tile(x, true)).join("")}</div></section>` : ""}
       ${c.groups.filter(g => c.topics.some(t => t.group === g.id)).map(g => `<section style="display:grid;gap:calc(12px * var(--k))"><h3 class="chap">${esc(g.name)}</h3><div class="topics">${c.topics.filter(t => t.group === g.id && !st[t.id].overdue).map(x => tile(x)).join("")}</div></section>`).join("")}</div>`;
     document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => openTopic(b.dataset.t, "start"));
@@ -532,7 +531,7 @@ function renderLog() {
   ev.forEach(e => { const d = fmtDay(e.when); if (d !== last) { rows += `<h3 class="day">${esc(d)}</h3>`; last = d; }
     const p = Math.round(100 * (+e.score || 0) / Math.max(1, +e.total || 1));
     rows += `<div class="lr" id="row-${esc(e.id)}"><span class="sc ${p === 100 ? "full" : ""}">${esc(e.score)}/${esc(e.total)}</span><div class="lt"><b>${esc(sec(e.topic))} <i>${esc(name(e.topic))}</i></b>${e.source === "sample" ? "" : `<span>${esc(e.source)}</span>`}</div>${starHtml(st[e.topic]?.level || 0)}<button aria-label="Delete this result" data-del="${esc(e.id)}">${I.x}</button></div>`; });
-  $("main").innerHTML = `<div class="setupwrap" style="max-width:calc(900px * var(--k))"><div class="hd"><h2>Every result</h2><p>Only actual results count: quizzes, checks, textbook practice and marked work. Nothing is guessed.</p></div>
+  $("main").innerHTML = `<div class="setupwrap" style="max-width:calc(900px * var(--k))"><div class="hd"><h2>Every result</h2><p>Quizzes, checks, textbook practice and marked work.</p></div>
     ${ev.length ? `<div class="stats"><div><b>${ev.length}</b><span>results logged</span></div><div><b>${qs}</b><span>questions answered</span></div><div><b>${qs ? Math.round(100 * rt / qs) : 0}%</b><span>right overall</span></div><div><b>${tops}</b><span>of ${c.topics.length} topics tested</span></div></div>
     <div class="lg">${rows}</div>`
     : `<div class="panel" style="justify-items:center;text-align:center;padding:calc(48px * var(--k)) calc(24px * var(--k))">${starHtml(0, "big")}<h3 class="pt">No results yet</h3><p class="muted">Finish a quick check or some textbook problems and they'll show up here.</p><a class="btn go" href="#quiz">Take a quiz</a></div>`}</div>`;

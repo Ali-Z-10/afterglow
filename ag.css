@@ -4,12 +4,15 @@
 .star.studied { border-radius:50%; box-shadow:0 0 0 1px rgba(207,200,189,.6); }
 .star.big.studied { box-shadow:none; background:radial-gradient(circle, transparent 0 44%, rgba(207,200,189,.6) 45% 46.5%, transparent 47.5%); }
 
-.howto { border:1px solid var(--hair); border-radius:calc(16px * var(--k)); padding:calc(16px * var(--k)) calc(24px * var(--k)); background:var(--s1); }
-.howto summary { font:400 calc(28px * var(--k))/1.3 var(--display); color:var(--fg); min-height:calc(44px * var(--k)); display:flex; align-items:center; cursor:pointer; }
-.howto ul { list-style:none; margin:0; padding:0; display:grid; gap:calc(16px * var(--k)); }
-.howto li { display:grid; grid-template-columns:calc(40px * var(--k)) minmax(0,1fr); gap:calc(16px * var(--k)); align-items:center; font-size:calc(18px * var(--k)); }
-.howto li .star { --s:calc(40px * var(--k)); }
-.howto .btn { justify-self:start; }
+/* the one key to the stars, under the map on Today and Sky */
+.legend { display:grid; gap:calc(12px * var(--k)); font:400 calc(15px * var(--k))/1.3 var(--sans); color:var(--muted); }
+.legend ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:calc(4px * var(--k)); max-width:calc(680px * var(--k)); }
+.legend li { display:grid; justify-items:center; align-content:start; gap:calc(4px * var(--k)); text-align:center; }
+@media (max-width:640px) { .legend ol { grid-template-columns:repeat(3, minmax(0,1fr)); row-gap:calc(12px * var(--k)); } }
+.legend .star { --s:calc(20px * var(--k)); }
+.legend p { margin:0; display:flex; gap:calc(8px * var(--k)); align-items:center; }
+.key-acts { display:flex; flex-wrap:wrap; gap:0 calc(24px * var(--k)); }
+.key-acts button { background:none; border:0; padding:0; min-height:calc(44px * var(--k)); font:inherit; color:var(--fg); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 
 .figs { display:flex; flex-wrap:wrap; gap:calc(16px * var(--k)) calc(40px * var(--k)); }
 .figs div { display:grid; align-content:start; }
@@ -137,7 +140,7 @@ dialog.acct { max-height:calc(100vh - 32px); overflow:auto; }
 .acct .seg label { color:var(--fg); display:flex; }
 
 /* sky page: the key and the unit rows get room to breathe */
-.sky ~ .legend, div:has(> .sky) ~ .legend { padding:0 calc(12px * var(--k)) calc(24px * var(--k)); border-bottom:1px solid var(--hair); margin-bottom:calc(16px * var(--k)); }
+div:has(> .sky) > .legend { padding:0 calc(12px * var(--k)) calc(24px * var(--k)); border-bottom:1px solid var(--hair); margin-bottom:calc(16px * var(--k)); }
 .legend + .parts .part { padding-block:calc(32px * var(--k)); }
 /* Friends page: your profile, then everyone else's */
 .friendspage { display:grid; gap:calc(48px * var(--k)); max-width:calc(720px * var(--k)); }
