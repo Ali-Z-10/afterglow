@@ -727,12 +727,12 @@ function camMsg(){
   const keep='<span>Your time still counts, and you can add a clip at the end.</span>';
   if(inC&&(w==='NotAllowedError'||w==='SecurityError'||w==='nocam'))
     return {t:'Live camera is blocked here',d:'<span>Your time still counts. Film yourself with your phone\'s Camera app (Video, then Time lapse), then tap Add a clip when you finish.</span>',r:false};
-  if(w==='NotAllowedError'||w==='SecurityError')return {t:'Your browser is blocking the camera',d:'<span>Tap the icon left of the address, set Camera to Allow, then tap Retry.</span>',r:true};
-  if(w==='NotReadableError'||w==='AbortError'||w==='TrackStartError')return {t:'The camera is busy',d:'<span>Close any app using it (Camera, Meet, Zoom), then tap Retry.</span>',r:true};
+  if(w==='NotAllowedError'||w==='SecurityError')return {t:'Your browser is blocking the camera',d:'<span>Open the icon left of the address, set Camera to Allow, then retry.</span>',r:true};
+  if(w==='NotReadableError'||w==='AbortError'||w==='TrackStartError')return {t:'The camera is busy',d:'<span>Close any app using it (Camera, Meet, Zoom), then press Retry.</span>',r:true};
   if(w==='NotFoundError'||w==='nocam'||w==='DevicesNotFoundError'||w==='OverconstrainedError')return {t:'No camera found',d:keep,r:true};
-  if(w==='ended')return {t:'The camera stopped',d:'<span>Another app may have taken it. Tap Retry.</span>',r:true};
-  if(w==='timeout')return {t:'The camera didn\'t start',d:'<span>Tap Retry. If it still won\'t start, reload the page.</span>',r:true};
-  return {t:'The camera didn\'t start',d:'<span>Tap Retry, or reload the page.</span>',r:true};
+  if(w==='ended')return {t:'The camera stopped',d:'<span>Another app may have taken it. Press Retry.</span>',r:true};
+  if(w==='timeout')return {t:'The camera didn\'t start',d:'<span>Press Retry. If it still won\'t start, reload the page.</span>',r:true};
+  return {t:'The camera didn\'t start',d:'<span>Press Retry, or reload the page.</span>',r:true};
 }
 function previewCam(){
   const st=Store.settings,off=$('#stageOff'),v=$('#cam');
