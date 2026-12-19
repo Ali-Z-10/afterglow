@@ -367,6 +367,7 @@ body { font-family:var(--sans); }
 .todo button, .todo.sm button { grid-template-columns:calc(24px * var(--k)) minmax(0,1fr) auto; }
 .lr .lt { display:flex; gap:calc(16px * var(--k)); align-items:baseline; flex-wrap:wrap; }
 .lr .lt span { font-size:calc(16px * var(--k)); color:var(--muted); }
+@media (max-width:720px) { .lr .lt { display:grid; gap:calc(2px * var(--k)); } }
 
 .btn, .btn.go, input, select, textarea { border-radius:calc(8px * var(--k)); }
 .mode button { min-height:calc(44px * var(--k)); }
