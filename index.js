@@ -387,9 +387,9 @@ function renderQuiz() {
   const auto = quizKind; quizKind = null;   // came from a tap on Today, Sky or the picker: start right away
   $("main").innerHTML = `<div class="today">
     <div class="left">
-      <div class="btns"><button class="btn" id="qBack">${I.left} Back</button><button class="btn" id="qOther">Other topic</button></div>
-      <div style="display:grid;gap:calc(12px * var(--k))"><div class="th">${starHtml(s.level, "big")}<div style="display:grid;gap:calc(8px * var(--k));min-width:0"><span class="eye">${esc([sec(t.id), (c.groups.find(g => g.id === t.group) || {}).name].filter(Boolean).join(", "))}</span><h2>${esc(t.name)}</h2></div></div>
-        <div style="display:flex;gap:calc(12px * var(--k));align-items:center"><span class="lv" id="lvNow">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span><span class="small muted" id="lvText">${s.n ? `level ${s.level} of 5, ${LVN[s.level]}` : "not started"}</span></div>
+      <div class="btns"><button class="btn" id="qBack">${I.left} Back</button><button class="btn" id="qOther">All topics</button></div>
+      <div style="display:grid;gap:calc(12px * var(--k))"><div class="th">${starHtml(s.level, "big")}<div style="display:grid;gap:calc(8px * var(--k));min-width:0"><span class="eye">${esc((c.groups.find(g => g.id === t.group) || {}).name || "")}</span><h2>${esc([sec(t.id), t.name].filter(Boolean).join(" "))}</h2></div></div>
+        <div style="display:flex;gap:calc(12px * var(--k));align-items:center"><span class="lv" id="lvNow">${[1, 2, 3, 4, 5].map(l => `<i class="${s.level >= l ? "on" : ""}"></i>`).join("")}</span><span class="small muted" id="lvText">${s.n ? `${LVN[s.level]}, ${s.level} of 5` : "not started"}</span></div>
         <span class="small ${s.overdue ? "due" : "muted"}" id="dueNow">${status}</span>
         ${needs.length ? `<span class="small dim">Builds on ${needs.map(n => `${esc(sec(n.id) || n.name)} ${dotHtml(st[n.id].level, ";width:9px;height:9px")}`).join(", ")}</span>` : ""}</div>
       <div class="panel" id="aiPanel"><h3 class="pt">Practice</h3><div class="btns"><button class="btn go" id="aiStd">5-question quiz</button><button class="btn" id="aiCheck">Quick check, 3 questions</button><button class="btn" id="aiHard">Harder, 5 questions</button></div>
@@ -422,7 +422,7 @@ function renderQuiz() {
   $("phGo").onclick = () => photoCheck(c, t);
   getSample().then(async smp => {
     if (!$("aiPanel")) return;
-    if (!smp) { $("aiMsg").textContent = (window.AG_CONFIG && window.AG_CONFIG.sharedClaude ? "Quizzes are off until you sign in." : "Quizzes are off until you connect your own Claude server in your account settings.") + " You can still log paper practice below."; ["aiCheck", "aiStd", "aiHard", "aiLearn"].forEach(i => $(i).disabled = true); if ($("whereNote")) $("whereNote").textContent = "Scores you log from paper practice move this star."; return; }
+    if (!smp) { $("aiMsg").textContent = (window.AG_CONFIG && window.AG_CONFIG.sharedClaude ? "Quizzes are off until you sign in." : "Quizzes are off until you connect your own Claude server in your account settings."); ["aiCheck", "aiStd", "aiHard", "aiLearn"].forEach(i => $(i).disabled = true); $("whereNote")?.remove(); return; }
     const lim = await smp.limits().catch(() => null); if (lim?.images && $("phPanel")) $("phPanel").hidden = false;
     if (auto) auto === "check" && s.n ? aiQuiz(c, t, 3, false, "quick check") : aiQuiz(c, t, 5, false, "practice quiz");
   });
@@ -445,7 +445,7 @@ function record(t, right, total, source, lost = 0) {
   const { st, me } = compute(c), a = st[t.id];
   const moved = a.level > before.level ? `moved up to <b class="a">level ${a.level} of 5</b>` : a.level < before.level ? `dropped to level ${a.level} of 5, so it comes back sooner` : `is at <b class="a">level ${a.level} of 5</b>`;
   // the header above the quiz shows the new level too
-  if ($("lvNow")) { $("lvNow").querySelectorAll("i").forEach((el, i) => el.classList.toggle("on", a.level > i)); $("lvText").textContent = `level ${a.level} of 5, ${LVN[a.level]}`; $("dueNow").textContent = `Next check ${fmt(a.due)}`; $("dueNow").className = "small muted"; }
+  if ($("lvNow")) { $("lvNow").querySelectorAll("i").forEach((el, i) => el.classList.toggle("on", a.level > i)); $("lvText").textContent = `${LVN[a.level]}, ${a.level} of 5`; $("dueNow").textContent = `Next check ${fmt(a.due)}`; $("dueNow").className = "small muted"; }
   $("result").innerHTML = `<div class="res"><span class="lbl">${right} of ${total} right</span>
     <span class="lv">${[1, 2, 3, 4, 5].map(l => `<i class="${a.level >= l ? "on" : ""}"></i>`).join("")}</span>
     <span>${esc(lab(t))} ${moved}. Next check around <b class="a">${fmt(a.due)}</b>.</span>

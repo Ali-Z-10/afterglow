@@ -358,11 +358,11 @@ function firstTip(c) {
 function addTopic() {
   const panel = $("aiPanel"), c = course(), t = c && c.topics.find(x => x.id === quizTopic); if (!panel || !t) return;
   const ms = AG.studyMs(t.id), d = document.createElement("div"); d.className = "panel";
-  d.innerHTML = `<h3 class="pt">Focus</h3><p class="small">${ms ? `${dur(ms)} focused on this topic so far.` : "No focus time on this topic yet."}</p><div class="btns"><button class="btn" id="f-topic">Focus on this topic</button></div>`;
+  d.innerHTML = `<h3 class="pt">Focus</h3>${ms ? `<p class="small">${dur(ms)} focused on this topic so far.</p>` : ""}<div class="btns"><button class="btn" id="f-topic">Focus on this topic</button></div>`;
   panel.before(d);
   $("f-topic").onclick = () => AG.focusOn(t.id);
   if (ms >= 25 * MIN) { const s = document.querySelector("#main .th .star"); if (s) s.classList.add("studied"); }
-  if (!window.claude && !server()) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server in your account settings. You can still log paper practice below."; const det = document.querySelector("#main details.small"); if (det) det.open = true; }
+  if (!window.claude && !server()) { $("aiMsg").textContent = "Quizzes are off until you connect your own Claude server in your account settings."; const det = document.querySelector("#main details.small"); if (det) det.open = true; }
 }
 function addCourses() {
   const wrapEl = document.querySelector("#main .setupwrap"); if (!wrapEl) return;
