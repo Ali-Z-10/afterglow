@@ -267,7 +267,7 @@ function renderToday() {
       <div class="gl" id="stage-gl"></div><div class="vig"></div>
       <div class="stage-hint"><div class="nx">${nextHtml(nx)}</div>${nx ? `<button class="btn go nx-go" data-open="${esc(nx.id)}" data-k="${nx.k}">${left.length > 1 ? `Start ${left.length} topics, about ${left.reduce((a, i) => a + (i.kind === "new" ? 20 : 6), 0)} min` : "Start"}</button>` : ""}</div>
       <div class="stage-num"><span class="cap">Topics you know right now</span><b id="stage-pct">${pct}</b><i>%</i></div>
-      <ul class="stage-notes">${[[holding, `of ${TT} still fresh`], [holding + nDue < TT ? nDue : 0, "due for a check"], [nShaky, "still shaky"], [nNew, "not tested yet"]].filter(([n], i) => !i || n > 0).map(([n, l]) => `<li><span><b>${n}</b> ${l}</span></li>`).join("")}</ul>
+      <ul class="stage-notes">${[[holding, `of ${TT} still fresh`], [holding + nDue < TT ? nDue : 0, "due for a check"], [nShaky, "still shaky"], [nNew, "not tested yet"]].filter(([n], i) => (!i && nNew < TT) || n > 0).map(([n, l]) => `<li><span><b>${n}</b> ${l}</span></li>`).join("")}</ul>
       <div class="tip" id="orb-tip" hidden></div>
     </section>
     <div class="today">

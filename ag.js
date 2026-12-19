@@ -327,9 +327,8 @@ function addToday() {
   const main = $("main"), stage = $("stage"); if (!stage) return;
   stage.insertAdjacentHTML("afterend", legend());
   const key = stage.nextElementSibling;
-  key.insertAdjacentHTML("beforeend", `<div class="key-acts"><button type="button" id="f-tour">Show me around</button><button type="button" id="f-tips">Show tips again</button></div>`);
-  $("f-tour").onclick = () => startTour();
-  $("f-tips").onclick = () => { window.AGHint && AGHint.replay(); renderToday(); scrollTo({ top: 0 }); };
+  key.insertAdjacentHTML("beforeend", `<div class="key-acts"><button type="button" id="f-tour">Show me around</button></div>`);
+  $("f-tour").onclick = () => { if (window.AGHint) AGHint.replay(); startTour(); };
   const c = course(), nx = nextOf(c, compute(c).st), col = main.querySelector(".today .tcol:last-child"); if (!col) return;
   const grp = document.createElement("div"); grp.className = "pgrp";
   const sk = streakNow(); streak = sk.n;
